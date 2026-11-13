@@ -19,6 +19,8 @@
 package com.movtery.zalithlauncher.ui.theme
 
 import android.os.Build
+import androidx.compose.foundation.LocalOverscrollFactory
+import androidx.compose.material3.ColorScheme
 import androidx.compose.material3.MaterialExpressiveTheme
 import androidx.compose.material3.MotionScheme
 import androidx.compose.material3.darkColorScheme
@@ -48,6 +50,7 @@ import com.movtery.zalithlauncher.ui.components.rememberSharedGlassBlur
 import com.movtery.zalithlauncher.viewmodel.BackgroundViewModel
 import com.movtery.zalithlauncher.viewmodel.LocalBackgroundViewModel
 import com.styropyr0.prismal.sources.rememberPrismalGlassLayer
+import top.yukonga.miuix.kmp.utils.MiuixOverscrollFactory
 
 private val embermireLight = lightColorScheme(
     primary = primaryLight,
@@ -200,7 +203,8 @@ fun ZalithLauncherTheme(
         LocalLiquidGlassBackdrop provides activeGlassLayer,
         LocalLiquidGlassInGame provides forceGlassLayer,
         LocalLiquidGlassPage provides activePageCapture,
-        LocalLiquidGlassSharedBlur provides activeSharedBlur
+        LocalLiquidGlassSharedBlur provides activeSharedBlur,
+        LocalOverscrollFactory provides MiuixOverscrollFactory,
     ) {
         MaterialExpressiveTheme(
             colorScheme = currentDisplayScheme,
