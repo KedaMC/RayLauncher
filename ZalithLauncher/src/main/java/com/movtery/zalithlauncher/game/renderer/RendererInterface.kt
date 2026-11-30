@@ -38,6 +38,13 @@ interface RendererInterface {
     val mesaBased: Boolean get() = false
 
     /**
+     * Whether the renderer relies on the Mesa Zink driver and needs the driver selection
+     * and desktop GL version overrides at launch. Matches manually installed Kopper Zink.
+     */
+    val needsZinkDriverOverride: Boolean
+        get() = getRendererId() == "opengles3_desktopgl_zink_kopper"
+
+    /**
      * 获取渲染器的名称
      */
     fun getRendererName(): String
