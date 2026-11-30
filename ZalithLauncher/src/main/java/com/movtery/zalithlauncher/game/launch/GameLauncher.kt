@@ -506,15 +506,6 @@ private fun setRendererEnv(
         envMap["MESA_GLSL_CACHE_DIR"] = PathManager.DIR_CACHE.absolutePath
     }
 
-    if (renderer.needsZinkDriverOverride) {
-        envMap["MESA_LOADER_DRIVER_OVERRIDE"] = "zink"
-        envMap["MESA_GL_VERSION_OVERRIDE"] = "4.6"
-        envMap["MESA_GLSL_VERSION_OVERRIDE"] = "460"
-        envMap["force_glsl_extensions_warn"] = "true"
-        envMap["allow_higher_compat_version"] = "true"
-        envMap["allow_glsl_extension_directive_midshader"] = "true"
-    }
-
     if (!envMap.containsKey("LIBGL_ES")) {
         val glesMajor = getDetectedVersion()
         Logger.info(TAG, "GLES version detected: $glesMajor")

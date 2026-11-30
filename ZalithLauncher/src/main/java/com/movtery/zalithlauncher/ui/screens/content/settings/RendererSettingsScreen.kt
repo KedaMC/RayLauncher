@@ -18,6 +18,7 @@
 
 package com.movtery.zalithlauncher.ui.screens.content.settings
 
+import com.movtery.zalithlauncher.ui.components.NoRendererMessage
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.expandVertically
 import androidx.compose.animation.fadeIn
@@ -148,49 +149,61 @@ fun RendererSettingsScreen(
                 }
                 var showConfigDialog by remember { mutableStateOf(false) }
 
-                ListSettingsCard(
-                    modifier = Modifier.fillMaxWidth(),
-                    position = CardPosition.Top,
-                    unit = AllSettings.renderer,
-                    items = Renderers.getRenderers(),
-                    title = stringResource(R.string.settings_renderer_global_renderer_title),
-                    summary = stringResource(R.string.settings_renderer_global_renderer_summary),
-                    getItemText = { it.getRendererName() },
-                    getItemId = { it.getUniqueIdentifier() },
-                    getItemSummary = {
-                        RendererSummaryLayout(it)
-                    },
-                    trailingIcon = {
-                        if (configurableRenderer != null) {
+                val openRendererDownload = {
+                    eventViewModel.sendDLPlugin(
+                        githubLink = URL_GITHUB_RENDERER_PLUGINS,
+                        cloudDrives = listOf(
+                            EventViewModel.Event.DownloadPlugins.CloudDrive(
+                                language = "zh",
+                                link = URL_CLOUD_RENDERER_PLUGINS
+                            )
+                        )
+                    )
+                }
+
+                if (Renderers.getRenderers().isEmpty()) {
+                    //ListSettingsCard requires at least one item
+                    SettingsCard(
+                        modifier = Modifier.fillMaxWidth(),
+                        position = CardPosition.Top
+                    ) {
+                        NoRendererMessage(modifier = Modifier.padding(all = 16.dp))
+                    }
+                } else {
+                    ListSettingsCard(
+                        modifier = Modifier.fillMaxWidth(),
+                        position = CardPosition.Top,
+                        unit = AllSettings.renderer,
+                        items = Renderers.getRenderers(),
+                        title = stringResource(R.string.settings_renderer_global_renderer_title),
+                        summary = stringResource(R.string.settings_renderer_global_renderer_summary),
+                        getItemText = { it.getRendererName() },
+                        getItemId = { it.getUniqueIdentifier() },
+                        getItemSummary = {
+                            RendererSummaryLayout(it)
+                        },
+                        trailingIcon = {
+                            if (configurableRenderer != null) {
+                                IconButton(
+                                    onClick = { showConfigDialog = true }
+                                ) {
+                                    Icon(
+                                        painter = painterResource(R.drawable.ic_settings_filled),
+                                        contentDescription = stringResource(R.string.settings_renderer_config_title)
+                                    )
+                                }
+                            }
                             IconButton(
-                                onClick = { showConfigDialog = true }
+                                onClick = openRendererDownload
                             ) {
                                 Icon(
-                                    painter = painterResource(R.drawable.ic_settings_filled),
-                                    contentDescription = stringResource(R.string.settings_renderer_config_title)
+                                    painter = painterResource(R.drawable.ic_download_2_filled),
+                                    contentDescription = stringResource(R.string.generic_download)
                                 )
                             }
                         }
-                        IconButton(
-                            onClick = {
-                                eventViewModel.sendDLPlugin(
-                                    githubLink = URL_GITHUB_RENDERER_PLUGINS,
-                                    cloudDrives = listOf(
-                                        EventViewModel.Event.DownloadPlugins.CloudDrive(
-                                            language = "zh",
-                                            link = URL_CLOUD_RENDERER_PLUGINS
-                                        )
-                                    )
-                                )
-                            }
-                        ) {
-                            Icon(
-                                painter = painterResource(R.drawable.ic_download_2_filled),
-                                contentDescription = stringResource(R.string.generic_download)
-                            )
-                        }
-                    }
-                )
+                    )
+                }
 
                 if (showConfigDialog && configurableRenderer != null) {
                     RendererConfigDialog(

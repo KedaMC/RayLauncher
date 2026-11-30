@@ -38,11 +38,6 @@ interface RendererInterface {
     val mesaBased: Boolean get() = false
 
     /**
-     * 渲染器是否依赖 Mesa zink 驱动，需要启动时注入驱动选择与桌面 GL 版本覆盖
-     */
-    val needsZinkDriverOverride: Boolean get() = false
-
-    /**
      * 获取渲染器的名称
      */
     fun getRendererName(): String

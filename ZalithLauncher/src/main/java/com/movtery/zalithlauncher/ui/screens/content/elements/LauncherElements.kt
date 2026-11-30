@@ -92,6 +92,7 @@ import com.movtery.zalithlauncher.ui.components.ButtonPosition
 import com.movtery.zalithlauncher.ui.components.LocalLiquidGlassBackdrop
 import com.movtery.zalithlauncher.ui.components.SharedGlassBlurRecorder
 import com.movtery.zalithlauncher.ui.components.MarqueeText
+import com.movtery.zalithlauncher.ui.components.NoRendererMessage
 import com.movtery.zalithlauncher.ui.components.PositionButton
 import com.movtery.zalithlauncher.ui.components.PositionFilledTonalButton
 import com.movtery.zalithlauncher.ui.components.SimpleAlertDialog
@@ -137,6 +138,9 @@ sealed interface LaunchGameOperation {
     data class InvalidVersionName(val th: InvalidFilenameException) : LaunchGameOperation
     /** 没有可用账号 */
     data object NoAccount : LaunchGameOperation
+
+    /** No renderer installed */
+    data object NoRenderer : LaunchGameOperation
 
     /** 渲染器可配置，但需要用到文件管理权限 */
     data class RendererNoStoragePermission(
@@ -233,6 +237,15 @@ fun LaunchGameOperation(
                 launchGameViewModel.updateOperation(LaunchGameOperation.None)
             }
         }
+        is LaunchGameOperation.NoRenderer -> {
+            SimpleAlertDialog(
+                title = stringResource(R.string.generic_warning),
+                text = { NoRendererMessage() },
+                onDismiss = {
+                    launchGameViewModel.updateOperation(LaunchGameOperation.None)
+                }
+            )
+        }
         is LaunchGameOperation.RendererNoStoragePermission -> {
             LaunchedEffect(Unit) {
                 val renderer = operation.renderer
@@ -302,6 +315,11 @@ fun LaunchGameOperation(
 
                 AccountsManager.currentAccountFlow.value ?: run {
                     launchGameViewModel.updateOperation(LaunchGameOperation.NoAccount)
+                    return@LaunchedEffect
+                }
+
+                if (!Renderers.ensureRendererAvailable(activity)) {
+                    launchGameViewModel.updateOperation(LaunchGameOperation.NoRenderer)
                     return@LaunchedEffect
                 }
 
