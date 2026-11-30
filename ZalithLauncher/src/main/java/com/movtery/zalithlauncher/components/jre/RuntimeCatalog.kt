@@ -33,39 +33,39 @@ data class RuntimeRelease(val version: String, val packages: Map<String, Runtime
  * When updating a runtime, update the commit, version, hashes and sizes together.
  */
 object RuntimeCatalog {
-    const val BASE_URL = "https://raw.githubusercontent.com/KedaMC/RayLauncher/67be39cd5e6519fbbd883199261c7f9cbb14af32/runtimes"
+    const val BASE_URL = "https://raw.githubusercontent.com/KedaMC/RayLauncher/81e2323393ddb80aebc8316b41719d301cbf8e5f/runtimes"
 
     val releases: Map<Jre, RuntimeRelease> = mapOf(
         Jre.JRE_8 to RuntimeRelease(
-            "2",
+            "3",
             mapOf(
-                "bin-arm.tar.xz" to RuntimePackage("b6f33526b91d037e996226daa9db94419d52c459", 3375000L),
-                "bin-arm64.tar.xz" to RuntimePackage("ffa036ee0b48271a4e0756d2be60989b77031f76", 4347796L),
-                "universal.tar.xz" to RuntimePackage("23cd14560abdfc56a951dbe4c0ab75012f199016", 9540292L)
+                "bin-arm.tar.xz" to RuntimePackage("20881ff394dbeedd374e09a614f3cd8ad66d6f11", 3386520L),
+                "bin-arm64.tar.xz" to RuntimePackage("cfb6e6b1b7293c3b332acf208f1c640d0fef5005", 4385620L),
+                "universal.tar.xz" to RuntimePackage("97cc7e2b0dad299e73b01768bb252f7555ff4d4a", 9561448L)
             )
         ),
         Jre.JRE_17 to RuntimeRelease(
-            "2",
+            "3",
             mapOf(
-                "bin-arm.tar.xz" to RuntimePackage("53d73c62ff15a238a1afb5531e3f6bb1a2568475", 5558048L),
-                "bin-arm64.tar.xz" to RuntimePackage("dd2d348b254600ac0452207d28e815de3f82dcf8", 4640448L),
-                "universal.tar.xz" to RuntimePackage("292aa9801fd8969dfefb2fe91d723aa87e0bf088", 17070632L)
+                "bin-arm.tar.xz" to RuntimePackage("ea6542ab59a1002a204fa739d0513e9322f5f386", 4058676L),
+                "bin-arm64.tar.xz" to RuntimePackage("23b80eead8663398f41b315ade5c51dbc7049d08", 4580344L),
+                "universal.tar.xz" to RuntimePackage("48805b69f864948d5f93647d668e80ff7e5ec9c0", 17155612L)
             )
         ),
         Jre.JRE_21 to RuntimeRelease(
-            "2",
+            "3",
             mapOf(
-                "bin-arm.tar.xz" to RuntimePackage("509a2711c44ab6962d9c64cd22d401b4e067d12b", 5710624L),
-                "bin-arm64.tar.xz" to RuntimePackage("f36209bfcc8bf939aa05eaab71858d14a9be1a2a", 6847128L),
-                "universal.tar.xz" to RuntimePackage("6566d32b34211ebd75810c140d740966a3a76767", 18974588L)
+                "bin-arm.tar.xz" to RuntimePackage("d7b15a9313975552dc0b034ff6245a9c10edd0f8", 5668244L),
+                "bin-arm64.tar.xz" to RuntimePackage("efe98bb6652ec0fb741eccb1fd29f6cc14d5c433", 4804640L),
+                "universal.tar.xz" to RuntimePackage("149b748a0aad15f3904779a829dcaede9110529f", 19122240L)
             )
         ),
         Jre.JRE_25 to RuntimeRelease(
-            "2",
+            "3",
             mapOf(
-                "bin-arm.tar.xz" to RuntimePackage("c092beee502d2518f1485880384996eae12cf55c", 4216116L),
-                "bin-arm64.tar.xz" to RuntimePackage("498bbfdaee5d425b09402ba8b4dc48b93da69f4f", 5453168L),
-                "universal.tar.xz" to RuntimePackage("8e3b22d9fbdb56a39fab46cea5cf33dbb56db4da", 32814644L)
+                "bin-arm.tar.xz" to RuntimePackage("22bf20147499340adb4e6db9afcf2c009813c977", 4216848L),
+                "bin-arm64.tar.xz" to RuntimePackage("d69fde3b9dc4047adb07affb599dc1d3002d4631", 5449904L),
+                "universal.tar.xz" to RuntimePackage("df246af318cd420cd666441da37ce7890ea04fce", 32913776L)
             )
         )
     )
