@@ -1483,4 +1483,5 @@
     <string name="settings_control_mouse_block_touch_left">Blokir Separuh Kiri</string>
     <string name="settings_control_mouse_block_touch_right">Blokir Separuh Kanan</string>
     <string name="settings_launcher_background_liquid_glass_managed">Diatur otomatis saat Liquid Glass aktif (nilai tersimpanmu tetap dipertahankan)</string>
+    <string name="renderer_none_installed_message">Anda belum memiliki renderer terpasang, silakan download manual:</string>
 </resources>

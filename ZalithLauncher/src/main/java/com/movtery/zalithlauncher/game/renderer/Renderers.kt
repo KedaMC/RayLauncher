@@ -18,13 +18,14 @@
 
 package com.movtery.zalithlauncher.game.renderer
 
-import com.movtery.zalithlauncher.game.renderer.renderers.KopperZinkRenderer
+import android.content.Context
+import com.movtery.zalithlauncher.game.plugin.PluginLoader
 import com.movtery.zalithlauncher.utils.logging.Logger
 
 private const val TAG = "Renderers"
 
 /**
- * 启动器所有渲染器总管理者，启动器内置的渲染器与渲染器插件加载的渲染器，都会加载到这里
+ * 启动器所有渲染器总管理者，渲染器插件加载的渲染器，都会加载到这里
  */
 object Renderers {
     private val renderers: MutableList<RendererInterface> = mutableListOf()
@@ -41,8 +42,18 @@ object Renderers {
             renderers.clear()
             currentRenderer = null
         }
+    }
 
-        addRenderers(KopperZinkRenderer)
+    /**
+     * Checks whether any renderer is available. Plugins are reloaded when the list is empty,
+     * so a renderer installed while the launcher is running is picked up.
+     */
+    fun ensureRendererAvailable(context: Context): Boolean {
+        if (renderers.isEmpty()) {
+            init(reset = true)
+            PluginLoader.loadAllPlugins(context, force = true)
+        }
+        return renderers.isNotEmpty()
     }
 
     /**
@@ -92,9 +103,9 @@ object Renderers {
         if (!isInitialized) throw IllegalStateException("Uninitialized renderer!")
         currentRenderer = renderers.find { it.getUniqueIdentifier() == uniqueIdentifier } ?: run {
             if (retryToFirstOnFailure) {
-                val renderer = renderers[0]
-                Logger.warning(TAG, "Incompatible renderer $uniqueIdentifier will be replaced with ${renderer.getUniqueIdentifier()} (${renderer.getRendererName()})")
-                renderer
+                renderers.firstOrNull()?.also { renderer ->
+                    Logger.warning(TAG, "Incompatible renderer $uniqueIdentifier will be replaced with ${renderer.getUniqueIdentifier()} (${renderer.getRendererName()})")
+                }
             } else null
         }
     }
