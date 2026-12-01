@@ -3,7 +3,6 @@ name: Build APK
 on:
   push:
     branches:
-      - main
       - RayLauncher
     paths-ignore:
       - '**/README*'
