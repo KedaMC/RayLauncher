@@ -61,19 +61,19 @@ fun DefaultSwitch(
         SwitchDefaults.colors(
             checkedThumbColor = Color.White,
             checkedTrackColor = Color.White.copy(alpha = 0.24f),
-            checkedBorderColor = Color.White.copy(alpha = 0.56f),
+            checkedBorderColor = Color.Transparent,
             checkedIconColor = Color(0xFF202124),
             uncheckedThumbColor = Color.White.copy(alpha = 0.86f),
             uncheckedTrackColor = Color.White.copy(alpha = 0.10f),
-            uncheckedBorderColor = Color.White.copy(alpha = 0.38f),
+            uncheckedBorderColor = Color.Transparent,
             uncheckedIconColor = Color.White.copy(alpha = 0.82f),
             disabledCheckedThumbColor = Color.White.copy(alpha = 0.56f),
             disabledCheckedTrackColor = Color.White.copy(alpha = 0.12f),
-            disabledCheckedBorderColor = Color.White.copy(alpha = 0.25f),
+            disabledCheckedBorderColor = Color.Transparent,
             disabledCheckedIconColor = Color.DarkGray.copy(alpha = 0.7f),
             disabledUncheckedThumbColor = Color.White.copy(alpha = 0.5f),
             disabledUncheckedTrackColor = Color.White.copy(alpha = 0.06f),
-            disabledUncheckedBorderColor = Color.White.copy(alpha = 0.18f),
+            disabledUncheckedBorderColor = Color.Transparent,
             disabledUncheckedIconColor = Color.White.copy(alpha = 0.4f)
         )
     } else colors
@@ -107,7 +107,7 @@ fun DefaultSwitch(
         ) {
             // Draw the glass on the actual 52x32dp track, not the larger
             // minimum-touch-target bounds of Material3 Switch.
-            //Flat: the switch draws its own translucent track and border over this, so a blur pass
+            //Flat: the switch draws its own translucent track over this, so a blur pass
             //per switch costs GPU time for almost no visible difference.
             Box(
                 modifier = Modifier
