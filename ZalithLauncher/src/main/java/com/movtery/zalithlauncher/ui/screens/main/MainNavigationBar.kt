@@ -26,7 +26,6 @@ import androidx.compose.animation.core.spring
 import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.animation.core.tween
 import androidx.compose.foundation.background
-import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Row
@@ -49,7 +48,6 @@ import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
-import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.input.pointer.pointerInput
@@ -96,15 +94,6 @@ private val BlobShape = RoundedCornerShape(percent = 50)
 //is soft and lags behind, then overshoots and wobbles before the blob settles
 private val LeadingSpring = spring<Float>(dampingRatio = 0.72f, stiffness = 560f)
 private val TrailingSpring = spring<Float>(dampingRatio = 0.5f, stiffness = 240f)
-
-//Thin bright rim, brightest at the top-left and bottom-right corners like light catching glass
-private val GlassRimBrush = Brush.linearGradient(
-    colors = listOf(
-        Color.White.copy(alpha = 0.75f),
-        Color.White.copy(alpha = 0.08f),
-        Color.White.copy(alpha = 0.45f)
-    )
-)
 
 /**
  * Horizontal navigation group for the three main pages.
@@ -186,6 +175,7 @@ private fun GlassNavigationBar(
                 onTabSelected = onSelected,
                 backdrop = backdrop,
                 tabsCount = pages.size,
+                specular = null,
                 modifier = Modifier.width(NavItemWidth / GlassTabsScale * pages.size)
             ) {
                 pages.forEach { page ->
@@ -281,11 +271,7 @@ private fun ClassicNavigationBar(
                     contentColor = Color.White,
                     blurRadius = 3.dp
                 ) {
-                    Box(
-                        modifier = Modifier
-                            .fillMaxSize()
-                            .border(width = 1.dp, brush = GlassRimBrush, shape = BlobShape)
-                    )
+                    Box(modifier = Modifier.fillMaxSize())
                 }
             } else {
                 Box(
