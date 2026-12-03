@@ -19,18 +19,12 @@
 package com.movtery.cardgrid.model
 
 /**
- * A grid of a fixed size, independent of the size of its container: a canvas that is looked at through
- * a movable, zoomable viewport.
- * @param columns number of columns
- * @param rows number of rows
- * @param cellSize edge length of one cell (dp)
- * @param contentUnitsPerCell factor between a cell span and the span reported to the card content
- * @param contentColumns grid width, in content units, that card contents size themselves against
+ * A free canvas the size of its container. Card layouts are measured in dp: there are no cells to
+ * snap to and cards may overlap. The card touched last is on top.
+ * @param contentUnitSize size (dp) of the unit card contents measure their span in
+ * @param contentColumns reference width of card contents, in those units
  */
 data class Workspace(
-    val columns: Int,
-    val rows: Int,
-    val cellSize: Float,
-    val contentUnitsPerCell: Int = 1,
-    val contentColumns: Int = columns * contentUnitsPerCell
+    val contentUnitSize: Float,
+    val contentColumns: Int
 )

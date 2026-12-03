@@ -19,17 +19,10 @@
 package com.movtery.zalithlauncher.ui.screens.content.home
 
 import com.movtery.zalithlauncher.ui.components.effectiveBackgroundBlur
-import androidx.compose.runtime.CompositionLocalProvider
-import androidx.compose.runtime.staticCompositionLocalOf
-import androidx.compose.ui.platform.LocalDensity
 import com.movtery.zalithlauncher.setting.enums.ActionMenuSide
 import kotlinx.coroutines.flow.collectLatest
 import kotlinx.coroutines.delay
 import androidx.compose.animation.AnimatedVisibility
-import androidx.compose.animation.core.animate
-import androidx.compose.ui.geometry.Offset
-import androidx.compose.ui.geometry.Rect
-import androidx.compose.ui.geometry.Size
 import kotlinx.coroutines.launch
 import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
@@ -61,10 +54,8 @@ import androidx.compose.runtime.key
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberUpdatedState
-import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
 import androidx.compose.runtime.snapshotFlow
-import androidx.compose.runtime.snapshots.Snapshot
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.input.pointer.pointerInput
@@ -87,19 +78,11 @@ import com.movtery.zalithlauncher.ui.screens.content.home.server.ServerCardManag
 import com.movtery.zalithlauncher.ui.screens.content.home.server.ServerCardSettingsHost
 import com.movtery.zalithlauncher.ui.screens.content.home.version.VersionCardManager
 import com.movtery.zalithlauncher.ui.screens.content.home.visualizer.VisualizerCardManager
-import com.movtery.zalithlauncher.ui.screens.content.home.workspace.HomeWorkspace
-import com.movtery.zalithlauncher.ui.screens.content.home.workspace.LocalWorkspaceCamera
-import com.movtery.zalithlauncher.ui.screens.content.home.workspace.MAX_WORKSPACE_ZOOM
-import com.movtery.zalithlauncher.ui.screens.content.home.workspace.WorkspaceCamera
-import com.movtery.zalithlauncher.ui.screens.content.home.workspace.WorkspaceCanvas
 import com.movtery.zalithlauncher.ui.theme.cardColor
 import com.movtery.zalithlauncher.ui.theme.onCardColor
 import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.flow.filterNotNull
-
-/** The home grid state, for cards that need to know where they sit on the grid */
-val LocalHomeGridState = staticCompositionLocalOf<CardGridState?> { null }
 
 /** 主页网格的卡片操作 */
 private sealed interface HomeCardOperation {
@@ -112,7 +95,7 @@ private sealed interface HomeCardOperation {
 private const val LAUNCH_CARD_PLACE_DELAY_MS = 500L
 
 /**
- * 主页网格：自由画布上的卡片网格，
+ * 主页网格：单屏自由摆放的卡片画布，
  * 负责布局的播种、持久化、卡片记录同步与服务器卡片的可见性上报。
  */
 @Composable
@@ -121,9 +104,6 @@ fun HomeGrid(
     isVisible: Boolean,
     modifier: Modifier = Modifier
 ) {
-    val density = LocalDensity.current
-    val camera = remember(density.density) { WorkspaceCamera(density.density) }
-    val scope = rememberCoroutineScope()
     //长按调整工具栏触发的卡片操作
     var operation by remember { mutableStateOf<HomeCardOperation>(HomeCardOperation.None) }
 
@@ -219,22 +199,21 @@ fun HomeGrid(
             }
     }
 
-    // Launch card: always on the grid. A missing one (first run) is placed at the bottom of the starting
-    // view, on the side the launch panel was docked to (right by default). The window can still be resizing
-    // right after the first start, so the card is only placed once a landscape viewport has settled
-    LaunchedEffect(state, camera) {
-        snapshotFlow { camera.viewport.takeIf { state.isLayoutReady && it.width > it.height } }
+    // Launch card: always on the grid. A missing one (first run) is placed at the bottom of the screen,
+    // on the side the launch panel was docked to (right by default). The window can still be resizing
+    // right after the first start, so the card is only placed once a landscape canvas has settled
+    LaunchedEffect(state) {
+        snapshotFlow { state.canvasSize.takeIf { state.isLayoutReady && it.x > it.y } }
             .filterNotNull()
-            .collectLatest {
+            .collectLatest { canvas ->
                 if (state.cards.any { it.type.typeId == HomeCards.LAUNCH_CARD_TYPE_ID }) return@collectLatest
                 delay(LAUNCH_CARD_PLACE_DELAY_MS)
                 val type = HomeCards.launchCardType()
-                val (visibleColumns, visibleRows) = state.visibleCells.let { it.x to it.y }
                 val width = type.defaultSpan.x
                 val height = type.limits.minHeight
-                val y = (visibleRows - height).coerceAtLeast(0)
+                val y = (canvas.y - height).coerceAtLeast(0)
                 val x = if (AllSettings.launcherActionMenuSide.getValue() == ActionMenuSide.START) 0
-                else (visibleColumns - width).coerceAtLeast(0)
+                else (canvas.x - width).coerceAtLeast(0)
                 state.addCard(
                     type = type,
                     id = HomeCards.LAUNCH_CARD_ID,
@@ -257,22 +236,6 @@ fun HomeGrid(
                 state.cards
                     .filter { it.type.typeId == HomeCards.VISUALIZER_CARD_TYPE_ID && it.id !in ids }
                     .forEach { state.removeCard(it.id) }
-            }
-    }
-
-    //Home must never open onto an empty part of the canvas: when the screen is entered or resized and no
-    //card is in view, the camera returns to the starting view
-    LaunchedEffect(state, camera, isVisible) {
-        if (!isVisible) return@LaunchedEffect
-        snapshotFlow { camera.viewport.takeIf { it != Size.Zero && state.isLayoutReady && state.cards.isNotEmpty() } }
-            .filterNotNull()
-            .distinctUntilChanged()
-            .collect { viewport ->
-                val view = Rect(Offset.Zero, viewport)
-                val anyInView = Snapshot.withoutReadObservation {
-                    state.cards.any { camera.toViewport(state.rectFor(it.layout)).overlaps(view) }
-                }
-                if (!anyInView) camera.set(MAX_WORKSPACE_ZOOM, Offset.Zero)
             }
     }
 
@@ -301,14 +264,12 @@ fun HomeGrid(
     }
     LaunchedEffect(state) {
         snapshotFlow {
-            val view = Rect(Offset.Zero, camera.viewport)
-            if (!isVisibleState.value || !resumed || view.isEmpty) {
+            if (!isVisibleState.value || !resumed) {
                 emptySet()
             } else {
+                //Every card is inside the single screen
                 state.cards.mapNotNullTo(mutableSetOf()) { card ->
-                    if (card.type.typeId != HomeCards.SERVER_CARD_TYPE_ID) return@mapNotNullTo null
-                    val rect = camera.toViewport(state.rectFor(card.layout))
-                    if (rect.overlaps(view)) card.id else null
+                    card.id.takeIf { card.type.typeId == HomeCards.SERVER_CARD_TYPE_ID }
                 }
             }
         }.distinctUntilChanged().collect { ids ->
@@ -319,31 +280,20 @@ fun HomeGrid(
     Box(
         modifier = modifier.fillMaxSize()
     ) {
-        CompositionLocalProvider(
-            LocalHomeGridState provides state,
-            LocalWorkspaceCamera provides camera
-        ) {
-            WorkspaceCanvas(
-                state = state,
-                camera = camera,
-                //Edge to edge on all four sides: the system bars are hidden, but the immersive window can
-                //still report their insets, which would keep the cards away from the screen edges
-                modifier = Modifier.fillMaxSize()
-            ) {
-                CardGrid(
-                    state = state,
-                    containerColor = cardColor(),
-                    contentColor = onCardColor(),
-                    cardBackground = { base ->
-                        base.backgroundGlass(
-                            blur = effectiveBackgroundBlur(),
-                            color = cardColor(),
-                            enabled = true
-                        )
-                    },
+        //Edge to edge on all four sides: the system bars are hidden, but the immersive window can
+        //still report their insets, which would keep the cards away from the screen edges
+        CardGrid(
+            state = state,
+            containerColor = cardColor(),
+            contentColor = onCardColor(),
+            cardBackground = { base ->
+                base.backgroundGlass(
+                    blur = effectiveBackgroundBlur(),
+                    color = cardColor(),
+                    enabled = true
                 )
-            }
-        }
+            },
+        )
 
         val systemCards = HomeCards.systemCards()
         if (!systemCards.isEmpty()) {
@@ -357,32 +307,6 @@ fun HomeGrid(
                     key(systemCard.id) { systemCard.content() }
                 }
             }
-        }
-
-        //Back to the starting view
-        AnimatedVisibility(
-            visible = !camera.isHome && !state.isAdjusting,
-            enter = fadeIn(),
-            exit = fadeOut(),
-            modifier = Modifier
-                .align(Alignment.BottomStart)
-                .navigationBarsPadding()
-                .padding(all = 9.dp)
-        ) {
-            ResetViewButton(
-                onClick = {
-                    val fromScale = camera.scale
-                    val fromOffset = camera.offset
-                    scope.launch {
-                        animate(0f, 1f) { progress, _ ->
-                            camera.set(
-                                scale = fromScale + (MAX_WORKSPACE_ZOOM - fromScale) * progress,
-                                offset = fromOffset * (1f - progress)
-                            )
-                        }
-                    }
-                }
-            )
         }
 
         //调整态底部操作栏
@@ -421,26 +345,6 @@ private fun HomeCardOperation(
             ServerCardSettingsHost(
                 cardId = operation.cardId,
                 onDismiss = { onChange(HomeCardOperation.None) }
-            )
-        }
-    }
-}
-
-@Composable
-private fun ResetViewButton(onClick: () -> Unit) {
-    Surface(
-        shape = CircleShape,
-        color = MaterialTheme.colorScheme.surfaceContainerHighest,
-        contentColor = MaterialTheme.colorScheme.onSurface,
-        shadowElevation = 3.dp
-    ) {
-        IconButton(
-            modifier = Modifier.size(40.dp),
-            onClick = onClick
-        ) {
-            Icon(
-                painter = painterResource(R.drawable.ic_center_focus),
-                contentDescription = stringResource(R.string.home_workspace_reset_view)
             )
         }
     }

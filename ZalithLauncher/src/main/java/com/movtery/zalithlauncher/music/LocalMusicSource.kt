@@ -226,8 +226,7 @@ internal class LocalMusicSource(
             canPlayPause = true,
             canPrevious = tracks.size > 1,
             canNext = tracks.size > 1,
-            canSeek = true,
-            canRepeat = true
+            canSeek = true
         )
         if (p == null) return withTrack
 
@@ -240,11 +239,6 @@ internal class LocalMusicSource(
             positionStampMs = SystemClock.elapsedRealtime(),
             playbackSpeed = if (p.isPlaying) 1f else 0f,
             durationMs = duration,
-            repeat = when (p.repeatMode) {
-                Player.REPEAT_MODE_ALL -> MusicRepeat.ALL
-                Player.REPEAT_MODE_ONE -> MusicRepeat.ONE
-                else -> MusicRepeat.OFF
-            },
             canPrevious = tracks.size > 1 || p.currentPosition > 0L,
             canNext = p.hasNextMediaItem()
         )
@@ -278,16 +272,6 @@ internal class LocalMusicSource(
 
     fun seekTo(positionMs: Long) {
         player?.seekTo(positionMs.coerceAtLeast(0L))
-    }
-
-    /** off -> repeat the whole playlist -> repeat the current track -> off */
-    fun toggleRepeat() {
-        val p = ensurePlayer()
-        p.repeatMode = when (p.repeatMode) {
-            Player.REPEAT_MODE_OFF -> Player.REPEAT_MODE_ALL
-            Player.REPEAT_MODE_ALL -> Player.REPEAT_MODE_ONE
-            else -> Player.REPEAT_MODE_OFF
-        }
     }
 
     fun pause() {

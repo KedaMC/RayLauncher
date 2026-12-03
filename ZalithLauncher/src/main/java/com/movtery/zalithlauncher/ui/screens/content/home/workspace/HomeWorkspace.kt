@@ -20,17 +20,11 @@ package com.movtery.zalithlauncher.ui.screens.content.home.workspace
 
 import com.movtery.cardgrid.model.Workspace
 
-/** Cell size of the home workspace (dp) */
-private const val CELL_SIZE = 40f
-
 /**
- * The home screen canvas: 32 x 32 cells. Card contents keep measuring themselves in 20 dp units
+ * The home screen: one screen of free placement. Card contents measure themselves in 20 dp units
  * against a reference width of 40 units.
  */
 val HomeWorkspace = Workspace(
-    columns = 32,
-    rows = 32,
-    cellSize = CELL_SIZE,
-    contentUnitsPerCell = 2,
+    contentUnitSize = 20f,
     contentColumns = 40
 )
