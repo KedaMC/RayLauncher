@@ -2750,7 +2750,6 @@
     <string name="music_card_shizuku_open">Open Shizuku</string>
     <string name="music_card_no_session_title">Nothing is playing</string>
     <string name="music_card_no_session_summary">Start music in another app and it shows up here</string>
-    <string name="music_card_repeat">Repeat</string>
     <string name="music_card_previous">Previous</string>
     <string name="music_card_play">Play</string>
     <string name="music_card_pause">Pause</string>
@@ -2791,7 +2790,6 @@
     <string name="game_log_keep_open">Keep log open</string>
     <string name="settings_launcher_page_slide_enabled_title">Enable page slide animation</string>
     <string name="settings_launcher_page_slide_enabled_summary">Slide between the Home, Download and Settings pages</string>
-    <string name="home_workspace_reset_view">Reset view</string>
     <string name="visualizer_card_permission">Tap to allow audio access</string>
     <string name="settings_ray_visualizer_add">Add Spectrum Visualizer</string>
     <string name="settings_ray_visualizer_add_summary">Add a visualizer card to the home screen</string>

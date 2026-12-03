@@ -147,14 +147,18 @@ private fun CardGridCanvas(
 
     Box(
         modifier = modifier
-            .fillMaxWidth()
+            .then(if (state.workspace != null) Modifier.fillMaxSize() else Modifier.fillMaxWidth())
             .onGloballyPositioned { coordinates ->
                 with(density) {
                     state.updateGeometry(coordinates.size.width.toDp().value, this)
+                    state.updateCanvasSize(
+                        coordinates.size.width.toDp().value,
+                        coordinates.size.height.toDp().value
+                    )
                 }
                 state.onAreaPositioned(coordinates.positionInRoot())
             }
-            .height(animatedHeight)
+            .then(if (state.workspace != null) Modifier else Modifier.height(animatedHeight))
             .pointerInput(Unit) {
                 // key 恒为 Unit：调整态通过 state.isAdjusting 在每次手势开始时动态读取，
                 // 若以此为 key 会在长按进入调整态时重启并取消进行中的会话
@@ -351,12 +355,13 @@ private fun CardSurface(
  */
 @Composable
 private fun CardGridGlowEffect(state: CardGridState, modifier: Modifier = Modifier) {
+    //A free canvas has no cells, so neither a landing slot nor grid lines are drawn
+    if (state.workspace != null) return
     val preview = state.dragPreview ?: return
     val previewRect = state.rectFor(preview)
     val primary = MaterialTheme.colorScheme.primary
     val onSurface = MaterialTheme.colorScheme.onSurface
     val cell = state.cellPx
-    val cellHeight = state.cellHeightPx
     val columns = state.geometry.columns
     Canvas(modifier = modifier.zIndex(0.1f)) {
         // 空槽落点：邻居让位后开出的空位，以浅色填充与淡描边表达
@@ -377,9 +382,8 @@ private fun CardGridGlowEffect(state: CardGridState, modifier: Modifier = Modifi
         val fadePx = GridFadeExtent.toPx()
         val startCol = floor((previewRect.left - fadePx) / cell).toInt().coerceAtLeast(0)
         val endCol = ceil((previewRect.right + fadePx) / cell).toInt().coerceAtMost(columns)
-        val startRow = floor((previewRect.top - fadePx) / cellHeight).toInt().coerceAtLeast(0)
-        val endRow = ceil((previewRect.bottom + fadePx) / cellHeight).toInt()
-            .coerceAtMost(state.workspace?.rows ?: Int.MAX_VALUE)
+        val startRow = floor((previewRect.top - fadePx) / cell).toInt().coerceAtLeast(0)
+        val endRow = ceil((previewRect.bottom + fadePx) / cell).toInt()
 
         // 线段到预览矩形的距离越远，透明度越低（smoothstep 衰减）
         fun segmentAlpha(seg: Rect): Float {
@@ -393,7 +397,7 @@ private fun CardGridGlowEffect(state: CardGridState, modifier: Modifier = Modifi
 
         val strokeWidth = 1.dp.toPx()
         for (row in startRow..endRow) {
-            val y = row * cellHeight
+            val y = row * cell
             for (col in startCol..endCol) {
                 val alpha = segmentAlpha(Rect(col * cell, y, (col + 1) * cell, y))
                 if (alpha > 0f) {
@@ -409,12 +413,12 @@ private fun CardGridGlowEffect(state: CardGridState, modifier: Modifier = Modifi
         for (col in startCol..endCol) {
             val x = col * cell
             for (row in startRow..endRow) {
-                val alpha = segmentAlpha(Rect(x, row * cellHeight, x, (row + 1) * cellHeight))
+                val alpha = segmentAlpha(Rect(x, row * cell, x, (row + 1) * cell))
                 if (alpha > 0f) {
                     drawLine(
                         color = onSurface.copy(alpha = alpha),
-                        start = Offset(x, row * cellHeight),
-                        end = Offset(x, (row + 1) * cellHeight),
+                        start = Offset(x, row * cell),
+                        end = Offset(x, (row + 1) * cell),
                         strokeWidth = strokeWidth
                     )
                 }
