@@ -81,7 +81,7 @@ jobs:
           chmod +x gradlew
           ./gradlew ZalithLauncher:assembleRelease -Darch=${{ matrix.arch }}
 
-      - name: Format APK
+      - name: Rename APK (RayLauncher-<upstream>-<commit>-<yyyymmdd>-<abi>.apk)
         shell: bash
         env:
           ABI: ${{ matrix.abi }}
@@ -104,3 +104,18 @@ jobs:
           APK_NAME="RayLauncher-${UPSTREAM}-${COMMIT}-${BUILD_DATE}-${ABI}.apk"
           mv "${APKS[0]}" "$APK_DIR/$APK_NAME"
           echo "APK_NAME=$APK_NAME" >> "$GITHUB_ENV"
+
+      # archive: false uploads the APK itself, the artifact is named after the file
+      - name: Upload Release APK for ${{ matrix.abi }}
+        uses: actions/upload-artifact@v7
+        with:
+          path: ZalithLauncher/build/outputs/apk/release/${{ env.APK_NAME }}
+          archive: false
+          if-no-files-found: error
+
+      - name: Upload Release Mapping for ${{ matrix.abi }}
+        continue-on-error: true
+        uses: actions/upload-artifact@v7
+        with:
+          name: mapping (${{ matrix.arch }})
+          path: ZalithLauncher/build/outputs/mapping/release/mapping.txt
