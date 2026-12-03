@@ -209,6 +209,7 @@ private fun Modifier.homeCardTap(onTap: () -> Unit): Modifier = pointerInput(Uni
         } ?: false
         if (tapped) onTap()
     }
+}
 
 /**
  * 纵向布局
