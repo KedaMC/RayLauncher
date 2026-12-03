@@ -250,7 +250,7 @@ class CardGridState internal constructor(
         val pending = pendingSeeds ?: return false
         pendingSeeds = null
         val typeIdById = pending.associate { it.id to it.typeId }
-        val layouts = if (workspace != null) {
+        val resolved = if (workspace != null) {
             //Free placement: stored layouts are kept as they are, overlaps included
             pending.map { seed ->
                 val limits = typeById.getValue(seed.typeId).limits
@@ -271,7 +271,8 @@ class CardGridState internal constructor(
             ) { rect ->
                 typeById[typeIdById[rect.id]]?.limits ?: CardLimits.DEFAULT
             }
-        }.associateBy { it.id }
+        }
+        val layouts = resolved.associateBy { it.id }
 
         val materialized = pending.mapNotNull { seed ->
             typeById[seed.typeId]?.let { type ->
