@@ -2166,6 +2166,7 @@
     <string name="control_editor_edit_event_launcher">Launcher Event</string>
     <!-- Switch in the launcher events list that toggles the in-game menu -->
     <string name="control_editor_edit_event_launcher_switch_menu">Switch Menu</string>
+    <string name="control_editor_edit_event_launcher_switch_mouse_mode">Switch Mouse Control Mode</string>
     <!-- Launcher event option, the mouse left button; also shown in the on screen keyboard and gamepad settings -->
     <string name="control_editor_edit_event_launcher_mouse_left">Mouse Left Button</string>
     <!-- Launcher event option, the mouse middle button; also shown in the on screen keyboard and gamepad settings -->

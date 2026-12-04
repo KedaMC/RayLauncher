@@ -98,7 +98,7 @@ class TouchProcessor(
 
         //只保留深度检测控件及其上方的可穿透控件
         for (i in hits.lastIndex downTo deepIndex) {
-            if (i > deepIndex || hits[i].canProcess()) hits.removeAt(i)
+            if (i > deepIndex) hits.removeAt(i)
         }
         return hits
     }
@@ -169,8 +169,6 @@ class TouchProcessor(
         val activeWidgets = session.activeWidgets(pointerId)
 
         for (target in targets) {
-            if (target.canProcess()) return
-
             //只允许可滑动且非可切换的控件通过
             if (
                 session.isInSwipeChain(pointerId) &&

@@ -644,6 +644,7 @@
     <string name="control_editor_edit_event_basic">Dasar</string>
     <string name="control_editor_edit_event_launcher">Event Launcher</string>
     <string name="control_editor_edit_event_launcher_switch_menu">Beralih Menu</string>
+    <string name="control_editor_edit_event_launcher_switch_mouse_mode">Ganti Mode Kontrol Mouse</string>
     <string name="control_editor_edit_event_launcher_mouse_left">Klik Kiri Mouse</string>
     <string name="control_editor_edit_event_launcher_mouse_middle">Tombol Tengah Mouse</string>
     <string name="control_editor_edit_event_launcher_mouse_right">Klik Kanan Mouse</string>
