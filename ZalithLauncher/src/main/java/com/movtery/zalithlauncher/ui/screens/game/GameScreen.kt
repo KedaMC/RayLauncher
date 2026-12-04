@@ -84,6 +84,7 @@ import com.movtery.zalithlauncher.game.support.touch_controller.touchControllerI
 import com.movtery.zalithlauncher.game.support.touch_controller.touchControllerTouchModifier
 import com.movtery.zalithlauncher.game.version.installed.Version
 import com.movtery.zalithlauncher.setting.AllSettings
+import com.movtery.zalithlauncher.setting.enums.MouseControlMode
 import com.movtery.zalithlauncher.setting.enums.isLauncherInDarkTheme
 import com.movtery.zalithlauncher.setting.enums.toAction
 import com.movtery.zalithlauncher.ui.components.BackgroundCard
@@ -292,6 +293,7 @@ private class GameViewModel(
                     isPressed = pressed,
                     onSwitchIME = { onChangeTextInputMode(null) },
                     onSwitchMenu = { switchMenu() },
+                    onSwitchMouseMode = { switchMouseMode() },
                     onSingleScrollUp = { mouseScrollUpEvent.scrollSingle() },
                     onSingleScrollDown = { mouseScrollDownEvent.scrollSingle() },
                     onLongScrollUp = { mouseScrollUpEvent.scrollLongPress() },
@@ -311,6 +313,14 @@ private class GameViewModel(
             }
             else -> return
         }
+    }
+
+    private fun switchMouseMode() {
+        val next = when (AllSettings.mouseControlMode.state) {
+            MouseControlMode.SLIDE -> MouseControlMode.CLICK
+            MouseControlMode.CLICK -> MouseControlMode.SLIDE
+        }
+        AllSettings.mouseControlMode.save(next)
     }
 
     fun replaceControlLayout(layoutFile: File) {
