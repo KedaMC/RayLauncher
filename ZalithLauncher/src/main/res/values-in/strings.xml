@@ -267,7 +267,7 @@
     <string name="game_button_mouse_left">Klik Kiri</string>
     <string name="game_button_mouse_right">Klik Kanan</string>
     <string name="game_dialog_force_close_message">Apakah Anda yakin ingin menutup paksa dan kembali ke layar utama?</string>
-    <string name="game_loading">Game sedang berjalan, Menunggu logo Mojang muncul…</string>
+    <string name="game_loading">Game sedang berjalan, menunggu layar game muncul…</string>
     <string name="game_loading_version_name">Versi Game: %s</string>
     <string name="game_loading_version_info">Info Game: %s</string>
     <string name="game_menu_title">Menu Game</string>
@@ -280,21 +280,18 @@
     <string name="renderer_version_storage_permissions">Renderer yang dipakai saat ini %s bisa diatur lewat file konfigurasi. Izinkan akses penyimpanan eksternal dulu, kalau tidak, launcher gak bakal bisa baca atau muat konfigurasi renderer-nya!</string>
     <string name="renderer_version_storage_permissions_sdk30">Renderer yang dipakai saat ini %s bisa diatur lewat file konfigurasi. Izinkan akses Kelola Semua File untuk launcher dulu, kalau tidak, launcher gak bakal bisa baca atau muat konfigurasi renderer-nya!</string>
     <string name="account_no_account">Tidak ada akun</string>
-    <string name="account_login">Masuk</string>
-    <string name="account_logging_in">Masuk sebagai %s</string>
+    <string name="account_login">Login</string>
+    <string name="account_logging_in">Login sebagai %s</string>
     <string name="account_logging_in_failed">Gagal Login</string>
     <string name="account_logging_in_saving">Dapatkan skin dan simpan info akun</string>
-    <string name="account_logging_time_out">Waktu jaringan habis. Periksa koneksi internet mu.</string>
     <string name="account_logging_xbox_banned">Akunmu telah diblokir karena melanggar Standar Komunitas Xbox dan tidak dapat digunakan lagi!</string>
     <string name="account_logging_xbox_restricted">Akunmu dibatasi. Orang tuamu tidak mengizinkanmu bermain game online.</string>
     <string name="account_logging_xbox_unregistered">Akunmu belum membuat profil Xbox. Silakan kunjungi https://signup.live.com/signup untuk mendaftar.</string>
     <string name="account_logging_xbox_not_accepted_service">Akunmu belum menerima Persyaratan Layanan Xbox.</string>
-    <string name="account_logging_xbox_blocked_region">Akunmu berada di wilayah yang tidak diizinkan untuk menggunakan layanan Xbox. Upaya masuk ini telah diblokir.</string>
-    <string name="account_logging_xbox_requires_proof_of_age">Akunmu memerlukan bukti usia. Silakan masuk ke https://login.live.com/login.srf untuk memberikan informasi yang relevan.</string>
-    <string name="account_logging_xbox_reached_playtime_limit">Akunmu telah mencapai batas waktu bermain dan telah diblokir untuk masuk.</string>
+    <string name="account_logging_xbox_blocked_region">Akunmu berada di wilayah yang tidak diizinkan untuk menggunakan layanan Xbox. Upaya login ini telah diblokir.</string>
+    <string name="account_logging_xbox_requires_proof_of_age">Akunmu memerlukan bukti usia. Silakan login ke https://login.live.com/login.srf untuk memberikan informasi yang diperlukan.</string>
     <string name="account_logging_xbox_underage">Tanggal lahir akun menunjukkan bahwa Anda berusia di bawah 18 tahun. Akun ini perlu ditambahkan ke grup keluarga.</string>
-    <string name="account_logging_frequent">Upaya masuk terlalu sering. Coba lagi nanti.</string>
-    <string name="account_logging_blocked_ip">Alamat IP saat ini telah diblokir untuk masuk.</string>
+    <string name="account_logging_frequent">Upaya login terlalu sering. Coba lagi nanti.</string>
     <string name="account_logging_profile_not_exists">Silakan buat profil pemain Minecraft terlebih dahulu, lalu coba masuk lagi!</string>
     <string name="account_logging_not_purchased_minecraft">Kepemilikan Minecraft tidak terverifikasi. Silakan beli dari situs web resmi Minecraft.</string>
     <string name="account_type_microsoft">Microsoft</string>
@@ -324,9 +321,9 @@
     <string name="account_supporting_microsoft_tip_link_purchase">Beli Minecraft</string>
     <string name="account_supporting_microsoft_tip_link_make_gameid">Buat Profil / Edit Nama Profil</string>
     <string name="account_supporting_microsoft_tip_hint_t1">Untuk menambahkan akun, ikuti langkah-langkah berikut:</string>
-    <string name="account_supporting_microsoft_tip_hint_t2">1. Klik tombol Masuk — launcher akan mencoba mengambil kode verifikasi;\n</string>
+    <string name="account_supporting_microsoft_tip_hint_t2">1. Klik tombol Login — launcher akan mencoba mengambil kode verifikasi;\n</string>
     <string name="account_supporting_microsoft_tip_hint_t3">2. Masukkan kode yang diberikan oleh %s pada halaman web dan klik Izinkan akses;\n</string>
-    <string name="account_supporting_microsoft_tip_hint_t4">3. Ikuti petunjuk di halaman web untuk menyelesaikan proses masuk;\n</string>
+    <string name="account_supporting_microsoft_tip_hint_t4">3. Ikuti petunjuk di halaman web untuk menyelesaikan proses login;\n</string>
     <string name="account_supporting_microsoft_tip_hint_t5">4. Saat ditanya Biarkan aplikasi ini mengakses info Anda?, klik Terima;\n</string>
     <string name="account_supporting_microsoft_tip_hint_t6">5. Ketika halaman web menampilkan \"Selesai!\", akun akan ditambahkan secara otomatis. Mohon tunggu sebentar.</string>
     <string name="account_supporting_microsoft_tip_hint_t7">Jika halaman web menampilkan Kesalahan atau akun gagal ditambahkan, coba lagi langkah-langkah di atas.\n</string>
@@ -354,7 +351,7 @@
     <string name="account_other_login_delete_server_title">Hapus Server Autentikasi</string>
     <string name="account_other_login_delete_server_message">Kamu yakin ingin menghapus server autentikasi %s?</string>
     <string name="account_other_login_select_role">Pilih peran</string>
-    <string name="account_other_login_select_role_logging">Masuk sebagai %s</string>
+    <string name="account_other_login_select_role_logging">Login sebagai %s</string>
     <string name="account_other_login_role_not_found">Tidak ditemukan peran yang cocok dengan akun yang ada. Silakan periksa apakah peran ini ada di server yang Anda gunakan!</string>
     <string name="files_back_to_parent">Kembali</string>
     <string name="files_create_dir">Buat Folder</string>
@@ -892,8 +889,8 @@
     <string name="settings_launcher_background_summary">Pilih gambar atau video untuk dijadikan latar belakang launcher</string>
     <string name="settings_launcher_background_importing">Mengimpor file latar belakang launcher</string>
     <string name="settings_launcher_background_reset_message">Apakah anda yakin ingin mengatur ulang latar belakang launcher?</string>
-    <string name="settings_launcher_background_opacity_title">Transparansi Elemen Latar Belakang</string>
-    <string name="settings_launcher_background_opacity_summary">Atur tingkat transparansi elemen latar belakang agar tampilan lebih baik dan tidak bertabrakan dengan latar belakang</string>
+    <string name="settings_launcher_background_opacity_title">Opasitas Elemen Latar Belakang</string>
+    <string name="settings_launcher_background_opacity_summary">Atur opasitas elemen latar belakang agar tampilan lebih baik dan tidak bertabrakan dengan latar belakang</string>
     <string name="control_editor_menu_preview_is_mouse">Menggunakan mouse fisik</string>
     <string name="control_editor_menu_preview_is_gamepad">Menggunakan gamepad</string>
     <string name="control_editor_edit_text_alignment">Posisi Teks</string>
@@ -931,7 +928,7 @@
     <string name="sort_by_file_name">Urutkan berdasarkan nama File</string>
     <string name="sort_by_last_modified">Urutkan berdasarkan terakhir diubah</string>
     <string name="sort_by_last_played">Urutkan berdasarkan terakhir dimainkan</string>
-    <string name="game_menu_option_menu_ball_opacity">Transparansi Overlay Menu</string>
+    <string name="game_menu_option_menu_ball_opacity">Opasitas Overlay Menu</string>
     <string name="settings_launcher_background_video_volume_title">Volume Video Latar Belakang</string>
     <string name="settings_launcher_background_video_volume_summary">Jika latarnya berupa video, kamu bisa mengatur volumenya lewat opsi ini.</string>
     <string name="control_editor_edit_text_size">Ukuran teks</string>
@@ -1014,8 +1011,8 @@
     <string name="versions_export_pack_also_pack_curseforge">Sertakan resource CurseForge online dalam paket</string>
     <string name="versions_export_pack_select_files">Pilih File</string>
     <string name="versions_export_pack_select_output">Ekspor Sebagai</string>
-    <string name="versions_export_pack_select_folder_title">Pilih Folder Ekspor</string>
-    <string name="versions_export_pack_select_folder_message">Silakan pilih folder agar launcher dapat membuat file modpack akhir</string>
+    <string name="versions_export_pack_select_folder_title">Pilih Lokasi Penyimpanan</string>
+    <string name="versions_export_pack_select_folder_message">Pilih lokasi untuk menyimpan file modpack yang diekspor</string>
     <string name="versions_export_pack_files">Konten untuk Paket</string>
     <string name="versions_export_pack_dir_empty">Folder ini kosong!</string>
     <string name="versions_export_task_fetch_remote">Memuat Data Online</string>
@@ -1083,7 +1080,7 @@
     <string name="screenshots_manage_export_all_message">Ekspor semua tangkapan layar ke galeri sistem?</string>
     <string name="screenshots_manage_export_selected_message">Ekspor %1$d tangkapan layar terpilih ke galeri sistem?</string>
     <string name="notification_jvm_running_name">Layanan Keep-Alive JVM</string>
-    <string name="generic_edit">Edit</string>
+    <string name="generic_edit">Sunting</string>
     <string name="generic_view">Lihat</string>
     <string name="versions_overview_log">Log Proses</string>
     <string name="game_vulkan_check_title">Cek Vulkan</string>
@@ -1147,7 +1144,7 @@
     <string name="game_menu_option_auto_show_ime">Tampilkan Metode Input Otomatis (SDL)</string>
     <string name="account_relogin_title">Perlu Login</string>
     <string name="account_relogin_microsoft_message">Launcher gagal memperbarui kredensial masuk akun Microsoft ini. Kata sandi mungkin telah diubah atau otorisasi akun telah dicabut, sehingga Anda perlu masuk kembali ke akun Microsoft tersebut.</string>
-    <string name="account_relogin_password_message">Server autentikasi menolak proses masuk saat ini, kemungkinan karena kata sandi telah diubah. Silakan masukkan kembali kata sandi untuk %s.</string>
+    <string name="account_relogin_password_message">Server autentikasi menolak proses login saat ini, kemungkinan karena kata sandi telah diubah. Silakan masukkan kembali kata sandi untuk %s.</string>
     <string name="account_relogin">Login Lagi</string>
     <string name="account_refresh_failed_title">Gagal Memperbarui Akun</string>
     <string name="account_refresh_failed_skip_message">Tidak dapat terhubung ke server autentikasi. Anda dapat melewati pembaruan dan menjalankan launcher dengan kredensial saat ini, tetapi server yang memerlukan autentikasi online mungkin menolak proses login.</string>
@@ -1483,4 +1480,5 @@
     <string name="settings_control_mouse_block_touch_right">Blokir Separuh Kanan</string>
     <string name="settings_launcher_background_liquid_glass_managed">Diatur otomatis saat Liquid Glass aktif (nilai tersimpanmu tetap dipertahankan)</string>
     <string name="renderer_none_installed_message">Anda belum memiliki renderer terpasang, silakan download manual:</string>
+    <string name="launch_check_environment">Mengecek lingkungan game</string>
 </resources>

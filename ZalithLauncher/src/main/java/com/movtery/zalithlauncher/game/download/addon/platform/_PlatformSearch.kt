@@ -306,6 +306,8 @@ suspend fun getVersionByLocalFile(file: File, sha1: String): PlatformVersion? = 
                 ) { searcher ->
                     searcher.getVersionByLocalFile(file, sha1)
                 }
+            }.onFailure {
+                if (it is CancellationException) throw it
             }.getOrNull()
         }
 
@@ -317,6 +319,8 @@ suspend fun getVersionByLocalFile(file: File, sha1: String): PlatformVersion? = 
                 ) { searcher ->
                     searcher.getVersionByLocalFile(file, sha1)
                 }
+            }.onFailure {
+                if (it is CancellationException) throw it
             }.getOrNull()
         }
 
