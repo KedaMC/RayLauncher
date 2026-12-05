@@ -27,7 +27,6 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
-import androidx.compose.runtime.produceState
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
@@ -35,29 +34,22 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.input.pointer.PointerId
 import androidx.compose.ui.layout.ContentScale
-import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.LocalWindowInfo
+import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
-import coil3.ImageLoader
-import coil3.compose.AsyncImage
-import coil3.gif.GifDecoder
-import coil3.request.ImageRequest
-import coil3.svg.SvgDecoder
-import coil3.request.crossfade
 import com.movtery.zalithlauncher.R
 import com.movtery.zalithlauncher.bridge.CursorShape
 import com.movtery.zalithlauncher.bridge.ZLBridgeStates
 import com.movtery.zalithlauncher.path.PathManager
 import com.movtery.zalithlauncher.setting.AllSettings
 import com.movtery.zalithlauncher.setting.enums.MouseControlMode
+import com.movtery.zalithlauncher.ui.components.LocalImage
+import com.movtery.zalithlauncher.ui.components.rememberLocalImageModel
 import com.movtery.zalithlauncher.utils.device.PhysicalMouseChecker
 import com.movtery.zalithlauncher.utils.file.child
-import com.movtery.zalithlauncher.utils.file.ifExists
-import kotlinx.coroutines.Dispatchers
-import kotlinx.coroutines.withContext
 import java.io.File
 
 /**
@@ -191,7 +183,7 @@ fun VirtualPointerLayout(
                 ),
                 cursorShape = cursorShape,
                 mouseSize = mouseSize,
-                mouseFile = getMouseFile(cursorShape).ifExists(),
+                mouseFile = getMouseFile(cursorShape),
             )
         }
 
@@ -313,29 +305,6 @@ fun getMouseFile(
 }
 
 /**
- * The two image loaders every [MousePointer] shares (with and without crossfade).
- */
-private object PointerImageLoaders {
-    private var plain: ImageLoader? = null
-    private var fading: ImageLoader? = null
-
-    @Synchronized
-    fun get(context: Context, crossfade: Boolean): ImageLoader {
-        val cached = if (crossfade) fading else plain
-        if (cached != null) return cached
-        val loader = ImageLoader.Builder(context.applicationContext)
-            .components {
-                add(GifDecoder.Factory())
-                add(SvgDecoder.Factory())
-            }
-            .crossfade(crossfade)
-            .build()
-        if (crossfade) fading = loader else plain = loader
-        return loader
-    }
-}
-
-/**
  * 在屏幕上显示虚拟鼠标指针
  */
 @Composable
@@ -345,23 +314,8 @@ fun MousePointer(
     cursorShape: CursorShape = CursorShape.Arrow,
     mouseFile: File?,
     centerIcon: Boolean = false,
-    triggerRefresh: Any? = null,
     crossfade: Boolean = false
 ) {
-    val context = LocalContext.current
-    //Shared by every pointer on screen. Building an ImageLoader per pointer (and again on every size
-    //or refresh change) leaked loaders and reloaded every cursor on each slider step. Replacing the
-    //file is picked up by Coil's cache key, which includes the file's last-modified time.
-    val loader = remember(crossfade) { PointerImageLoaders.get(context, crossfade) }
-
-    //Last-modified time of the custom image, or -1 when there is none. Part of the request below, so a
-    //replaced image reloads even though the shared loader and the File itself did not change.
-    val fileStamp by produceState(initialValue = -1L, triggerRefresh, mouseFile) {
-        value = withContext(Dispatchers.IO) {
-            mouseFile?.takeIf { it.exists() }?.lastModified() ?: -1L
-        }
-    }
-    val fileExists = fileStamp >= 0L
     val defaultRes = when (cursorShape) {
         CursorShape.Arrow -> R.drawable.img_mouse_pointer_arrow
         CursorShape.IBeam -> R.drawable.img_mouse_pointer_ibeam
@@ -373,24 +327,12 @@ fun MousePointer(
         CursorShape.NotAllowed -> R.drawable.img_mouse_pointer_not_allowed
     }
 
-    val model: Any = remember(fileStamp, cursorShape, mouseFile) {
-        if (fileExists && mouseFile != null) {
-            ImageRequest.Builder(context)
-                .data(mouseFile)
-                .memoryCacheKey("mouse_pointer:${mouseFile.path}:$fileStamp")
-                .build()
-        } else {
-            defaultRes
-        }
-    }
-
-    val imageAlignment = if (centerIcon) Alignment.Center else Alignment.TopStart
-
-    AsyncImage(
-        model = model,
-        contentDescription = null,
-        alignment = imageAlignment,
+    LocalImage(
+        model = rememberLocalImageModel(mouseFile),
+        modifier = modifier.size(mouseSize),
+        fallback = painterResource(defaultRes),
         contentScale = ContentScale.Fit,
-        modifier = modifier.size(mouseSize)
+        alignment = if (centerIcon) Alignment.Center else Alignment.TopStart,
+        crossfade = crossfade
     )
 }

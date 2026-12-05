@@ -55,18 +55,11 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.blur
 import androidx.compose.ui.draw.drawBehind
 import androidx.compose.ui.layout.ContentScale
-import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import com.movtery.zalithlauncher.ui.components.GlassDialog as Dialog
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
-import coil3.ImageLoader
-import coil3.compose.AsyncImage
-import coil3.gif.GifDecoder
-import coil3.request.ImageRequest
-import coil3.request.allowHardware
-import coil3.request.crossfade
 import com.movtery.zalithlauncher.R
 import com.movtery.zalithlauncher.coroutine.TaskSystem
 import com.movtery.zalithlauncher.game.account.Account
@@ -91,6 +84,7 @@ import com.movtery.zalithlauncher.ui.androidText
 import com.movtery.zalithlauncher.ui.components.ButtonPosition
 import com.movtery.zalithlauncher.ui.components.LocalLiquidGlassBackdrop
 import com.movtery.zalithlauncher.ui.components.SharedGlassBlurRecorder
+import com.movtery.zalithlauncher.ui.components.LocalImage
 import com.movtery.zalithlauncher.ui.components.MarqueeText
 import com.movtery.zalithlauncher.ui.components.NoRendererMessage
 import com.movtery.zalithlauncher.ui.components.PositionButton
@@ -99,6 +93,7 @@ import com.movtery.zalithlauncher.ui.components.SimpleAlertDialog
 import com.movtery.zalithlauncher.ui.components.VideoPlayer
 import com.movtery.zalithlauncher.ui.components.rememberDialogMaxHeight
 import com.styropyr0.prismal.sources.prismalGlassLayer
+import com.movtery.zalithlauncher.ui.components.rememberLocalImageModel
 import com.movtery.zalithlauncher.ui.screens.content.FirstLoginMenu
 import com.movtery.zalithlauncher.ui.theme.cardColor
 import com.movtery.zalithlauncher.ui.theme.onCardColor
@@ -666,21 +661,6 @@ private fun BackgroundImage(
     imageFile: File,
     modifier: Modifier = Modifier
 ) {
-    val context = LocalContext.current
-
-    val imageLoader = remember(refreshTrigger) {
-        ImageLoader.Builder(context)
-            .components { add(GifDecoder.Factory()) }
-            .build()
-    }
-    val request = remember(refreshTrigger) {
-        ImageRequest.Builder(context)
-            .data(imageFile)
-            .allowHardware(false)
-            .crossfade(false)
-            .build()
-    }
-
     //GIF 的动画帧由绘制 → invalidateSelf → 再绘制的自续循环推进，
     //任何一帧失效丢失都会让动画永久冻结，由帧时钟显式逐帧驱动重绘，保证循环自愈
     val isAnimatedState = remember(refreshTrigger) { mutableStateOf(false) }
@@ -701,7 +681,8 @@ private fun BackgroundImage(
         }
     }
 
-    AsyncImage(
+    LocalImage(
+        model = rememberLocalImageModel(imageFile),
         modifier = modifier.then(
             if (isAnimated) {
                 Modifier.drawBehind {
@@ -711,9 +692,9 @@ private fun BackgroundImage(
                 Modifier
             }
         ),
-        model = request,
-        imageLoader = imageLoader,
-        contentDescription = null,
-        contentScale = ContentScale.Crop
+        contentScale = ContentScale.Crop,
+        crossfade = false,
+        // 背景会被捕获并模糊，硬件位图无法参与软件层处理
+        allowHardware = false,
     )
 }
