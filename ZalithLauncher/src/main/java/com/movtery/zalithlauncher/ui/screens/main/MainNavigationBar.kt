@@ -61,7 +61,6 @@ import androidx.compose.ui.unit.Density
 import androidx.compose.ui.unit.IntOffset
 import androidx.compose.ui.unit.dp
 import com.movtery.zalithlauncher.R
-import com.movtery.zalithlauncher.setting.AllSettings
 import com.movtery.zalithlauncher.ui.components.LiquidGlassSurface
 import com.movtery.zalithlauncher.ui.components.SharedGlassBlurPage
 import com.movtery.zalithlauncher.ui.components.liquidGlassBackdrop
@@ -99,9 +98,9 @@ private val TrailingSpring = spring<Float>(dampingRatio = 0.5f, stiffness = 240f
  * Horizontal navigation group for the three main pages.
  *
  * On glass it is PrismalAGSL's [PrismalGlassBottomTabs]: a liquid droplet that marks the selected
- * page and can be tapped or dragged across the pages. Without glass, or with the swap
- * animation off, the classic bar is used: one shared indicator that travels to the target button and
- * stretches like a water drop while the page slides.
+ * page and can be tapped or dragged across the pages. Without glass the classic bar is used: one shared indicator that travels to the target button and
+ * stretches like a water drop while the page slides. Neither bar follows the component animation
+ * setting: the droplet always keeps its look and motion.
  *
  * @param shown false hides the group (auto-hide on Home)
  */
@@ -113,7 +112,7 @@ fun MainNavigationBar(
     modifier: Modifier = Modifier
 ) {
     val backdrop = liquidGlassBackdrop()
-    if (backdrop != null && AllSettings.launcherSwapAnimEnabled.state) {
+    if (backdrop != null) {
         GlassNavigationBar(
             backdrop = backdrop,
             selectedIndex = selectedIndex,
@@ -223,11 +222,6 @@ private fun ClassicNavigationBar(
     LaunchedEffect(selectedIndex) {
         val targetLeft = selectedIndex * itemWidthPx
         val targetRight = targetLeft + itemWidthPx
-        if (!AllSettings.launcherSwapAnimEnabled.state) {
-            left.snapTo(targetLeft)
-            right.snapTo(targetRight)
-            return@LaunchedEffect
-        }
         val movingRight = targetLeft >= left.value
         coroutineScope {
             launch { left.animateTo(targetLeft, if (movingRight) TrailingSpring else LeadingSpring) }

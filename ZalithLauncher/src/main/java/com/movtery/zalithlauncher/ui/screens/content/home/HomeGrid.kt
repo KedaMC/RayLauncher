@@ -63,6 +63,7 @@ import androidx.compose.ui.unit.dp
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.LifecycleEventObserver
 import androidx.lifecycle.compose.LocalLifecycleOwner
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.movtery.cardgrid.model.CardRect
 import com.movtery.cardgrid.state.CardGridState
 import com.movtery.cardgrid.state.CardSeed
@@ -275,6 +276,14 @@ fun HomeGrid(
         }
     }
 
+    //Video overlay cards draw through a native view, which is left out of the glass capture
+    val overlayRecords by OverlayCardManager.cards.collectAsStateWithLifecycle()
+    val cardReflection = rememberCardReflection(
+        excludedIds = remember(overlayRecords) {
+            overlayRecords.filter { it.video }.mapTo(HashSet()) { it.cardId }
+        }
+    )
+
     Box(
         modifier = modifier.fillMaxSize()
     ) {
@@ -291,6 +300,7 @@ fun HomeGrid(
                     enabled = true
                 )
             },
+            cardDecorator = cardReflection,
         )
 
         val systemCards = HomeCards.systemCards()

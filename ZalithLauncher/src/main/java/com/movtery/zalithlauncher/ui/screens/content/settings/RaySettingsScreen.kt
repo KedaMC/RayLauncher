@@ -308,7 +308,10 @@ private fun MusicSettings(modifier: Modifier = Modifier) {
                     title = stringResource(R.string.settings_launcher_music_import),
                     summary = stringResource(R.string.settings_launcher_music_import_summary),
                     enabled = hasCard,
-                    onClick = { audioPicker.launch(arrayOf("audio/*")) }
+                    onClick = { audioPicker.launch(
+                        //Some file providers do not report FLAC as an audio type
+                        arrayOf("audio/*", "application/flac", "application/x-flac", "application/octet-stream")
+                    ) }
                 )
                 SettingsCard(
                     modifier = Modifier.fillMaxWidth(),

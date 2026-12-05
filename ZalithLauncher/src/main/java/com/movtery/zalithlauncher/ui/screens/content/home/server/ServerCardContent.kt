@@ -44,6 +44,8 @@ import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.CircleShape
+import com.movtery.zalithlauncher.ui.components.liquidGlassBackdrop
+import com.movtery.zalithlauncher.ui.components.LiquidGlassSurface
 import com.movtery.zalithlauncher.ui.components.Button
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.ExperimentalMaterial3Api
@@ -142,32 +144,47 @@ fun CardState.ServerCardContent(cardId: String) {
         states.firstOrNull { it.record.cardId == cardId }
     }
 
-    Box(
-        modifier = Modifier
-            .fillMaxSize()
-            .padding(12.dp)
-    ) {
-        when {
-            sizeClass.width >= CardSizeClass.MEDIUM &&
-                    sizeClass.height >= CardSizeClass.LARGE -> TallContent(
-                card = card,
-                iconSize = enlargedIconSize(sizeClass.width),
-                showMOTD = sizeClass.height >= CardSizeClass.MEDIUM,
-                compactButton = false
-            )
-            sizeClass.width <= CardSizeClass.SMALL &&
-                    sizeClass.height > CardSizeClass.SMALL -> TallContent(
-                card = card,
-                iconSize = enlargedIconSize(sizeClass.height),
-                showMOTD = sizeClass.height >= CardSizeClass.MEDIUM,
-                compactButton = true
-            )
-            else -> RowContent(
-                card = card,
-                iconSize = iconSizeFor(sizeClass),
-                textButton = sizeClass.width >= CardSizeClass.LARGE,
-                spacing = if (sizeClass.width <= CardSizeClass.SMALL) 6.dp else 12.dp
-            )
+    //The card container stacks its children in a column, so the glass and the content share one box
+    Box(modifier = Modifier.fillMaxSize()) {
+        //Liquid Glass: the same surface the other home cards draw behind their content
+        liquidGlassBackdrop()?.let { backdrop ->
+            LiquidGlassSurface(
+                backdrop = backdrop,
+                shape = MaterialTheme.shapes.large,
+                modifier = Modifier.fillMaxSize(),
+                containerColor = MaterialTheme.colorScheme.surface,
+                contentColor = MaterialTheme.colorScheme.onSurface,
+                blurRadius = 10.dp
+            ) {}
+        }
+
+        Box(
+            modifier = Modifier
+                .fillMaxSize()
+                .padding(12.dp)
+        ) {
+            when {
+                sizeClass.width >= CardSizeClass.MEDIUM &&
+                        sizeClass.height >= CardSizeClass.LARGE -> TallContent(
+                    card = card,
+                    iconSize = enlargedIconSize(sizeClass.width),
+                    showMOTD = sizeClass.height >= CardSizeClass.MEDIUM,
+                    compactButton = false
+                )
+                sizeClass.width <= CardSizeClass.SMALL &&
+                        sizeClass.height > CardSizeClass.SMALL -> TallContent(
+                    card = card,
+                    iconSize = enlargedIconSize(sizeClass.height),
+                    showMOTD = sizeClass.height >= CardSizeClass.MEDIUM,
+                    compactButton = true
+                )
+                else -> RowContent(
+                    card = card,
+                    iconSize = iconSizeFor(sizeClass),
+                    textButton = sizeClass.width >= CardSizeClass.LARGE,
+                    spacing = if (sizeClass.width <= CardSizeClass.SMALL) 6.dp else 12.dp
+                )
+            }
         }
     }
 }

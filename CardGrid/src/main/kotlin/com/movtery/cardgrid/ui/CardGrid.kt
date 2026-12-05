@@ -39,8 +39,10 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.derivedStateOf
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.key
+import androidx.compose.runtime.remember
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.geometry.CornerRadius
 import androidx.compose.ui.geometry.Offset
@@ -88,8 +90,19 @@ private const val GhostAlpha = 0.5f
 private const val SlotStrokeAlpha = 0.5f
 
 /**
+ * Wraps the surface of one card. [underIds] are the cards drawn below it that its bounds overlap,
+ * bottom first. The decorator must call [content] once, passing a modifier for the card surface.
+ */
+typealias CardDecorator = @Composable (
+    cardId: String,
+    underIds: List<String>,
+    content: @Composable (Modifier) -> Unit
+) -> Unit
+
+/**
  * 卡片网格容器
  * @param cardBackground 卡片内容的背景装饰，在卡片表面内部应用
+ * @param cardDecorator optional wrapper around every card surface
  */
 @Composable
 fun CardGrid(
@@ -98,6 +111,7 @@ fun CardGrid(
     containerColor: Color = MaterialTheme.colorScheme.surfaceBright,
     contentColor: Color = MaterialTheme.colorScheme.onSurface,
     cardBackground: (@Composable (Modifier) -> Modifier)? = null,
+    cardDecorator: CardDecorator? = null,
 ) {
     val hostDirection = LocalLayoutDirection.current
     CompositionLocalProvider(LocalLayoutDirection provides LayoutDirection.Ltr) {
@@ -107,6 +121,7 @@ fun CardGrid(
             containerColor = containerColor,
             contentColor = contentColor,
             cardBackground = cardBackground,
+            cardDecorator = cardDecorator,
             contentDirection = hostDirection
         )
     }
@@ -119,6 +134,7 @@ private fun CardGridCanvas(
     containerColor: Color,
     contentColor: Color,
     cardBackground: (@Composable (Modifier) -> Modifier)?,
+    cardDecorator: CardDecorator?,
     contentDirection: LayoutDirection
 ) {
     val density = LocalDensity.current
@@ -246,6 +262,7 @@ private fun CardGridCanvas(
                     containerColor = containerColor,
                     contentColor = contentColor,
                     cardBackground = cardBackground,
+                    cardDecorator = cardDecorator,
                     contentDirection = contentDirection
                 )
             }
@@ -260,6 +277,7 @@ private fun CardSlot(
     containerColor: Color,
     contentColor: Color,
     cardBackground: (@Composable (Modifier) -> Modifier)?,
+    cardDecorator: CardDecorator?,
     contentDirection: LayoutDirection
 ) {
     val rectProvider: () -> Rect = { state.renderRectOf(card) }
@@ -276,20 +294,37 @@ private fun CardSlot(
             .cardBounds(rectProvider)
             .zIndex(zIndex)
     ) {
-        CardSurface(
-            interaction = interaction,
-            modifier = Modifier
-                .fillMaxSize()
-                .then(if (state.isSessionCard(card.id)) Modifier.graphicsLayer { alpha = GhostAlpha } else Modifier),
-            shape = card.type.shape ?: MaterialTheme.shapes.extraLarge,
-            containerColor = if (card.type.transparent) Color.Transparent else containerColor,
-            contentColor = contentColor,
-            cardBackground = if (card.type.transparent) null else cardBackground,
-            selected = adjusting
-        ) {
-            CompositionLocalProvider(LocalLayoutDirection provides contentDirection) {
-                card.type.content(state.cardStateOf(card), card.id)
+        val surface: @Composable (Modifier) -> Unit = { decoration ->
+            CardSurface(
+                interaction = interaction,
+                modifier = decoration
+                    .fillMaxSize()
+                    .then(if (state.isSessionCard(card.id)) Modifier.graphicsLayer { alpha = GhostAlpha } else Modifier),
+                shape = card.type.shape ?: MaterialTheme.shapes.extraLarge,
+                containerColor = if (card.type.transparent) Color.Transparent else containerColor,
+                contentColor = contentColor,
+                cardBackground = if (card.type.transparent) null else cardBackground,
+                selected = adjusting
+            ) {
+                CompositionLocalProvider(LocalLayoutDirection provides contentDirection) {
+                    card.type.content(state.cardStateOf(card), card.id)
+                }
             }
+        }
+        if (cardDecorator == null) {
+            surface(Modifier)
+        } else {
+            //List order is the draw order of the cards
+            val underIds by remember(card) {
+                derivedStateOf {
+                    val rect = state.renderRectOf(card)
+                    state.cards
+                        .takeWhile { it.id != card.id }
+                        .filter { state.renderRectOf(it).overlaps(rect) }
+                        .map { it.id }
+                }
+            }
+            cardDecorator(card.id, underIds, surface)
         }
         if (adjusting) {
             // The selected card is one big drag zone: this overlay keeps the card's own buttons from
