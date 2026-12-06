@@ -281,8 +281,7 @@ fun ImportMultipleFileButton(
     progressUris: (uris: List<Uri>) -> Unit,
     modifier: Modifier = Modifier,
     painter: Painter = painterResource(R.drawable.ic_add),
-    text: String = stringResource(R.string.generic_import),
-    glassColor: Color = MaterialTheme.colorScheme.surface
+    text: String = stringResource(R.string.generic_import)
 ) {
     val launcher = rememberLauncherForActivityResult(
         contract = ActivityResultContracts.GetMultipleContents()
@@ -298,8 +297,7 @@ fun ImportMultipleFileButton(
             launcher.launch(extension.extensionToMimeType())
         },
         painter = painter,
-        text = text,
-        glassColor = glassColor
+        text = text
     )
 }
 
@@ -311,8 +309,7 @@ fun ImportSingleFileButton(
     painter: Painter = painterResource(R.drawable.ic_add),
     text: String = stringResource(R.string.generic_import),
     onClick: () -> Unit = {},
-    onLongClick: ((launch: () -> Unit) -> Unit)? = null,
-    glassColor: Color = MaterialTheme.colorScheme.surface
+    onLongClick: ((launch: () -> Unit) -> Unit)? = null
 ) {
     val launcher = rememberLauncherForActivityResult(
         contract = ActivityResultContracts.GetContent()
@@ -330,13 +327,8 @@ fun ImportSingleFileButton(
         },
         painter = painter,
         text = text,
-        glassColor = glassColor,
-        onLongClick = {
-            if (onLongClick != null) {
-                onLongClick { launcher.launch(extension.extensionToMimeType()) }
-            } else {
-                launcher.launch(extension.extensionToMimeType())
-            }
+        onLongClick = onLongClick?.let { handler ->
+            { handler { launcher.launch(extension.extensionToMimeType()) } }
         }
     )
 }

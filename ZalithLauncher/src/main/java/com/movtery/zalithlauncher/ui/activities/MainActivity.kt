@@ -56,6 +56,7 @@ import com.movtery.zalithlauncher.game.version.installed.VersionsManager
 import com.movtery.zalithlauncher.notification.NotificationManager
 import com.movtery.zalithlauncher.path.PathManager
 import com.movtery.zalithlauncher.setting.AllSettings
+import com.movtery.zalithlauncher.startup.GameReturnMarker
 import com.movtery.zalithlauncher.startup.StartupAnimation
 import com.movtery.zalithlauncher.startup.StartupTransition
 import com.movtery.zalithlauncher.ui.AndroidStringText
@@ -308,9 +309,11 @@ class MainActivity : BaseAppCompatActivity() {
             window.setBackgroundDrawable(Color.BLACK.toDrawable())
         }
 
-        val startupVideo = if (reveal && intent.getBooleanExtra(StartupTransition.EXTRA_PLAY_VIDEO, false)) {
-            StartupAnimation.videoToPlay()
-        } else null
+        //Coming back from a game is not entering the launcher, so the video stays away
+        val returningFromGame = GameReturnMarker.consume()
+        val playVideo = reveal && !returningFromGame &&
+                intent.getBooleanExtra(StartupTransition.EXTRA_PLAY_VIDEO, false)
+        val startupVideo = if (playVideo) StartupAnimation.videoToPlay() else null
 
         setContent {
             StartupRevealHost(reveal = reveal, video = startupVideo) {

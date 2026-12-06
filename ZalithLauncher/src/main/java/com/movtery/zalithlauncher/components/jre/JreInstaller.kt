@@ -59,6 +59,7 @@ object JreInstaller {
             val installed = RuntimesManager.loadInternalRuntimeVersion(jre.jreName)
             if (installed == release.version) return@withLock
 
+            Logger.info(TAG, "Installing ${jre.jreName}: installed version $installed, required ${release.version}")
             try {
                 install(jre, release, task)
             } catch (e: CancellationException) {
