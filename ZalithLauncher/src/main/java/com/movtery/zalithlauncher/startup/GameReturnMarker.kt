@@ -22,12 +22,11 @@ import com.movtery.zalithlauncher.path.PathManager
 import java.io.File
 
 /**
- * Tells the launcher that it is being shown because the game just exited.
+ * Set while a game runs and after it exits (also by a crash or a killed game process), until the launcher
+ * is shown again. The launcher is then entered again, not freshly, so the startup video stays away.
  * A file is used since the game runs in its own process.
  */
 object GameReturnMarker {
-    private const val VALID_MILLIS = 30_000L
-
     private val marker: File
         get() = File(PathManager.DIR_FILES_PRIVATE, "game_return")
 
@@ -35,11 +34,6 @@ object GameReturnMarker {
         runCatching { marker.writeText(System.currentTimeMillis().toString()) }
     }
 
-    /** @return whether the game exited a moment ago, the mark is removed */
-    fun consume(): Boolean {
-        val exitedAt = runCatching { marker.takeIf { it.isFile }?.readText()?.toLongOrNull() }.getOrNull()
-            ?: return false
-        marker.delete()
-        return System.currentTimeMillis() - exitedAt in 0..VALID_MILLIS
-    }
+    /** @return whether a game ran since the launcher was last shown, the mark is removed */
+    fun consume(): Boolean = runCatching { marker.delete() }.getOrDefault(false)
 }

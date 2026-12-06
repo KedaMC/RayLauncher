@@ -18,6 +18,7 @@
 
 package com.movtery.zalithlauncher.game.launch
 
+import com.movtery.zalithlauncher.startup.GameReturnMarker
 import android.content.Context
 import android.os.Build
 import android.os.LocaleList
@@ -195,6 +196,7 @@ abstract class Launcher(
         ZLBridge.initializeGameExitHook()
         ZLBridge.chdir(chdir())
 
+        if (this is GameLauncher) GameReturnMarker.mark()
         val exitCode = VMLauncher.launchJVM(args.toTypedArray())
         LoggerBridge.append("Java Exit code: $exitCode")
         return exitCode
