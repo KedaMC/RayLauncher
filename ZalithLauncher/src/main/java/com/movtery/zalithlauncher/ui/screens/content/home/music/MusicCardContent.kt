@@ -18,6 +18,11 @@
 
 package com.movtery.zalithlauncher.ui.screens.content.home.music
 
+import androidx.compose.runtime.CompositionLocalProvider
+import androidx.compose.material3.LocalContentColor
+import androidx.compose.material3.ButtonDefaults
+import com.movtery.zalithlauncher.ui.components.TextButton
+import com.movtery.zalithlauncher.ui.theme.onCardColor
 import android.Manifest
 import android.content.Intent
 import android.provider.Settings
@@ -46,7 +51,6 @@ import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButtonDefaults
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
-import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
@@ -160,51 +164,53 @@ fun CardState.MusicCardContent() {
                 shape = MaterialTheme.shapes.large,
                 modifier = Modifier.fillMaxSize(),
                 containerColor = MaterialTheme.colorScheme.surface,
-                contentColor = MaterialTheme.colorScheme.onSurface,
+                contentColor = onCardColor(),
                 blurRadius = 10.dp
             ) {}
         }
 
-        Column(
-            modifier = Modifier
-                .fillMaxSize()
-                .padding(horizontal = 20.dp, vertical = 16.dp),
-            verticalArrangement = Arrangement.SpaceBetween
-        ) {
-            Row(
-                //Fixed height: long status texts must never take space from the playback controls
+        CompositionLocalProvider(LocalContentColor provides onCardColor()) {
+            Column(
                 modifier = Modifier
-                    .fillMaxWidth()
-                    .height(HEADER_HEIGHT),
-                verticalAlignment = Alignment.CenterVertically,
-                horizontalArrangement = Arrangement.spacedBy(16.dp)
+                    .fillMaxSize()
+                    .padding(horizontal = 20.dp, vertical = 16.dp),
+                verticalArrangement = Arrangement.SpaceBetween
             ) {
-                MusicArtworkView(music = music)
-                TrackInfo(
-                    modifier = Modifier.weight(1f),
-                    music = music
-                )
-                MusicVisualizer(
+                Row(
+                    //Fixed height: long status texts must never take space from the playback controls
                     modifier = Modifier
-                        .width(54.dp)
-                        .height(HEADER_HEIGHT)
-                        .then(
-                            if (needsAudioPermission) {
-                                Modifier.clickable(
-                                    interactionSource = remember { MutableInteractionSource() },
-                                    indication = null
-                                ) { recordAudioLauncher.launch(Manifest.permission.RECORD_AUDIO) }
-                            } else {
-                                Modifier
-                            }
-                        ),
-                    playing = music.isPlaying,
-                    color = mediaAccent
-                )
-            }
+                        .fillMaxWidth()
+                        .height(HEADER_HEIGHT),
+                    verticalAlignment = Alignment.CenterVertically,
+                    horizontalArrangement = Arrangement.spacedBy(16.dp)
+                ) {
+                    MusicArtworkView(music = music)
+                    TrackInfo(
+                        modifier = Modifier.weight(1f),
+                        music = music
+                    )
+                    MusicVisualizer(
+                        modifier = Modifier
+                            .width(54.dp)
+                            .height(HEADER_HEIGHT)
+                            .then(
+                                if (needsAudioPermission) {
+                                    Modifier.clickable(
+                                        interactionSource = remember { MutableInteractionSource() },
+                                        indication = null
+                                    ) { recordAudioLauncher.launch(Manifest.permission.RECORD_AUDIO) }
+                                } else {
+                                    Modifier
+                                }
+                            ),
+                        playing = music.isPlaying,
+                        color = mediaAccent
+                    )
+                }
 
-            MusicProgress(music = music)
-            MusicControls(music = music)
+                MusicProgress(music = music)
+                MusicControls(music = music)
+            }
         }
     }
 }
@@ -314,6 +320,7 @@ private fun TrackInfo(
                 TextButton(
                     modifier = Modifier.height(32.dp),
                     contentPadding = PaddingValues(horizontal = 8.dp),
+                    colors = ButtonDefaults.textButtonColors(contentColor = mediaAccent),
                     onClick = {
                         if (shizukuState == ShizukuState.PERMISSION_NEEDED) {
                             ShizukuAccess.requestPermission(context)
@@ -364,7 +371,7 @@ private fun StatusText(title: String, summary: String, summaryMaxLines: Int = 3)
  */
 @Composable
 private fun SourceBadge(music: MusicState) {
-    val accent = MaterialTheme.colorScheme.primary
+    val accent = mediaAccent
     val icon = music.sourceIcon
     val label = music.sourceLabel ?: stringResource(R.string.music_source_local)
     val clickable = music.source == MusicSourceType.BACKGROUND && music.sourcePackage != null
@@ -528,7 +535,7 @@ private fun SeekBar(
     modifier: Modifier = Modifier
 ) {
     val accent = mediaAccent
-    val track = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.2f)
+    val track = onCardColor().copy(alpha = 0.2f)
     var latest by remember { mutableStateOf(0f) }
 
     Box(

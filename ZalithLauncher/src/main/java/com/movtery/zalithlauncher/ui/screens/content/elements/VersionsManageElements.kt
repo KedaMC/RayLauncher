@@ -348,8 +348,8 @@ fun VersionCategoryItem(
     versionsCount: Int,
     selected: Boolean,
     shape: Shape = MaterialTheme.shapes.large,
-    selectedContentColor: Color = MaterialTheme.colorScheme.onSurface,
-    unselectedContentColor: Color = MaterialTheme.colorScheme.onSurface,
+    selectedContentColor: Color = onCardColor(),
+    unselectedContentColor: Color = onCardColor(),
     style: TextStyle = MaterialTheme.typography.labelMedium,
     enabled: Boolean = true,
     onClick: () -> Unit = {}
@@ -407,8 +407,8 @@ fun VersionFileManagerItem(
         onClick = onClick,
         selected = false,
         shape = shape,
-        selectedContentColor = MaterialTheme.colorScheme.onSurface,
-        unselectedContentColor = MaterialTheme.colorScheme.onSurface
+        selectedContentColor = onCardColor(),
+        unselectedContentColor = onCardColor()
     )
 }
 

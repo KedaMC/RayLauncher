@@ -18,6 +18,7 @@
 
 package com.movtery.zalithlauncher.ui.screens.content.home.visualizer
 
+import com.movtery.zalithlauncher.ui.theme.onCardColor
 import android.Manifest
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
@@ -110,7 +111,7 @@ fun VisualizerCardContent() {
                 shape = MaterialTheme.shapes.large,
                 modifier = Modifier.fillMaxSize(),
                 containerColor = MaterialTheme.colorScheme.surface,
-                contentColor = MaterialTheme.colorScheme.onSurface,
+                contentColor = onCardColor(),
                 blurRadius = 10.dp
             ) {}
         }

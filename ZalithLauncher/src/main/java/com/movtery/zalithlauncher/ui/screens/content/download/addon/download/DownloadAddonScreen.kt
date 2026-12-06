@@ -435,7 +435,7 @@ private fun Versions(
                                 Text(
                                     text = stringResource(R.string.download_addon_loading_page_data),
                                     style = MaterialTheme.typography.labelMedium,
-                                    color = MaterialTheme.colorScheme.onSurface,
+                                    color = onCardColor(),
                                     textAlign = TextAlign.Center
                                 )
                             }
@@ -443,7 +443,7 @@ private fun Versions(
                                 Text(
                                     text = stringResource(R.string.download_addon_loaded_chunk_page, state.chunk, state.page),
                                     style = MaterialTheme.typography.labelMedium,
-                                    color = MaterialTheme.colorScheme.onSurface,
+                                    color = onCardColor(),
                                     textAlign = TextAlign.Center
                                 )
                             }
@@ -495,7 +495,7 @@ private fun Versions(
                     modifier = Modifier
                         .padding(horizontal = 12.dp)
                         .fillMaxWidth(),
-                    color = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.3f)
+                    color = onCardColor().copy(alpha = 0.3f)
                 )
 
                 val scrollState = rememberLazyListState()

@@ -604,7 +604,7 @@ fun MemoryPreview(
     backgroundColor: Color = MaterialTheme.colorScheme.surfaceVariant,
     textStyle: TextStyle = MaterialTheme.typography.labelMedium,
     textColorOnMemory: Color = MaterialTheme.colorScheme.onPrimary,
-    textColorOnBackground: Color = MaterialTheme.colorScheme.onSurface,
+    textColorOnBackground: Color = onCardColor(),
     usedText: @Composable (usedMemory: Double, totalMemory: Double) -> String,
     previewText: (@Composable (preview: Double) -> String)? = null
 ) {

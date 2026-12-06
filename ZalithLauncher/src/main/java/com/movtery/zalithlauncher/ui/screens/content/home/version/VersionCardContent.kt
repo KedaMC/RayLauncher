@@ -18,6 +18,7 @@
 
 package com.movtery.zalithlauncher.ui.screens.content.home.version
 
+import com.movtery.zalithlauncher.ui.theme.onCardColor
 import androidx.compose.foundation.basicMarquee
 import androidx.compose.foundation.gestures.awaitEachGesture
 import androidx.compose.foundation.gestures.awaitFirstDown
@@ -112,7 +113,7 @@ fun CardState.VersionCardContent(cardId: String) {
                 shape = MaterialTheme.shapes.large,
                 modifier = Modifier.fillMaxSize(),
                 containerColor = MaterialTheme.colorScheme.surface,
-                contentColor = MaterialTheme.colorScheme.onSurface,
+                contentColor = onCardColor(),
                 blurRadius = 10.dp
             ) {}
         }

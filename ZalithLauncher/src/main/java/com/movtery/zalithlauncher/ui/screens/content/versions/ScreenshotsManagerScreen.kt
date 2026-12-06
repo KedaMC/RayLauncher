@@ -18,6 +18,7 @@
 
 package com.movtery.zalithlauncher.ui.screens.content.versions
 
+import com.movtery.zalithlauncher.ui.theme.onCardColor
 import android.content.ContentResolver
 import android.content.ContentUris
 import android.content.ContentValues
@@ -694,7 +695,7 @@ private fun ScreenshotHeader(
                             modifier = Modifier
                                 .fillMaxHeight()
                                 .padding(vertical = 12.dp),
-                            color = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.3f)
+                            color = onCardColor().copy(alpha = 0.3f)
                         )
                         Spacer(modifier = Modifier.width(6.dp))
                     }

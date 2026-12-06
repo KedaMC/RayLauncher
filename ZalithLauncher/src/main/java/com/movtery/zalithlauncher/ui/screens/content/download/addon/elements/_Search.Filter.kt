@@ -18,6 +18,7 @@
 
 package com.movtery.zalithlauncher.ui.screens.content.download.addon.elements
 
+import com.movtery.zalithlauncher.ui.components.glassOutlinedTextFieldColors
 import com.movtery.zalithlauncher.ui.components.effectiveBackgroundBlur
 import androidx.compose.animation.AnimatedVisibility
 import com.movtery.zalithlauncher.ui.components.glassRadioColors
@@ -54,7 +55,6 @@ import androidx.compose.material3.ExposedDropdownMenuBox
 import androidx.compose.material3.Icon
 import com.movtery.zalithlauncher.ui.components.IconButton
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.OutlinedTextFieldDefaults
 import androidx.compose.material3.RadioButton
 import com.movtery.zalithlauncher.ui.components.Surface
 import androidx.compose.material3.Text
@@ -330,14 +330,14 @@ private fun <E> SuggestionsText(
             shape = fieldShape,
             //Borderless on the glass box; stock outlined field (null = defaults) otherwise
             colors = if (liquidGlassBackdrop() != null) {
-                OutlinedTextFieldDefaults.colors(
+                glassOutlinedTextFieldColors().copy(
                     focusedContainerColor = Color.Transparent,
                     unfocusedContainerColor = Color.Transparent,
                     disabledContainerColor = Color.Transparent,
                     errorContainerColor = Color.Transparent,
-                    focusedBorderColor = Color.White.copy(alpha = 0.45f),
-                    unfocusedBorderColor = Color.Transparent,
-                    disabledBorderColor = Color.Transparent
+                    focusedIndicatorColor = Color.White.copy(alpha = 0.45f),
+                    unfocusedIndicatorColor = Color.Transparent,
+                    disabledIndicatorColor = Color.Transparent
                 )
             } else null,
             label = {
