@@ -18,6 +18,7 @@
 
 package com.movtery.zalithlauncher.ui.activities
 
+import com.movtery.zalithlauncher.startup.GameReturnMarker
 import android.content.Context
 import android.content.Intent
 import android.os.Bundle
@@ -68,6 +69,7 @@ fun showExitMessage(
     isSignal: Boolean,
     logPath: String
 ) {
+    GameReturnMarker.mark()
     val intent = Intent(context, ErrorActivity::class.java).apply {
         addFlags(Intent.FLAG_ACTIVITY_CLEAR_TASK)
         addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
