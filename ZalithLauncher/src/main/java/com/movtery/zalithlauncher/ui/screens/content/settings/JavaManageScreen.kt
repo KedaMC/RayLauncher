@@ -161,7 +161,6 @@ fun JavaManageScreen(
             position = CardPosition.Single
         ) {
             //Same colours as the About page: flat header on the glass card, buttons use itemColor
-            val buttonColor = itemColor()
             CardTitleLayout(flatUnderGlass = true) {
                 Row(
                     modifier = Modifier
@@ -174,7 +173,6 @@ fun JavaManageScreen(
                         painter = painterResource(R.drawable.ic_refresh),
                         contentDescription = stringResource(R.string.generic_refresh),
                         text = stringResource(R.string.generic_refresh),
-                        glassColor = buttonColor,
                     )
                     ImportMultipleFileButton(
                         extension = "xz",
@@ -188,7 +186,6 @@ fun JavaManageScreen(
                                 )
                             }
                         },
-                        glassColor = buttonColor
                     )
                     ImportSingleFileButton(
                         extension = "jar",
@@ -221,7 +218,6 @@ fun JavaManageScreen(
                         },
                         painter = painterResource(R.drawable.ic_terminal_outlined),
                         text = stringResource(R.string.execute_jar_title),
-                        glassColor = buttonColor
                     )
                 }
             }
@@ -436,9 +432,8 @@ private fun JavaRuntimeItem(
                 }
             }
             if (onDeleteClick != null) {
+                //Launcher runtimes can be removed too, they are downloaded again when needed
                 IconButton(
-                    //内置环境（未损坏）无法删除
-                    enabled = !runtime.isProvidedByLauncher || !runtime.isCompatible(),
                     onClick = onDeleteClick
                 ) {
                     Icon(
