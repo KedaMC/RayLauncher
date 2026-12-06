@@ -18,6 +18,7 @@
 
 package com.movtery.zalithlauncher.ui.screens.content.versions
 
+import com.movtery.zalithlauncher.ui.theme.onCardColor
 import android.content.Context
 import android.widget.Toast
 import androidx.compose.animation.AnimatedVisibility
@@ -1001,7 +1002,7 @@ private fun ModsActionsHeader(
                             modifier = Modifier
                                 .fillMaxHeight()
                                 .padding(vertical = 12.dp),
-                            color = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.3f)
+                            color = onCardColor().copy(alpha = 0.3f)
                         )
                     }
                 }

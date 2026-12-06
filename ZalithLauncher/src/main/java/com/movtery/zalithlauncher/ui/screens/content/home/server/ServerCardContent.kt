@@ -153,7 +153,7 @@ fun CardState.ServerCardContent(cardId: String) {
                 shape = MaterialTheme.shapes.large,
                 modifier = Modifier.fillMaxSize(),
                 containerColor = MaterialTheme.colorScheme.surface,
-                contentColor = MaterialTheme.colorScheme.onSurface,
+                contentColor = onCardColor(),
                 blurRadius = 10.dp
             ) {}
         }

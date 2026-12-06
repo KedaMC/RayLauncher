@@ -18,6 +18,7 @@
 
 package com.movtery.zalithlauncher.ui.screens.content.versions
 
+import com.movtery.zalithlauncher.ui.theme.onCardColor
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.core.Animatable
 import androidx.compose.animation.core.animateDpAsState
@@ -529,7 +530,7 @@ private fun ResourcePackHeader(
                             modifier = Modifier
                                 .fillMaxHeight()
                                 .padding(vertical = 12.dp),
-                            color = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.3f)
+                            color = onCardColor().copy(alpha = 0.3f)
                         )
 
                         Spacer(modifier = Modifier.width(6.dp))
