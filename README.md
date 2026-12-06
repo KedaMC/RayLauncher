@@ -3,23 +3,19 @@
   <h1>RayLauncher</h1>
 </div>
 
-**RayLauncher** is an unofficial modified version of [Zalith Launcher 2](https://github.com/ZalithLauncher/ZalithLauncher2), featuring additional customization, lightweight size, visual enhancements, and tools designed to improve the Minecraft launcher experience on Android.
+**RayLauncher** is an unofficial modified version of [Zalith Launcher 2](https://github.com/ZalithLauncher/ZalithLauncher2), featuring additional customization, very lightweight size, and visual enhancements.
 
 ## Features
 
-- **Liquid Glass UI** — Enhanced interface with Liquid Glass visual effects and translucent materials.
-- **Custom Music Player** — Dedicated music player card with local music library support and external music sources, including Shizuku integration for supported access workflows.
-- **Audio Visualizer** — Audio spectrum visualization through customizable visualizer cards.
+- **Liquid Glass UI** — Enhanced interface with Liquid Glass visual effects.
+- **Screen Recorder** — Integrated screen recording functionality for Minecraft gameplay.
+- **Cape System** — Additional cape functionality for offline account.
+- **PanVk Execution Support** — Modified driver execution handling to support MediaTek Vulkan drivers.
+- **Custom Music Player** — Dedicated music player card with local music and external music sources, including Shizuku integration for supported access workflows.
+- **Custom Startup Animation** — Additional startup animation customization.
+- **Customizable Card Grid** — Flexible card layout with drag-and-drop positioning, resizing, and an adjustment mode.
 - **Media Overlay** — Import image and video overlays to the launcher interface.
-- **Custom Startup Animation** — Additional startup animation customization.
-- **Customizable Card Grid** — Flexible card layout with drag-and-drop positioning, resizing, and an adjustment mode.
-- **PanVK Execution Support** — Modified driver execution handling to support MediaTek Vulkan drivers.
-- **Cape System** — Additional cape functionality.
-- **Built-in Screen Recorder** — Integrated screen recording functionality for Minecraft gameplay.
 - **Audio Visualizer** — Audio spectrum visualization through customizable visualizer cards.
-- **Media Overlay** — Add image and video overlays to the launcher interface, with options to import and manage overlay media.
-- **Custom Startup Animation** — Additional startup animation customization.
-- **Customizable Card Grid** — Flexible card layout with drag-and-drop positioning, resizing, and an adjustment mode.
 
 ## Credits & Acknowledgements
 
@@ -28,7 +24,7 @@ RayLauncher is based on [Zalith Launcher 2](https://github.com/ZalithLauncher/Za
 | Project | Contribution | License |
 |---|---|---|
 | [Zalith Launcher 2](https://github.com/ZalithLauncher/ZalithLauncher2) | Original launcher and upstream project | GPL-3.0 |
-| [ZalithLauncher2Plus](https://github.com/Star1xr/ZalithLauncher2Plus) | Cape system and built-in screen recorder | GPL-3.0 |
+| [ZalithLauncher2Plus](https://github.com/Star1xr/ZalithLauncher2Plus) | Cape system and screen recorder | GPL-3.0 |
 | [PrismalAGSL](https://github.com/styropyr0/PrismalAGSL) | Liquid Glass UI components | MIT |
 
 Thanks to the developers and contributors of these projects.
