@@ -282,7 +282,7 @@ fun ControlManageScreen(
                 ControlLayoutList(
                     modifier = Modifier
                         .weight(0.5f)
-                        .animated(ctx, from = AnimatedDirection.Right),
+                        .animated(ctx, from = AnimatedDirection.Top),
                     dataList = dataList,
                     locale = locale,
                     isLoading = isRefreshing,
@@ -313,7 +313,7 @@ fun ControlManageScreen(
                 ControlLayoutInfo(
                     modifier = Modifier
                         .weight(0.5f)
-                        .animated(ctx, from = AnimatedDirection.Right),
+                        .animated(ctx, from = AnimatedDirection.Top),
                     isLoading = isRefreshing,
                     data = selectedLayout,
                     locale = locale,
