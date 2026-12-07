@@ -184,13 +184,10 @@ fun CardState.LaunchCardContent(cardId: String) {
     val actions = LocalLaunchCardActions.current ?: return
     val account by AccountsManager.currentAccountFlow.collectAsStateWithLifecycle()
 
-    //The panel only takes the height of its content and sits at the bottom of the card box
-    Box(
-        modifier = Modifier.fillMaxSize(),
-        contentAlignment = Alignment.BottomCenter
-    ) {
+    //The panel fills the whole card box, so resizing the card vertically resizes the panel
+    Box(modifier = Modifier.fillMaxSize()) {
         LauncherPanel(
-            modifier = Modifier.fillMaxWidth(),
+            modifier = Modifier.fillMaxSize(),
             account = account,
             onLaunchGame = actions.onLaunchGame,
             toAccountManageScreen = actions.toAccountManageScreen,
@@ -501,7 +498,7 @@ private fun LauncherPanel(
     ) {
         Column(
             modifier = Modifier
-                .fillMaxWidth()
+                .fillMaxSize()
                 .padding(PanelPadding),
             verticalArrangement = Arrangement.spacedBy(PanelSpacing)
         ) {
@@ -514,6 +511,8 @@ private fun LauncherPanel(
                 toVersionManageScreen = toVersionManageScreen,
                 toVersionSettingsScreen = toVersionSettingsScreen
             )
+            //Extra card height goes between the rows and the launch button, which stays at the bottom
+            Spacer(modifier = Modifier.weight(1f))
             LaunchButton(
                 onLaunchGame = onLaunchGame
             )
