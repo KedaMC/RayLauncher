@@ -590,8 +590,6 @@
     <string name="settings_launcher_log_retention_days_summary">Atur berapa hari log launcher harus disimpan. Log yang lebih lama dari ini bakal dihapus otomatis</string>
     <string name="settings_launcher_log_share_title">Bagikan Log Launcher</string>
     <string name="settings_launcher_animate_speed_summary">Atur pengganda kecepatan animasi</string>
-    <string name="settings_launcher_mirror_official">Gunakan sumber resmi sedapat mungkin</string>
-    <string name="settings_launcher_mirror_mirror">Gunakan sumber mirror sedapat mungkin</string>
     <string name="control_keyboard_bind_title">Ikat Tombol</string>
     <string name="control_keyboard_bind_summary">Tekan tombol yang ingin diikat pada keyboardmu</string>
     <string name="control_manage_create_new">Buat Baru</string>
@@ -693,7 +691,6 @@
     <string name="about_acknowledgements_pcl_text">%s merujuk bagian implementasi dari PCL2</string>
     <string name="about_acknowledgements_fcl_text">%s menggabungkan kode dari FCL dan merujuk bagian implementasinya</string>
     <string name="about_acknowledgements_hmcl_text">%s menggabungkan kode dari HMCL dan merujuk bagian implementasinya</string>
-    <string name="about_acknowledgements_bangbang93_text">%s menggunakan API BMCL sebagai sumber mirror</string>
     <string name="about_plugin_title">Plugin yang Dimuat</string>
     <string name="about_library_title">Pustaka Pihak Ketiga</string>
     <string name="url_wiki_minecraft_game_release">https://minecraft.wiki/w/Java_Edition_%s</string>
@@ -954,7 +951,6 @@
     <string name="upgrade_cloud_drive">Penyimpanan Cloud</string>
     <string name="cape_name_zombie_horse">Kuda Zombi</string>
     <string name="control_editor_edit_text_size_custom">Ukuran Teks Kustom</string>
-    <string name="about_acknowledgements_mcim_text">%s menggunakan sumber mirror MCIM</string>
     <string name="generic_copied">Disalin</string>
     <string name="crash_link_share_button">Bagikan Tautan</string>
     <string name="crash_link_share_tip">Launcher akan mengunggah log game ke platform publik. Anda akan menerima sebuah tautan yang bisa dibagikan dengan mudah kepada orang lain untuk keperluan diagnosis.</string>
@@ -985,8 +981,6 @@
     <string name="servers_list_copy_server_address">Salin Alamat</string>
     <string name="download_install_warning_mobile_data">Anda sedang menggunakan data seluler. Melanjutkan unduhan akan mengonsumsi kuota data.</string>
     <string name="versions_export">Ekspor Modpack</string>
-    <string name="versions_export_type_mcbbs">MCBBS Modpack</string>
-    <string name="versions_export_type_mcbbs_summary">Dapat diimpor oleh %s, HMCL, dan launcher lainnya</string>
     <string name="versions_export_type_modrinth">Modrinth Modpack</string>
     <string name="versions_export_type_summary_common">Dapat diimpor oleh launcher pihak ketiga yang umum digunakan</string>
     <string name="versions_export_alias_options">Pengaturan Game</string>
@@ -1151,9 +1145,6 @@
     <string name="account_refresh_failed_skip">Lewati Pembaruan</string>
     <string name="account_refresh_failed_retry">Perbarui Lagi</string>
     <string name="saves_manage_playtime">Waktu Bermain: %s</string>
-    <string name="settings_launcher_mirror_game_source_title">Sumber Unduhan Game</string>
-    <string name="settings_launcher_mirror_addon_platform_source_title">Sumber Unduhan Mod</string>
-    <string name="settings_launcher_mirror_auto">Otomatis</string>
     <string name="fm_activity_name">Pengelola File</string>
     <string name="fm_initializing">menginisialisasi…</string>
     <string name="fm_init_failed">Gagal melakukan inisialisasi: %s</string>
@@ -1339,16 +1330,6 @@
     <string name="control_editor_style_cabinet_conflict_independent">Simpan sebagai Salinan Terpisah</string>
     <string name="control_editor_style_cabinet_delete">Yakin ingin menghapus gaya yang dikoleksi %s?</string>
 
-    <string name="guide_joystick_events_welcome_title">Panduan mengedit event arah joystick</string>
-    <string name="guide_joystick_events_welcome_text">Semua arah joystick dapat diatur event pemicunya secara terpisah</string>
-    <string name="guide_joystick_events_direction_title">Joystick memiliki 8 arah yang dapat dipicu</string>
-    <string name="guide_joystick_events_direction_text">Saat joystick digerakkan ke area terkait, event yang terikat pada arah tersebut akan dipicu</string>
-    <string name="guide_joystick_events_lock_text1">Ada area deteksi tepat di atas joystick: saat menggerakkan joystick, geser jari ke area tertentu untuk memicu “Kunci ke Depan”</string>
-    <string name="guide_joystick_events_lock_text2">“Kunci ke Depan” dapat dinyalakan/dimatikan di “Konfigurasi Joystick”, sekaligus mengatur jarak area pemicu ini</string>
-    <string name="guide_joystick_events_lock_text3">Begitu jari memasuki area yang dapat dikunci, joystick akan memicu “Event Penguncian”; tidak berfungsi saat “Kunci ke Depan” dimatikan</string>
-    <string name="guide_joystick_events_lock_text4">Ketuk tombol untuk mengedit event pemicunya</string>
-    <string name="guide_joystick_events_events_text1">Event yang dapat dipicu sama dengan tombol biasa, kebebasannya sangat tinggi</string>
-    <string name="guide_joystick_events_events_text2">Jika hanya ingin mengontrol game, cukup edit pengikatan tombol sebenarnya di bagian “Input”</string>
     <string name="festivals_halloween">Selamat Halloween!</string>
     <string name="festivals_valentines">Selamat Hari Valentine!</string>
     <string name="launch_check_mods">Mengecek Mod</string>
@@ -1359,7 +1340,6 @@
     <string name="game_menu_option_fps_display_mode_number">Angka</string>
     <string name="versions_modify_select_mc">Pilih versi Minecraft</string>
     <!-- Glass tier, tema per-profil, dan overlay dekorasi -->
-    <string name="settings_launcher_overlay_title">Overlay dekorasi</string>
     <string name="settings_launcher_overlay_import">Tambah kartu overlay</string>
     <string name="settings_launcher_overlay_import_summary">Pilih gambar PNG/WebP/JPG atau video. Muncul sebagai kartu di layar home: tahan lama di sana untuk memindah atau mengubah ukuran, dan pakai tombol hapus untuk menghapusnya. GIF tidak didukung</string>
     <string name="settings_launcher_overlay_importing">Mengimpor file overlay</string>

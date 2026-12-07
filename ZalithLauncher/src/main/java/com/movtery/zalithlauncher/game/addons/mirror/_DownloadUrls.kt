@@ -18,14 +18,16 @@
 
 package com.movtery.zalithlauncher.game.addons.mirror
 
-enum class SourceType(val displayName: String) {
-    /**
-     * 官方源
-     */
-    OFFICIAL("Official"),
+private const val NEOFORGED_MAVEN_ROOT = "https://maven.neoforged.net"
+private const val NEOFORGE_CDN_ROOT = "https://neoforged.forgecdn.net"
 
-    /**
-     * BMCL API 镜像源
-     */
-    BMCLAPI("BMCL API")
+/**
+ * NeoForge 始终保留 CurseForge CDN 作为备用源
+ */
+fun String.withCdnFallback(): List<String> {
+    val neoForgeCDNUrl = takeIf {
+        startsWith(NEOFORGED_MAVEN_ROOT)
+    }?.replaceFirst(NEOFORGED_MAVEN_ROOT, NEOFORGE_CDN_ROOT)
+
+    return listOfNotNull(this, neoForgeCDNUrl)
 }

@@ -33,7 +33,6 @@ import com.movtery.zalithlauncher.game.addons.modloader.fabriclike.FabricLikeVer
 import com.movtery.zalithlauncher.game.addons.modloader.forgelike.ForgeLikeVersion
 import com.movtery.zalithlauncher.game.addons.modloader.forgelike.neoforge.NeoForgeVersion
 import com.movtery.zalithlauncher.game.addons.modloader.modlike.ModVersion
-import com.movtery.zalithlauncher.game.download.addon.platform.mcim.mapMCIMMirrorUrls
 import com.movtery.zalithlauncher.game.download.game.fabric.getFabricLikeCompleterTask
 import com.movtery.zalithlauncher.game.download.game.fabric.getFabricLikeDownloadTask
 import com.movtery.zalithlauncher.game.download.game.forge.getForgeLikeAnalyseTask
@@ -747,7 +746,7 @@ class GameInstaller(
                 }
             ) { report ->
                 downloadFileFromSources(
-                    urls = modVersion.file.url.mapMCIMMirrorUrls(),
+                    urls = listOf(modVersion.file.url),
                     sha1 = modVersion.file.hashes.sha1,
                     outputFile = File(tempModsDir, modVersion.file.fileName),
                     sizeCallback = report

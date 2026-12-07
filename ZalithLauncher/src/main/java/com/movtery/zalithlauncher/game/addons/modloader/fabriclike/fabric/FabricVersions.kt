@@ -22,8 +22,7 @@ import com.movtery.zalithlauncher.game.addons.modloader.fabriclike.FabricLikeVer
 import com.movtery.zalithlauncher.game.addons.modloader.fabriclike.models.FabricLikeLoader
 
 object FabricVersions : FabricLikeVersions(
-    officialUrl = "https://meta.fabricmc.net/v2",
-    mirrorUrl = "https://bmclapi2.bangbang93.com/fabric-meta/v2"
+    officialUrl = "https://meta.fabricmc.net/v2"
 ) {
 
     /**

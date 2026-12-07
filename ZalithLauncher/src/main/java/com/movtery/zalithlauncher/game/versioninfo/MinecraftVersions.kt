@@ -19,7 +19,7 @@
 package com.movtery.zalithlauncher.game.versioninfo
 
 import com.google.gson.reflect.TypeToken
-import com.movtery.zalithlauncher.game.addons.mirror.mapBMCLMirrorUrls
+import com.movtery.zalithlauncher.game.addons.mirror.withCdnFallback
 import com.movtery.zalithlauncher.game.versioninfo.models.VersionManifest
 import com.movtery.zalithlauncher.game.versioninfo.models.mapVersion
 import com.movtery.zalithlauncher.path.PathManager
@@ -102,7 +102,7 @@ object MinecraftVersions {
     private suspend fun downloadVersionManifest(): VersionManifest {
         return withContext(Dispatchers.IO) {
             withRetry("MinecraftVersions", maxRetries = 2) {
-                val rawJson = fetchStringFromUrls(URL_MINECRAFT_VERSION_REPOS.mapBMCLMirrorUrls())
+                val rawJson = fetchStringFromUrls(URL_MINECRAFT_VERSION_REPOS.withCdnFallback())
                 val versionManifest = GSON.fromJson(rawJson, VersionManifest::class.java)
                 PathManager.FILE_MINECRAFT_VERSIONS.writeText(rawJson)
                 versionManifest

@@ -30,7 +30,6 @@ import com.movtery.zalithlauncher.setting.enums.DarkMode
 import com.movtery.zalithlauncher.setting.enums.FpsDisplayMode
 import com.movtery.zalithlauncher.setting.enums.GamepadInputMode
 import com.movtery.zalithlauncher.setting.enums.GestureActionType
-import com.movtery.zalithlauncher.setting.enums.MirrorSourceType
 import com.movtery.zalithlauncher.setting.enums.MouseControlMode
 import com.movtery.zalithlauncher.setting.enums.MouseTouchBlockMode
 import com.movtery.zalithlauncher.setting.enums.MusicSourceType
@@ -425,25 +424,6 @@ object AllSettings : SettingsRegistry() {
      * 启动器日志保留天数
      */
     val launcherLogRetentionDays = intSetting("launcherLogRetentionDays", 7, 1..14)
-
-    /**
-     * 游戏内容下载源
-     */
-    val gameDownloadSource = enumSetting(
-        "gameDownloadSource",
-        MirrorSourceType.AUTO,
-        MirrorSourceType.LEGACY_NAMES
-    )
-
-    /**
-     * 资源平台下载源
-     */
-    val addonPlatformSource = enumSetting(
-        //历史遗留键名，保留原值以兼容旧版本数据
-        "assetPlatformSource",
-        MirrorSourceType.AUTO,
-        MirrorSourceType.LEGACY_NAMES
-    )
 
     //Control
     /**

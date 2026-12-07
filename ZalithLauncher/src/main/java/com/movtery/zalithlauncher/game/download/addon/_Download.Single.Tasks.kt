@@ -22,7 +22,6 @@ import com.movtery.zalithlauncher.R
 import com.movtery.zalithlauncher.coroutine.Task
 import com.movtery.zalithlauncher.coroutine.TaskSystem
 import com.movtery.zalithlauncher.game.download.addon.platform.PlatformVersion
-import com.movtery.zalithlauncher.game.download.addon.platform.mcim.mapMCIMMirrorUrls
 import com.movtery.zalithlauncher.game.version.installed.Version
 import com.movtery.zalithlauncher.path.PathManager
 import com.movtery.zalithlauncher.ui.AndroidStringText
@@ -155,9 +154,7 @@ private fun downloadSingleFile(
                     }
                 ) { report ->
                     downloadFileFromSources(
-                        urls = version
-                            .platformDownloadUrl()
-                            .mapMCIMMirrorUrls(),
+                        urls = listOf(version.platformDownloadUrl()),
                         sha1 = version.platformSha1(),
                         outputFile = file.ensureParentDirectory(),
                         sizeCallback = { size ->

@@ -18,7 +18,7 @@
 
 package com.movtery.zalithlauncher.game.version.download
 
-import com.movtery.zalithlauncher.game.addons.mirror.mapBMCLMirrorUrls
+import com.movtery.zalithlauncher.game.addons.mirror.withCdnFallback
 import com.movtery.zalithlauncher.game.path.getAssetsHome
 import com.movtery.zalithlauncher.game.path.getGameHome
 import com.movtery.zalithlauncher.game.path.getLibrariesHome
@@ -117,7 +117,7 @@ class BaseMinecraftDownloader(
         gameManifest.downloads?.client
             ?.takeIf { it.url?.isNotEmptyOrBlank() == true }
             ?.let { client ->
-                scheduleDownload(client.url.mapBMCLMirrorUrls(), client.sha1, clientFile, client.size)
+                scheduleDownload(client.url.withCdnFallback(), client.sha1, clientFile, client.size)
             } ?: run {
                 //如果未提供下载方式，则很可能是需要复制原版的Jar文件
                 scheduleCopy(clientFile)
@@ -141,7 +141,7 @@ class BaseMinecraftDownloader(
             } else {
                 File(targetPath, "objects/${hashedPath}".replace("/", File.separator))
             }
-            scheduleDownload("$MINECRAFT_RES$hashedPath".mapBMCLMirrorUrls(), objectInfo.hash, targetFile, objectInfo.size)
+            scheduleDownload("$MINECRAFT_RES$hashedPath".withCdnFallback(), objectInfo.hash, targetFile, objectInfo.size)
         }
     }
 
@@ -181,7 +181,7 @@ class BaseMinecraftDownloader(
                         "https://libraries.minecraft.net/$artifactPath"
                     }
 
-                scheduleDownload(url.mapBMCLMirrorUrls(), sha1, File(targetDir, artifactPath), size, isDownloadable)
+                scheduleDownload(url.withCdnFallback(), sha1, File(targetDir, artifactPath), size, isDownloadable)
             }
         }
     }

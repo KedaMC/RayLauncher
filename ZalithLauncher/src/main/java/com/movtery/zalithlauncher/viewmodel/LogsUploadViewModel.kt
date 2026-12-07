@@ -27,9 +27,7 @@ import com.movtery.zalithlauncher.crashlogs.AbstractAPI
 import com.movtery.zalithlauncher.crashlogs.LinkNotFoundException
 import com.movtery.zalithlauncher.crashlogs.MCLogsResponse
 import com.movtery.zalithlauncher.crashlogs.platform.MCLogsAPI
-import com.movtery.zalithlauncher.crashlogs.platform.MirroredAPI
 import com.movtery.zalithlauncher.ui.screens.main.crashlogs.ShareLinkOperation
-import com.movtery.zalithlauncher.utils.isChinaMainland
 import com.movtery.zalithlauncher.utils.network.isInterruptedIOException
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.Job
@@ -126,11 +124,7 @@ class LogsUploadViewModel: ViewModel() {
             //读取内容并尝试上传
             val content = logFile.readText()
 
-            val apiList = if (isChinaMainland()) {
-                listOf(MirroredAPI, MCLogsAPI)
-            } else {
-                listOf(MCLogsAPI)
-            }
+            val apiList = listOf(MCLogsAPI)
 
             try {
                 val response = mirroredAPI(

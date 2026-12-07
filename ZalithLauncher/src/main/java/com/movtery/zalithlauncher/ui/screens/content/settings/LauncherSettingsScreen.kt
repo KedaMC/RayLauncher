@@ -61,7 +61,6 @@ import com.movtery.zalithlauncher.setting.AllSettings
 import com.movtery.zalithlauncher.setting.enums.AppLanguage
 import com.movtery.zalithlauncher.setting.enums.BackgroundBlur
 import com.movtery.zalithlauncher.setting.enums.DarkMode
-import com.movtery.zalithlauncher.setting.enums.MirrorSourceType
 import com.movtery.zalithlauncher.setting.enums.applyLanguage
 import com.movtery.zalithlauncher.setting.unit.floatRange
 import com.movtery.zalithlauncher.ui.androidText
@@ -84,7 +83,6 @@ import com.movtery.zalithlauncher.ui.screens.content.settings.layouts.SettingsCa
 import com.movtery.zalithlauncher.ui.screens.content.settings.layouts.SettingsCardColumn
 import com.movtery.zalithlauncher.ui.screens.content.settings.layouts.SwitchSettingsCard
 import com.movtery.zalithlauncher.utils.file.shareFile
-import com.movtery.zalithlauncher.utils.isChinaMainland
 import com.movtery.zalithlauncher.utils.logging.Logger
 import com.movtery.zalithlauncher.utils.string.getMessageOrToString
 import com.movtery.zalithlauncher.viewmodel.BackgroundViewModel
@@ -297,37 +295,9 @@ fun LauncherSettingsScreen(
                         .fillMaxWidth()
                         .animated(ctx)
                 ) {
-                    //这些镜像源都是为了改善中国大陆内陆的网络环境而存在的
-                    //境外不需要这些镜像源，反而可能拖慢境外的下载速度
-                    //所以不应该向中国境外开放这些选项
-                    val isChinaMainland = remember { isChinaMainland() }
-                    if (isChinaMainland) {
-                        ListSettingsCard(
-                            modifier = Modifier.fillMaxWidth(),
-                            position = CardPosition.Top,
-                            unit = AllSettings.gameDownloadSource,
-                            items = MirrorSourceType.entries,
-                            title = stringResource(R.string.settings_launcher_mirror_game_source_title),
-                            getItemText = { stringResource(it.textRes) }
-                        )
-
-                        ListSettingsCard(
-                            modifier = Modifier.fillMaxWidth(),
-                            position = CardPosition.Middle,
-                            unit = AllSettings.addonPlatformSource,
-                            items = MirrorSourceType.entries,
-                            title = stringResource(R.string.settings_launcher_mirror_addon_platform_source_title),
-                            getItemText = { stringResource(it.textRes) }
-                        )
-                    }
-
                     IntSliderSettingsCard(
                         modifier = Modifier.fillMaxWidth(),
-                        position = if (isChinaMainland) {
-                            CardPosition.Middle
-                        } else {
-                            CardPosition.Top
-                        },
+                        position = CardPosition.Top,
                         unit = AllSettings.launcherLogRetentionDays,
                         title = stringResource(R.string.settings_launcher_log_retention_days_title),
                         summary = stringResource(R.string.settings_launcher_log_retention_days_summary),

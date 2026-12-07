@@ -199,22 +199,6 @@ fun AboutInfoScreen(
 
             //Section 1: acknowledgements
             title("ack_title", 1) { stringResource(R.string.about_acknowledgements_title) }
-            row("ack_bangbang93", 1) { modifier, position ->
-                ButtonIconItem(
-                    modifier = modifier,
-                    position = position,
-                    icon = painterResource(R.drawable.img_avatar_bangbang93),
-                    title = "bangbang93",
-                    text = stringResource(R.string.about_acknowledgements_bangbang93_text, BuildKeys.LAUNCHER_SHORT_NAME),
-                    button = {
-                        ScalingActionButton(
-                            onClick = { openLink("https://ifdian.net/a/bangbang93") }
-                        ) {
-                            Text(text = stringResource(R.string.about_sponsor))
-                        }
-                    }
-                )
-            }
             row("ack_fcl", 1) { modifier, position ->
                 LinkIconItem(
                     modifier = modifier,
@@ -235,22 +219,6 @@ fun AboutInfoScreen(
                     text = stringResource(R.string.about_acknowledgements_hmcl_text, BuildKeys.LAUNCHER_SHORT_NAME),
                     openLicense = { openLicense(R.raw.hmcl_license) },
                     openLink = { openLink("https://github.com/HMCL-dev/HMCL") }
-                )
-            }
-            row("ack_mcim", 1) { modifier, position ->
-                ButtonIconItem(
-                    modifier = modifier,
-                    position = position,
-                    icon = painterResource(R.drawable.img_avatar_mcim),
-                    title = "mcmod-info-mirror",
-                    text = stringResource(R.string.about_acknowledgements_mcim_text, BuildKeys.LAUNCHER_SHORT_NAME),
-                    button = {
-                        ScalingActionButton(
-                            onClick = { openLink("https://www.mcimirror.top/sponsor") }
-                        ) {
-                            Text(text = stringResource(R.string.about_sponsor))
-                        }
-                    }
                 )
             }
             row("ack_pcl2", 1) { modifier, position ->
