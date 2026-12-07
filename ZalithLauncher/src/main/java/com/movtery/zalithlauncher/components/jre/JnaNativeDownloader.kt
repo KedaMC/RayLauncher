@@ -18,7 +18,7 @@
 
 package com.movtery.zalithlauncher.components.jre
 
-import com.movtery.zalithlauncher.game.addons.mirror.mapBMCLMirrorUrls
+import com.movtery.zalithlauncher.game.addons.mirror.withCdnFallback
 import com.movtery.zalithlauncher.game.download.engine.Fetcher
 import com.movtery.zalithlauncher.game.download.game.parseLibraryComponents
 import com.movtery.zalithlauncher.game.version.installed.uniqueLibraries
@@ -87,7 +87,7 @@ suspend fun ensureJnaNative(gameManifests: List<GameManifest>) {
         abi = abi,
         aarFile = aarFile,
         downloadRoot = downloadRoot,
-        aarUrls = aarUrl.mapBMCLMirrorUrls()
+        aarUrls = aarUrl.withCdnFallback()
     )
     Logger.info(TAG, "JNA native prepared: $libraryVersion -> $nativeVersion ($abi)")
 }

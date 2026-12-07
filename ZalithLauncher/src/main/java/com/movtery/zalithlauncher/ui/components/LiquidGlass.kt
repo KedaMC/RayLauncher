@@ -760,33 +760,6 @@ fun GameGlassBackdrop(modifier: Modifier = Modifier) {
     }
 }
 
-/**
- * 条形区域（如顶部栏）：开启 Liquid Glass 时绘制玻璃背景，否则只是普通容器
- */
-@Composable
-fun LiquidGlassBar(
-    shape: Shape,
-    modifier: Modifier = Modifier,
-    content: @Composable () -> Unit
-) {
-    val backdrop = liquidGlassBackdrop()
-    if (backdrop == null) {
-        Box(modifier = modifier) { content() }
-    } else {
-        LiquidGlassSurface(
-            backdrop = backdrop,
-            shape = shape,
-            modifier = modifier,
-            containerColor = MaterialTheme.colorScheme.surface,
-            contentColor = LocalContentColor.current,
-            blurRadius = 12.dp
-        ) {
-            content()
-        }
-    }
-}
-
-
 /** Below this much room under the anchor, a glass menu opens above it instead (if there is more room). */
 private val MIN_MENU_ROOM = 140.dp
 

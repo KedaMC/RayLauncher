@@ -1394,10 +1394,6 @@
     <string name="versions_config_microphone_check_summary">Check whether the system microphone is available or confirm that the launcher has been granted microphone permission. This check ensures that you can use mods like Simple Voice Chat that require a microphone.</string>
     <!-- Menu item and button that open the modpack export flow, also its screen and dialog title -->
     <string name="versions_export">Export Modpack</string>
-    <!-- Option on the modpack export type screen to export as an MCBBS modpack -->
-    <string name="versions_export_type_mcbbs">MCBBS Modpack</string>
-    <!-- Summary under the MCBBS export option; %s is the launcher name -->
-    <string name="versions_export_type_mcbbs_summary">Can be imported by %s, HMCL, and other launchers</string>
     <!-- Option on the modpack export type screen to export as a Modrinth modpack -->
     <string name="versions_export_type_modrinth">Modrinth Modpack</string>
     <!-- Shared summary under the Modrinth and CurseForge export options -->
@@ -1974,16 +1970,6 @@
     <string name="settings_launcher_log_share_summary">Tap to share the launcher log files, so developers can identify and fix issues with the launcher</string>
     <!-- Progress message while the launcher logs are being packed for sharing -->
     <string name="settings_launcher_log_share_packing">Package launcher log files</string>
-    <!-- Title of the game download source picker in Launcher settings -->
-    <string name="settings_launcher_mirror_game_source_title">Game Download Source</string>
-    <!-- Title of the mod download source picker in Launcher settings -->
-    <string name="settings_launcher_mirror_addon_platform_source_title">Mod Download Source</string>
-    <!-- Auto option of the download source pickers in Launcher settings -->
-    <string name="settings_launcher_mirror_auto">Auto</string>
-    <!-- Official sources option of the download source pickers in Launcher settings -->
-    <string name="settings_launcher_mirror_official">From Official Sources</string>
-    <!-- Mirror option of the download source pickers in Launcher settings -->
-    <string name="settings_launcher_mirror_mirror">From Mirror</string>
     <!-- Title of the launcher background setting in Launcher settings -->
     <string name="settings_launcher_background_title">Launcher Background</string>
     <!-- Description of the launcher background setting -->
@@ -2374,10 +2360,6 @@
     <string name="about_acknowledgements_fcl_text">%s incorporates code from FCL and references parts of its implementation</string>
     <!-- Description of the Hello Minecraft! Launcher item in the acknowledgements; %s is the launcher name -->
     <string name="about_acknowledgements_hmcl_text">%s incorporates code from HMCL and references parts of its implementation</string>
-    <!-- Description of the bangbang93 item (BMCLAPI provider) in the acknowledgements; %s is the launcher name -->
-    <string name="about_acknowledgements_bangbang93_text">%s uses the BMCL API mirror source</string>
-    <!-- Description of the mcmod-info-mirror item in the acknowledgements; %s is the launcher name -->
-    <string name="about_acknowledgements_mcim_text">%s uses the MCIM mirror source</string>
     <!-- Title of the GitHub community item in the acknowledgements list -->
     <string name="about_acknowledgements_github_community">GitHub Community</string>
     <!-- Description of the GitHub community item in the acknowledgements -->

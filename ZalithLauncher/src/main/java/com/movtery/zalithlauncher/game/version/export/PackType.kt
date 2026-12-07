@@ -23,21 +23,6 @@ package com.movtery.zalithlauncher.game.version.export
  */
 enum class PackType(val options: PackEditOptions, val fileSuffix: String) {
     /**
-     * MCBBS 导出格式
-     */
-    MCBBS(
-        options = PackEditOptions.Builder()
-            .requireAuthor()
-            .requireSummary()
-            .requireGameArgs()
-            .requireJavaArgs()
-            .requireWebsiteUrl()
-            .requireMinMemory()
-            .build(),
-        fileSuffix = "zip"
-    ),
-
-    /**
      * Modrinth 标准导出格式
      */
     Modrinth(
