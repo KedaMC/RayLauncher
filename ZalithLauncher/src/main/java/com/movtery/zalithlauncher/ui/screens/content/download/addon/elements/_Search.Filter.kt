@@ -114,7 +114,6 @@ import com.movtery.zalithlauncher.utils.animation.getAnimateTween
  * @param onModLoaderChange 模组加载器变更时
  * @param extraFilter 额外的过滤器UI
  */
-@OptIn(ExperimentalMaterial3Api::class)
 /** True while inside a [DownloadFilterGlass] box, so inner filter layouts don't add a second glass. */
 internal val LocalInsideGlassFilter = compositionLocalOf { false }
 
