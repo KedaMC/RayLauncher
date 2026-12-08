@@ -1,0 +1,20 @@
+{
+  "schemaVersion": 1,
+  "id": "crescent",
+  "version": "${version}",
+  "name": "Crescent Client",
+  "description": "HUD modules (FPS, CPS, Keystrokes, Ping) and a toggle menu for Crescent.",
+  "authors": ["Crescent"],
+  "license": "GPL-3.0",
+  "environment": "client",
+  "entrypoints": {
+    "client": ["net.crescent.CrescentClient"]
+  },
+  "mixins": ["crescent.mixins.json"],
+  "depends": {
+    "fabricloader": ">=0.15.0",
+    "minecraft": "~1.20.1",
+    "java": ">=17",
+    "fabric-api": "*"
+  }
+}
