@@ -2847,4 +2847,5 @@
     <string name="settings_ray_shizuku_not_running">Not running. Tap to open it and start the service</string>
     <string name="settings_ray_shizuku_permission">Tap to allow RayLauncher to use Shizuku</string>
     <string name="settings_ray_shizuku_granted">Connected. Tap to open Shizuku</string>
+    <string name="fps_meter_ram_unit">RAM value format</string>
 </resources>

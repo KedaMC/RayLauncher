@@ -23,6 +23,7 @@ import com.movtery.layer_controller.utils.snap.SnapMode
 import com.movtery.zalithlauncher.game.download.addon.platform.Platform
 import com.movtery.zalithlauncher.game.path.GamePathManager
 import com.movtery.zalithlauncher.game.version.installed.GraphicsApi
+import com.movtery.zalithlauncher.fpsmeter.FpsMeterRamUnit
 import com.movtery.zalithlauncher.setting.enums.ActionMenuSide
 import com.movtery.zalithlauncher.setting.enums.AppLanguage
 import com.movtery.zalithlauncher.setting.enums.BackgroundBlur
@@ -466,6 +467,9 @@ object AllSettings : SettingsRegistry() {
     val fpsMeterRamUsed = boolSetting("fpsMeterRamUsed", false)
     val fpsMeterRamAvailable = boolSetting("fpsMeterRamAvailable", false)
     val fpsMeterSwap = boolSetting("fpsMeterSwap", false)
+
+    /** Unit of the memory values of the FPS meter */
+    val fpsMeterRamUnit = enumSetting("fpsMeterRamUnit", FpsMeterRamUnit.GB)
 
     /** FPS meter appearance */
     val fpsMeterTextSize = intSetting("fpsMeterTextSize", 12, 8..24)
