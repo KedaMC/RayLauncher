@@ -52,7 +52,7 @@ void* loadCustomVulkan(const char* driver_lib, const char* driver_gpu, const cha
 void calculateFPS();
 
 extern void updateMonitorSize(int width, int height);
-extern jboolean ensureGlfwNativeBridgeInitialized(JNIEnv *env, jclass glfwClass);
+extern jboolean ensureGlfwNativeBridgeInitialized(JNIEnv *env);
 
 EXTERNAL_API void pojavTerminate() {
     printf("EGLBridge: Terminating\n");
@@ -220,7 +220,7 @@ EXTERNAL_API int pojavInit() {
         return 0;
     }
     // 桥初始化可能在其它线程上先行失败，此处于渲染线程兜底重试
-    if (!ensureGlfwNativeBridgeInitialized(pojav_environ->glfwThreadVmEnv, NULL)) {
+    if (!ensureGlfwNativeBridgeInitialized(pojav_environ->glfwThreadVmEnv)) {
         printf("pojavInit: GLFW bridge is not initialized\n");
         return 0;
     }
