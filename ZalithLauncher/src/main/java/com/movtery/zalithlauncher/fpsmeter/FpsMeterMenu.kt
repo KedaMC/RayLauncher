@@ -36,6 +36,7 @@ import com.movtery.zalithlauncher.R
 import com.movtery.zalithlauncher.setting.AllSettings
 import com.movtery.zalithlauncher.setting.unit.IntSettingUnit
 import com.movtery.zalithlauncher.setting.unit.floatRange
+import com.movtery.zalithlauncher.ui.components.MenuListLayout
 import com.movtery.zalithlauncher.ui.components.MenuSliderLayout
 import com.movtery.zalithlauncher.ui.components.MenuSwitchButton
 import com.movtery.zalithlauncher.ui.components.lazyScrollWithBar
@@ -86,6 +87,18 @@ fun FpsMeterMenu(
         item { Slider(R.string.fps_meter_text_size, AllSettings.fpsMeterTextSize, "sp") }
         item { Slider(R.string.fps_meter_text_opacity, AllSettings.fpsMeterTextOpacity, "%") }
         item { Slider(R.string.fps_meter_background_opacity, AllSettings.fpsMeterBackgroundOpacity, "%") }
+        item {
+            MenuListLayout(
+                modifier = Modifier.fillMaxWidth(),
+                title = stringResource(R.string.fps_meter_ram_unit),
+                items = FpsMeterRamUnit.entries,
+                currentItem = AllSettings.fpsMeterRamUnit.state,
+                onItemChange = { AllSettings.fpsMeterRamUnit.save(it) },
+                getItemText = { it.name },
+                color = color,
+                contentColor = contentColor
+            )
+        }
         item {
             Text(
                 modifier = Modifier

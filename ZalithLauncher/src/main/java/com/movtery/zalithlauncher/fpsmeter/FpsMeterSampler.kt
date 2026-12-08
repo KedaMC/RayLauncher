@@ -41,6 +41,7 @@ data class FpsMeterSnapshot(
     val batteryLevel: Int? = null,
     val batteryWatts: Float? = null,
     val batteryMilliAmps: Int? = null,
+    val ramTotalBytes: Long? = null,
     val ramUsedBytes: Long? = null,
     val ramAvailableBytes: Long? = null,
     val swapUsedBytes: Long? = null
@@ -139,6 +140,7 @@ internal class FpsMeterSampler(
         val swapTotal = values["SwapTotal"]
         val swapFree = values["SwapFree"]
         return snapshot.copy(
+            ramTotalBytes = total,
             ramUsedBytes = if (total != null && available != null) total - available else null,
             ramAvailableBytes = available,
             swapUsedBytes = if (swapTotal != null && swapFree != null) swapTotal - swapFree else null

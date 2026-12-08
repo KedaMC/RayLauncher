@@ -142,7 +142,12 @@ fun FpsMeterOverlay(screenSize: IntSize) {
     ) {
         val textSize = AllSettings.fpsMeterTextSize.state
         BasicText(
-            text = overlayText(items, snapshot, AllSettings.fpsMeterTextOpacity.state / 100f),
+            text = overlayText(
+                items = items,
+                data = snapshot,
+                alpha = AllSettings.fpsMeterTextOpacity.state / 100f,
+                ramUnit = AllSettings.fpsMeterRamUnit.state
+            ),
             style = TextStyle(
                 fontFamily = FontFamily.Monospace,
                 fontWeight = FontWeight.Bold,
@@ -157,7 +162,8 @@ fun FpsMeterOverlay(screenSize: IntSize) {
 private fun overlayText(
     items: Set<FpsMeterItem>,
     data: FpsMeterSnapshot,
-    alpha: Float
+    alpha: Float,
+    ramUnit: FpsMeterRamUnit
 ): AnnotatedString {
     class Row(val label: String, val color: Color, val cells: List<String?>)
 
@@ -167,7 +173,20 @@ private fun overlayText(
     fun percent(value: Float?) = value?.let { "${it.roundToInt()}%" }
     fun celsius(value: Float?) = value?.let { "${it.roundToInt()}°C" }
     fun mhz(value: Int?) = value?.let { "${it}MHz" }
-    fun gigabytes(value: Long?) = value?.let { String.format(Locale.US, "%.1fGB", it / 1073741824.0) }
+
+    //Available above used, with the percentages lined up in one column
+    val ramValues = listOf(
+        FpsMeterItem.RAM_AVAILABLE to data.ramAvailableBytes,
+        FpsMeterItem.RAM_USED to data.ramUsedBytes
+    ).filter { it.first in items }.map { it.second }
+    val ramWidth = ramValues.maxOfOrNull { bytes -> bytes?.let { ramUnit.format(it).length } ?: 0 } ?: 0
+    val ramRows = ramValues.mapIndexed { index, bytes ->
+        val total = data.ramTotalBytes
+        val text = if (bytes != null && total != null && total > 0) {
+            "${ramUnit.format(bytes).padEnd(ramWidth)} ${(bytes * 100.0 / total).roundToInt()}%"
+        } else null
+        Row(if (index == 0) "RAM" else "   ", ramColor, listOf(text))
+    }
 
     val gpuCells = cells(
         FpsMeterItem.GPU_LOAD to percent(data.gpuLoad),
@@ -177,7 +196,7 @@ private fun overlayText(
         mhz(data.gpuFreqMhz).takeIf { FpsMeterItem.GPU_FREQ in items }
     )
 
-    val rows = listOf(
+    val rows = (listOf(
         Row("GPU", gpuColor, gpuCells),
         Row(
             "CPU", cpuColor, cells(
@@ -189,19 +208,14 @@ private fun overlayText(
         Row("SOC", socColor, cells(FpsMeterItem.SOC_TEMP to celsius(data.socTemp))),
         Row(
             "BAT", batteryColor, cells(
-                FpsMeterItem.BATTERY_TEMP to celsius(data.batteryTemp),
                 FpsMeterItem.BATTERY_LEVEL to data.batteryLevel?.let { "$it%" },
+                FpsMeterItem.BATTERY_TEMP to celsius(data.batteryTemp),
                 FpsMeterItem.BATTERY_POWER to data.batteryWatts?.let { String.format(Locale.US, "%.1fW", it) },
                 FpsMeterItem.BATTERY_CURRENT to data.batteryMilliAmps?.let { "${it}mA" }
             )
         ),
-        Row(
-            "RAM", ramColor, cells(
-                FpsMeterItem.RAM_USED to gigabytes(data.ramUsedBytes),
-                FpsMeterItem.RAM_AVAILABLE to gigabytes(data.ramAvailableBytes)?.let { "$it free" }
-            )
-        ),
-        Row("SWP", swapColor, cells(FpsMeterItem.SWAP to gigabytes(data.swapUsedBytes))),
+    ) + ramRows + listOf(
+        Row("SWP", swapColor, cells(FpsMeterItem.SWAP to data.swapUsedBytes?.let { ramUnit.format(it) })),
         Row(
             "FPS", fpsColor, cells(
                 FpsMeterItem.FPS to data.fps.toString(),
@@ -209,7 +223,7 @@ private fun overlayText(
                         if (data.fps > 0) String.format(Locale.US, "%.1fms", 1000f / data.fps) else null
             )
         )
-    ).filter { it.cells.isNotEmpty() }
+    )).filter { it.cells.isNotEmpty() }
 
     return buildAnnotatedString {
         rows.forEachIndexed { index, row ->

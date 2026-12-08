@@ -1478,4 +1478,5 @@
     <string name="settings_ray_shizuku_not_running">Belum berjalan. Ketuk untuk membukanya dan menjalankan layanan</string>
     <string name="settings_ray_shizuku_permission">Ketuk untuk mengizinkan RayLauncher memakai Shizuku</string>
     <string name="settings_ray_shizuku_granted">Terhubung. Ketuk untuk membuka Shizuku</string>
+    <string name="fps_meter_ram_unit">Format nilai RAM</string>
 </resources>
