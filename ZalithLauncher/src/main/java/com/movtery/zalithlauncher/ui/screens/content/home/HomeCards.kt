@@ -81,8 +81,8 @@ object HomeCards {
     /** Size unit (dp) of the card spans and limits below */
     const val CARD_UNIT = 40
 
-    /** Minimum height of the launch card, so its box fits the compact panel */
-    const val LAUNCH_CARD_MIN_ROWS = 5
+    /** Fixed height (dp) of the launch card, cut to fit the compact panel without a gap */
+    const val LAUNCH_CARD_HEIGHT = 176
 
     private val versionCardType = CardType(
         typeId = VERSION_CARD_TYPE_ID,
@@ -142,15 +142,15 @@ object HomeCards {
 
     /**
      * Launch card: the former side panel as a grid card. It is drawn by its own content (no container),
-     * can be placed and resized anywhere like the other cards, and can not be deleted.
+     * can be placed anywhere and resized horizontally, and can not be deleted.
      */
     private val launchCardType = CardType(
         typeId = LAUNCH_CARD_TYPE_ID,
-        defaultSpan = IntOffset(6 * CARD_UNIT, LAUNCH_CARD_MIN_ROWS * CARD_UNIT),
+        defaultSpan = IntOffset(6 * CARD_UNIT, LAUNCH_CARD_HEIGHT),
         limits = CardLimits(
             minWidth = 5 * CARD_UNIT,
-            minHeight = LAUNCH_CARD_MIN_ROWS * CARD_UNIT,
-            maxHeight = 32 * CARD_UNIT
+            minHeight = LAUNCH_CARD_HEIGHT,
+            maxHeight = LAUNCH_CARD_HEIGHT
         ),
         transparent = true,
         removable = false,

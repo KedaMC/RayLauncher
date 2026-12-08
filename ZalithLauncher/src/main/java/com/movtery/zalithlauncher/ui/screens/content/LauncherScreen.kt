@@ -177,14 +177,14 @@ fun LauncherScreen(
 
 /**
  * The launch card (account, version, launch button). It is a regular home grid card:
- * it can be placed anywhere, resized and pushed around like the others, but never deleted.
+ * it can be placed anywhere, resized horizontally and pushed around, but never deleted.
  */
 @Composable
 fun CardState.LaunchCardContent(cardId: String) {
     val actions = LocalLaunchCardActions.current ?: return
     val account by AccountsManager.currentAccountFlow.collectAsStateWithLifecycle()
 
-    //The panel fills the whole card box, so resizing the card vertically resizes the panel
+    //The panel fills the whole card box, whose height is fixed to fit the content
     Box(modifier = Modifier.fillMaxSize()) {
         LauncherPanel(
             modifier = Modifier.fillMaxSize(),
@@ -511,9 +511,9 @@ private fun LauncherPanel(
                 toVersionManageScreen = toVersionManageScreen,
                 toVersionSettingsScreen = toVersionSettingsScreen
             )
-            //Extra card height goes between the rows and the launch button, which stays at the bottom
-            Spacer(modifier = Modifier.weight(1f))
+            //The button takes the remaining height, so no gap is left above it
             LaunchButton(
+                modifier = Modifier.weight(1f),
                 onLaunchGame = onLaunchGame
             )
         }
