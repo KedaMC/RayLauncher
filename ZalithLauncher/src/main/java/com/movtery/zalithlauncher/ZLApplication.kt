@@ -20,6 +20,7 @@ package com.movtery.zalithlauncher
 
 import android.app.Application
 import android.content.res.Configuration
+import android.os.Build
 import android.os.Process
 import android.util.Log
 import coil3.ImageLoader
@@ -52,6 +53,8 @@ import com.movtery.zalithlauncher.utils.writeCrashFile
 import com.tencent.mmkv.MMKV
 import dagger.hilt.android.HiltAndroidApp
 import okio.Path.Companion.toOkioPath
+import rikka.shizuku.ShizukuProvider
+import java.io.File
 import kotlin.properties.Delegates
 
 @HiltAndroidApp
@@ -89,6 +92,7 @@ class ZLApplication : Application(), SingletonImageLoader.Factory {
         }
 
         super.onCreate()
+        initializeShizuku()
         runCatching {
             Fishnet.init(this, PathManager.DIR_NATIVE_LOGS.absolutePath)
 
@@ -145,6 +149,24 @@ class ZLApplication : Application(), SingletonImageLoader.Factory {
             .addLastModifiedToFileCacheKey(true)
             .crossfade(true)
             .build()
+    }
+
+    /**
+     * The Shizuku provider lives in the main process, the game process (FPS meter) has to ask it
+     * for the binder
+     */
+    private fun initializeShizuku() {
+        runCatching {
+            val processName = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.P) {
+                getProcessName()
+            } else {
+                File("/proc/self/cmdline").readText().trim('\u0000')
+            }
+            ShizukuProvider.enableMultiProcessSupport(processName == packageName)
+            if (processName == "$packageName:game") {
+                ShizukuProvider.requestBinderForNonProviderProcess(this)
+            }
+        }.onFailure { Log.w("ZLApplication", "Failed to initialize Shizuku", it) }
     }
 
     private fun initializeData() {

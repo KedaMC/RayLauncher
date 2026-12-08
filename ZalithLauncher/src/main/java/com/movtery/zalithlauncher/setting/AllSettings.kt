@@ -27,7 +27,6 @@ import com.movtery.zalithlauncher.setting.enums.ActionMenuSide
 import com.movtery.zalithlauncher.setting.enums.AppLanguage
 import com.movtery.zalithlauncher.setting.enums.BackgroundBlur
 import com.movtery.zalithlauncher.setting.enums.DarkMode
-import com.movtery.zalithlauncher.setting.enums.FpsDisplayMode
 import com.movtery.zalithlauncher.setting.enums.GamepadInputMode
 import com.movtery.zalithlauncher.setting.enums.GestureActionType
 import com.movtery.zalithlauncher.setting.enums.MouseControlMode
@@ -448,19 +447,33 @@ object AllSettings : SettingsRegistry() {
     val launcherTaskMenuExpanded = boolSetting("launcherTaskMenuExpanded", true)
 
     /**
-     * 在游戏菜单悬浮窗上显示帧率
+     * In-game FPS meter: main switch and one switch per value
      */
-    val showFPS = boolSetting("showFPS", true)
+    val fpsMeterEnabled = boolSetting("fpsMeterEnabled", false)
+    val fpsMeterFps = boolSetting("fpsMeterFps", true)
+    val fpsMeterFrameTime = boolSetting("fpsMeterFrameTime", false)
+    val fpsMeterCpuLoad = boolSetting("fpsMeterCpuLoad", false)
+    val fpsMeterCpuFreq = boolSetting("fpsMeterCpuFreq", false)
+    val fpsMeterCpuTemp = boolSetting("fpsMeterCpuTemp", false)
+    val fpsMeterGpuLoad = boolSetting("fpsMeterGpuLoad", false)
+    val fpsMeterGpuFreq = boolSetting("fpsMeterGpuFreq", false)
+    val fpsMeterGpuTemp = boolSetting("fpsMeterGpuTemp", false)
+    val fpsMeterSocTemp = boolSetting("fpsMeterSocTemp", false)
+    val fpsMeterBatteryTemp = boolSetting("fpsMeterBatteryTemp", false)
+    val fpsMeterBatteryLevel = boolSetting("fpsMeterBatteryLevel", false)
+    val fpsMeterBatteryPower = boolSetting("fpsMeterBatteryPower", false)
+    val fpsMeterBatteryCurrent = boolSetting("fpsMeterBatteryCurrent", false)
+    val fpsMeterRamUsed = boolSetting("fpsMeterRamUsed", false)
+    val fpsMeterRamAvailable = boolSetting("fpsMeterRamAvailable", false)
+    val fpsMeterSwap = boolSetting("fpsMeterSwap", false)
 
-    /**
-     * 游戏内帧率的展示模式
-     */
-    val fpsDisplayMode = enumSetting("fpsDisplayMode", FpsDisplayMode.NUMBER)
+    /** FPS meter appearance */
+    val fpsMeterTextSize = intSetting("fpsMeterTextSize", 12, 8..24)
+    val fpsMeterTextOpacity = intSetting("fpsMeterTextOpacity", 100, 20..100)
+    val fpsMeterBackgroundOpacity = intSetting("fpsMeterBackgroundOpacity", 60, 0..100)
 
-    /**
-     * 在游戏菜单悬浮窗上显示内存
-     */
-    val showMemory = boolSetting("showMemory", false)
+    /** FPS meter position in pixels, negative until the user drags it */
+    val fpsMeterPos = offsetSetting("fpsMeterPos", Offset(-1f, -1f))
 
     /**
      * 在游戏画面上展示菜单悬浮窗

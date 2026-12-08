@@ -274,7 +274,6 @@
     <string name="game_menu_option_force_close_text">Menutup paksa game yang sedang berjalan dapat menyebabkan kerusakan data atau mencegah pengaturan disimpan. Hindari tindakan ini kecuali diperlukan.</string>
     <string name="game_menu_option_switch_log">Keluaran Log</string>
     <string name="game_menu_option_input_method">Ubah Metode Masukan</string>
-    <string name="game_menu_option_switch_fps">Tampilan FPS</string>
     <string name="renderer_version_support">Versi MC yang didukung:</string>
     <string name="renderer_version_unsupported_warning">Perender saat ini %s tidak didukung untuk versi game ini. Terus menggunakannya dapat menyebabkan kesalahan rendering atau game crash! Apakah Anda yakin ingin mengabaikan risiko ini dan melanjutkan?</string>
     <string name="renderer_version_storage_permissions">Renderer yang dipakai saat ini %s bisa diatur lewat file konfigurasi. Izinkan akses penyimpanan eksternal dulu, kalau tidak, launcher gak bakal bisa baca atau muat konfigurasi renderer-nya!</string>
@@ -781,7 +780,6 @@
     <string name="version_summary_fools_a_or_b">Penelitian menunjukkan pemain senang membuat pilihan, jadi kami membiarkan Anda menentukan segalanya!</string>
     <string name="version_summary_fools_potato">Selama bertahun-tahun, Poisonous Potato diabaikan dan diremehkan, jadi kami memberinya buff yang epik!</string>
     <string name="version_summary_fools_creaft_mine">Sekarang Anda dapat membuat apa saja—bahkan seluruh dunia!</string>
-    <string name="game_menu_option_switch_memory">Tampilan RAM</string>
     <string name="game_menu_option_liquid_glass">Liquid Glass</string>
     <string name="game_menu_option_controls_opacity">Opasitas Layout Kontrol</string>
     <string name="account_microsoft_exit_by_user">Anda meninggalkan halaman web, jadi proses login Microsoft telah dibatalkan untuk Anda.</string>
@@ -1337,7 +1335,6 @@
     <string name="cape_name_hero">Hero</string>
     <string name="cape_name_aurora">Aurora</string>
     <string name="launcher_unofficial_notice">RayLauncher (Versi Modifikasi Tidak Resmi)</string>
-    <string name="game_menu_option_fps_display_mode_number">Angka</string>
     <string name="versions_modify_select_mc">Pilih versi Minecraft</string>
     <!-- Glass tier, tema per-profil, dan overlay dekorasi -->
     <string name="settings_launcher_overlay_import">Tambah kartu overlay</string>
@@ -1347,8 +1344,6 @@
     <string name="settings_launcher_overlay_none">Belum ada kartu overlay</string>
     <string name="settings_launcher_overlay_gif_unsupported">GIF tidak didukung. Pilih gambar PNG/WebP/JPG atau video</string>
     <string name="download_modpack_download_mods_retry">Coba unduh ulang semua mod (%1$d/%2$d, %3$s)</string>
-    <string name="game_menu_option_fps_display_mode">Mode Tampilan FPS</string>
-    <string name="game_menu_option_fps_display_mode_chart">Grafik</string>
     <string name="account_wardrobe">Lemari Pakaian</string>
     <string name="versions_modify_version">Ubah Versi</string>
     <string name="versions_modify_start">Mulai Mengubah</string>
@@ -1404,11 +1399,6 @@
     <string name="settings_launcher_music_clear">Hapus musik yang diimpor</string>
     <string name="settings_launcher_music_none">Belum ada musik yang diimpor</string>
     <string name="settings_launcher_music_count">%d lagu diimpor</string>
-    <string name="settings_launcher_music_shizuku">Shizuku</string>
-    <string name="settings_launcher_music_shizuku_not_installed">Diperlukan untuk membaca musik aplikasi lain. Shizuku belum terpasang. Ketuk untuk mendapatkannya</string>
-    <string name="settings_launcher_music_shizuku_not_running">Shizuku belum berjalan. Ketuk untuk membukanya dan menjalankan layanan</string>
-    <string name="settings_launcher_music_shizuku_permission">Ketuk untuk mengizinkan RayLauncher memakai Shizuku</string>
-    <string name="settings_launcher_music_shizuku_granted">Terhubung. Ketuk untuk membuka Shizuku</string>
     <string name="settings_launcher_music_visualizer_permission">Izin visualizer</string>
     <string name="settings_launcher_music_visualizer_permission_summary">Agar visualizer mengikuti audio aplikasi lain (izin mikrofon, tidak ada audio yang direkam). Tanpa izin ini visualizer tetap statis</string>
     <string name="settings_launcher_music_visualizer_permission_granted">Diizinkan</string>
@@ -1461,4 +1451,31 @@
     <string name="settings_launcher_background_liquid_glass_managed">Diatur otomatis saat Liquid Glass aktif (nilai tersimpanmu tetap dipertahankan)</string>
     <string name="renderer_none_installed_message">Anda belum memiliki renderer terpasang, silakan download manual:</string>
     <string name="launch_check_environment">Mengecek lingkungan game</string>
+    <string name="fps_meter_title">FPS Meter</string>
+    <string name="fps_meter_text_size">Ukuran teks</string>
+    <string name="fps_meter_text_opacity">Opasitas teks</string>
+    <string name="fps_meter_background_opacity">Opasitas latar</string>
+    <string name="fps_meter_shizuku_hint">Penggunaan CPU, data GPU, dan suhu memerlukan Shizuku. Aktifkan di Pengaturan → Ray.</string>
+    <string name="fps_meter_item_fps">FPS</string>
+    <string name="fps_meter_item_frame_time">Frame time</string>
+    <string name="fps_meter_item_cpu_load">Penggunaan CPU</string>
+    <string name="fps_meter_item_cpu_freq">Frekuensi CPU</string>
+    <string name="fps_meter_item_cpu_temp">Suhu CPU</string>
+    <string name="fps_meter_item_gpu_load">Beban GPU</string>
+    <string name="fps_meter_item_gpu_freq">Frekuensi GPU</string>
+    <string name="fps_meter_item_gpu_temp">Suhu GPU</string>
+    <string name="fps_meter_item_soc_temp">Suhu SoC</string>
+    <string name="fps_meter_item_battery_temp">Suhu baterai</string>
+    <string name="fps_meter_item_battery_level">Level baterai</string>
+    <string name="fps_meter_item_battery_power">Daya baterai (W)</string>
+    <string name="fps_meter_item_battery_current">Arus baterai (mA)</string>
+    <string name="fps_meter_item_ram_used">RAM terpakai</string>
+    <string name="fps_meter_item_ram_available">RAM tersedia</string>
+    <string name="fps_meter_item_swap">Swap terpakai</string>
+    <string name="settings_ray_shizuku_title">Shizuku</string>
+    <string name="settings_ray_shizuku_summary">Aktifkan Shizuku agar statistik FPS Meter dan background musik dapat bekerja</string>
+    <string name="settings_ray_shizuku_not_installed">Belum terpasang. Ketuk untuk mendapatkannya</string>
+    <string name="settings_ray_shizuku_not_running">Belum berjalan. Ketuk untuk membukanya dan menjalankan layanan</string>
+    <string name="settings_ray_shizuku_permission">Ketuk untuk mengizinkan RayLauncher memakai Shizuku</string>
+    <string name="settings_ray_shizuku_granted">Terhubung. Ketuk untuk membuka Shizuku</string>
 </resources>
