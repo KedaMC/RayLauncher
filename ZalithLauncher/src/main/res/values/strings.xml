@@ -732,15 +732,10 @@
     <!-- Accessibility label for the floating button that opens the game magnifier -->
     <string name="game_magnifier_show">Show Game Magnifier</string>
     <!-- Switch in the in-game menu to show the FPS overlay -->
-    <string name="game_menu_option_switch_fps">FPS Display</string>
     <!-- Selector in the in-game menu choosing how the FPS overlay is displayed -->
-    <string name="game_menu_option_fps_display_mode">FPS Display Mode</string>
     <!-- FPS display mode option in the in-game menu, showing the frame rate as a number -->
-    <string name="game_menu_option_fps_display_mode_number">Number</string>
     <!-- FPS display mode option in the in-game menu, showing the frame rate as a chart -->
-    <string name="game_menu_option_fps_display_mode_chart">Chart</string>
     <!-- Switch in the in-game menu to show the memory usage overlay -->
-    <string name="game_menu_option_switch_memory">Memory Display</string>
     <!-- Slider in the in-game menu for the opacity of the floating menu overlay -->
     <string name="game_menu_option_menu_ball_opacity">Menu Overlay Opacity</string>
     <!-- Button in the in-game menu opening a dialog to send a keycode to the game -->
@@ -2788,11 +2783,6 @@
     <string name="settings_launcher_music_clear">Clear imported music</string>
     <string name="settings_launcher_music_none">No music imported yet</string>
     <string name="settings_launcher_music_count">%d tracks imported</string>
-    <string name="settings_launcher_music_shizuku">Shizuku</string>
-    <string name="settings_launcher_music_shizuku_not_installed">Required to read the music of other apps. Shizuku is not installed. Tap to get it</string>
-    <string name="settings_launcher_music_shizuku_not_running">Shizuku is not running. Tap to open it and start the service</string>
-    <string name="settings_launcher_music_shizuku_permission">Tap to allow RayLauncher to use Shizuku</string>
-    <string name="settings_launcher_music_shizuku_granted">Connected. Tap to open Shizuku</string>
     <string name="settings_launcher_music_visualizer_permission">Visualizer permission</string>
     <string name="settings_launcher_music_visualizer_permission_summary">Lets the visualizer follow the audio of other apps (microphone permission, no audio is recorded). Without it the visualizer stays static</string>
     <string name="settings_launcher_music_visualizer_permission_granted">Allowed</string>
@@ -2830,4 +2820,31 @@
     <string name="generic_move_up">Move up</string>
     <string name="generic_move_down">Move down</string>
     <string name="launch_check_environment">Checking game environment</string>
+    <string name="fps_meter_title">FPS Meter</string>
+    <string name="fps_meter_text_size">Text size</string>
+    <string name="fps_meter_text_opacity">Text opacity</string>
+    <string name="fps_meter_background_opacity">Background opacity</string>
+    <string name="fps_meter_shizuku_hint">CPU usage, GPU values and temperatures need Shizuku. Enable it in Settings → Ray.</string>
+    <string name="fps_meter_item_fps">FPS</string>
+    <string name="fps_meter_item_frame_time">Frame time</string>
+    <string name="fps_meter_item_cpu_load">CPU usage</string>
+    <string name="fps_meter_item_cpu_freq">CPU frequency</string>
+    <string name="fps_meter_item_cpu_temp">CPU temperature</string>
+    <string name="fps_meter_item_gpu_load">GPU load</string>
+    <string name="fps_meter_item_gpu_freq">GPU frequency</string>
+    <string name="fps_meter_item_gpu_temp">GPU temperature</string>
+    <string name="fps_meter_item_soc_temp">SoC temperature</string>
+    <string name="fps_meter_item_battery_temp">Battery temperature</string>
+    <string name="fps_meter_item_battery_level">Battery level</string>
+    <string name="fps_meter_item_battery_power">Battery power (W)</string>
+    <string name="fps_meter_item_battery_current">Battery current (mA)</string>
+    <string name="fps_meter_item_ram_used">RAM used</string>
+    <string name="fps_meter_item_ram_available">RAM available</string>
+    <string name="fps_meter_item_swap">Swap used</string>
+    <string name="settings_ray_shizuku_title">Shizuku</string>
+    <string name="settings_ray_shizuku_summary">Enable Shizuku so FPS Meter stats and background music can work</string>
+    <string name="settings_ray_shizuku_not_installed">Not installed. Tap to get it</string>
+    <string name="settings_ray_shizuku_not_running">Not running. Tap to open it and start the service</string>
+    <string name="settings_ray_shizuku_permission">Tap to allow RayLauncher to use Shizuku</string>
+    <string name="settings_ray_shizuku_granted">Connected. Tap to open Shizuku</string>
 </resources>
