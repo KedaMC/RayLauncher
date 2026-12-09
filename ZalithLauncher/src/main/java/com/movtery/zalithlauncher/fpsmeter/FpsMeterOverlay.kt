@@ -174,7 +174,7 @@ private fun overlayText(
     fun celsius(value: Float?) = value?.let { "${it.roundToInt()}°C" }
     fun mhz(value: Int?) = value?.let { "${it}MHz" }
 
-    //Available above used, with the percentages lined up in one column
+    //Available above used, percentage first like the other rows, with the values lined up
     val ramValues = listOf(
         FpsMeterItem.RAM_AVAILABLE to data.ramAvailableBytes,
         FpsMeterItem.RAM_USED to data.ramUsedBytes
@@ -183,7 +183,7 @@ private fun overlayText(
     val ramRows = ramValues.mapIndexed { index, bytes ->
         val total = data.ramTotalBytes
         val text = if (bytes != null && total != null && total > 0) {
-            "${ramUnit.format(bytes).padEnd(ramWidth)} ${(bytes * 100.0 / total).roundToInt()}%"
+            "${((bytes * 100.0 / total).roundToInt().toString() + "%").padEnd(4)} ${ramUnit.format(bytes).padStart(ramWidth)}"
         } else null
         Row(if (index == 0) "RAM" else "   ", ramColor, listOf(text))
     }
