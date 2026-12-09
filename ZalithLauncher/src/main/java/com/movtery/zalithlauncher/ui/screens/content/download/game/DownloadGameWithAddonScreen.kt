@@ -597,7 +597,7 @@ private fun ScreenHeader(
 
         HorizontalDivider(
             modifier = Modifier.fillMaxWidth(),
-            color = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.3f)
+            color = onCardColor().copy(alpha = 0.3f)
         )
     }
 }

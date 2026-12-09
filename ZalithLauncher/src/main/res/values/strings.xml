@@ -44,8 +44,6 @@
     <string name="generic_import">Import</string>
     <string name="generic_enable">Enable</string>
     <string name="generic_disable">Disable</string>
-    <string name="generic_move_up">Move up</string>
-    <string name="generic_move_down">Move down</string>
     <string name="generic_open_link">Open in Browser</string>
     <string name="generic_cannot_empty">Content cannot be empty!</string>
     <string name="generic_input_invalid_character">Invalid character in name: \"%s\"</string>
@@ -734,15 +732,10 @@
     <!-- Accessibility label for the floating button that opens the game magnifier -->
     <string name="game_magnifier_show">Show Game Magnifier</string>
     <!-- Switch in the in-game menu to show the FPS overlay -->
-    <string name="game_menu_option_switch_fps">FPS Display</string>
     <!-- Selector in the in-game menu choosing how the FPS overlay is displayed -->
-    <string name="game_menu_option_fps_display_mode">FPS Display Mode</string>
     <!-- FPS display mode option in the in-game menu, showing the frame rate as a number -->
-    <string name="game_menu_option_fps_display_mode_number">Number</string>
     <!-- FPS display mode option in the in-game menu, showing the frame rate as a chart -->
-    <string name="game_menu_option_fps_display_mode_chart">Chart</string>
     <!-- Switch in the in-game menu to show the memory usage overlay -->
-    <string name="game_menu_option_switch_memory">Memory Display</string>
     <!-- Slider in the in-game menu for the opacity of the floating menu overlay -->
     <string name="game_menu_option_menu_ball_opacity">Menu Overlay Opacity</string>
     <!-- Button in the in-game menu opening a dialog to send a keycode to the game -->
@@ -827,8 +820,6 @@
     <string name="account_logging_in_failed">Login Failed</string>
     <!-- Progress message while logging in, fetching the skin and saving the account -->
     <string name="account_logging_in_saving">Fetching skin and saving account info</string>
-    <!-- Error message in the login failed dialog when the connection times out -->
-    <string name="account_logging_time_out">Network timeout. Check your connection.</string>
     <!-- Error message in the login failed dialog when the Xbox account is banned -->
     <string name="account_logging_xbox_banned">Your account has been banned for violating the Xbox Community Standards and can no longer be used!</string>
     <!-- Error message in the login failed dialog when a guardian has not authorized online play -->
@@ -841,18 +832,60 @@
     <string name="account_logging_xbox_blocked_region">Your account\'s region is not authorized to use Xbox services. The login attempt has been blocked.</string>
     <!-- Error message in the login failed dialog when Xbox requires proof of age -->
     <string name="account_logging_xbox_requires_proof_of_age">Your account requires proof of age. Please log in at https://login.live.com/login.srf to provide the necessary information.</string>
-    <!-- Error message in the login failed dialog when the Xbox playtime limit is reached -->
-    <string name="account_logging_xbox_reached_playtime_limit">Your account has reached the playtime limit and has been blocked from logging in.</string>
     <!-- Error message in the login failed dialog when the Xbox account owner is under 18 -->
     <string name="account_logging_xbox_underage">The birthdate on the account indicates the user is under 18. A guardian must add this account to a family group to continue using it.</string>
     <!-- Error message in the login failed dialog when login attempts are too frequent -->
     <string name="account_logging_frequent">Login attempts are too frequent. Please try again later.</string>
-    <!-- Error message in the login failed dialog when the IP address is blocked -->
-    <string name="account_logging_blocked_ip">The current IP address has been blocked from logging in.</string>
     <!-- Error message in the login failed dialog when no Minecraft profile exists -->
     <string name="account_logging_profile_not_exists">Please create a Minecraft player profile first, then try logging in again!</string>
     <!-- Error message in the login failed dialog when Minecraft ownership is not verified -->
     <string name="account_logging_not_purchased_minecraft">Minecraft ownership not verified. Please purchase it from Minecraft\'s official website.</string>
+    <!-- Login error dialog fallback when the service rejects a request for an unknown reason -->
+    <string name="account_login_service_rejected">The authentication service rejected this request. The information below came from the service:</string>
+    <!-- Login error dialog safe fallback for an unexpected exception without showing its message -->
+    <string name="account_login_unexpected_error">An unexpected local error prevented sign-in. Please try again or check the launcher logs.</string>
+    <!-- Login error dialog label for the failed authentication step; %s is the step name -->
+    <string name="account_login_error_stage">Failed step: %s</string>
+    <!-- Login error dialog label for the service-provided explanation; %s is the message -->
+    <string name="account_login_error_server_message">Service message: %s</string>
+    <!-- Login error dialog shown when the user declines Microsoft authorization -->
+    <string name="account_login_authorization_declined">You declined the authorization request, so Microsoft did not authorize the launcher.</string>
+    <!-- Login error dialog shown when Microsoft rejects the device code -->
+    <string name="account_login_device_code_invalid">Microsoft did not recognize this login\'s device code. Please start the login again.</string>
+    <!-- Login error dialog shown when the Microsoft device code expires -->
+    <string name="account_login_device_code_expired">This login\'s device code has expired. Please start the login again.</string>
+    <!-- Login error dialog shown when Minecraft services report a suspended account -->
+    <string name="account_login_minecraft_suspended">Minecraft services reported that this account is suspended. Please contact Minecraft Support.</string>
+    <!-- Login error dialog shown when the authentication server reports a migrated account -->
+    <string name="account_login_yggdrasil_migrated">The authentication server reported that this account has migrated. Use the migrated account\'s sign-in method.</string>
+    <!-- Login error dialog shown when the authentication server rejects the username or password -->
+    <string name="account_login_yggdrasil_invalid_credentials">The authentication server did not accept the username or password. Check your input. repeated attempts in a short period can produce the same report, so try again later if needed.</string>
+    <!-- Login error dialog shown when the authentication server rejects the login token -->
+    <string name="account_login_yggdrasil_invalid_token">The authentication server reported that the login token is invalid or no longer exists. Please sign in again.</string>
+    <!-- Login error dialog shown when a legacy account does not own Minecraft -->
+    <string name="account_login_yggdrasil_legacy_without_game">The authentication server reported that this legacy account does not own Minecraft.</string>
+    <!-- Login error dialog step name for requesting a Microsoft device code -->
+    <string name="account_login_stage_microsoft_device_code">Requesting a Microsoft device code</string>
+    <!-- Login error dialog step name for requesting a Microsoft OAuth token -->
+    <string name="account_login_stage_microsoft_token">Requesting a Microsoft OAuth token</string>
+    <!-- Login error dialog step name for Xbox Live authentication -->
+    <string name="account_login_stage_xbox_live">Authenticating with Xbox Live</string>
+    <!-- Login error dialog step name for requesting an Xbox Security Token -->
+    <string name="account_login_stage_xsts">Requesting an Xbox Security Token (XSTS)</string>
+    <!-- Login error dialog step name for signing in to Minecraft -->
+    <string name="account_login_stage_minecraft_login">Signing in to Minecraft</string>
+    <!-- Login error dialog step name for checking Minecraft ownership -->
+    <string name="account_login_stage_minecraft_entitlements">Checking Minecraft ownership</string>
+    <!-- Login error dialog step name for fetching the Minecraft player profile -->
+    <string name="account_login_stage_minecraft_profile">Fetching the Minecraft player profile</string>
+    <!-- Login error dialog step name for signing in to the authentication server -->
+    <string name="account_login_stage_auth_server_authenticate">Signing in to the authentication server</string>
+    <!-- Login error dialog step name for refreshing the authentication server token -->
+    <string name="account_login_stage_auth_server_refresh">Refreshing the authentication server token</string>
+    <!-- Login error dialog step name for validating the authentication server token -->
+    <string name="account_login_stage_auth_server_validate">Validating the authentication server token</string>
+    <!-- Login error dialog step name when the authentication step is unknown -->
+    <string name="account_login_stage_unknown">Account sign-in</string>
     <!-- Title of the dialog asking the user to sign in to the account again -->
     <string name="account_relogin_title">Sign In Required</string>
     <!-- Message in the Microsoft relogin dialog explaining why signing in again is needed -->
@@ -1112,6 +1145,8 @@
     <string name="cape_name_hero">Hero</string>
     <!-- Name of the Aurora cape shown in the account cape picker -->
     <string name="cape_name_aurora">Aurora</string>
+    <!-- Name of the Snow Golem cape shown in the account cape picker -->
+    <string name="cape_name_snow_golem">Snow Golem</string>
     <!-- Button in the file selector to go back to the parent folder -->
     <string name="files_back_to_parent">Back</string>
     <!-- Button in the file selector to create a new folder -->
@@ -1354,10 +1389,6 @@
     <string name="versions_config_microphone_check_summary">Check whether the system microphone is available or confirm that the launcher has been granted microphone permission. This check ensures that you can use mods like Simple Voice Chat that require a microphone.</string>
     <!-- Menu item and button that open the modpack export flow, also its screen and dialog title -->
     <string name="versions_export">Export Modpack</string>
-    <!-- Option on the modpack export type screen to export as an MCBBS modpack -->
-    <string name="versions_export_type_mcbbs">MCBBS Modpack</string>
-    <!-- Summary under the MCBBS export option; %s is the launcher name -->
-    <string name="versions_export_type_mcbbs_summary">Can be imported by %s, HMCL, and other launchers</string>
     <!-- Option on the modpack export type screen to export as a Modrinth modpack -->
     <string name="versions_export_type_modrinth">Modrinth Modpack</string>
     <!-- Shared summary under the Modrinth and CurseForge export options -->
@@ -1402,12 +1433,12 @@
     <string name="versions_export_pack_also_pack_curseforge">Include CurseForge remote resources in the package</string>
     <!-- Button on the modpack info screen to continue to the file selection step -->
     <string name="versions_export_pack_select_files">Select Files</string>
-    <!-- Button on the export file picker to choose the output directory for the modpack -->
+    <!-- Button on the export file picker to choose where to save the modpack -->
     <string name="versions_export_pack_select_output">Export As</string>
     <!-- Title of the dialog asking where to save the exported modpack file -->
-    <string name="versions_export_pack_select_folder_title">Select Export Directory</string>
+    <string name="versions_export_pack_select_folder_title">Select Save Location</string>
     <!-- Body text of the dialog asking where to save the exported modpack file -->
-    <string name="versions_export_pack_select_folder_message">Please select a directory for the launcher to generate the final modpack file</string>
+    <string name="versions_export_pack_select_folder_message">Choose where to save the exported modpack file</string>
     <!-- Heading above the file list on the modpack export file picker -->
     <string name="versions_export_pack_files">Content to Package</string>
     <!-- Shown for an empty folder in the modpack export file picker -->
@@ -1934,16 +1965,6 @@
     <string name="settings_launcher_log_share_summary">Tap to share the launcher log files, so developers can identify and fix issues with the launcher</string>
     <!-- Progress message while the launcher logs are being packed for sharing -->
     <string name="settings_launcher_log_share_packing">Package launcher log files</string>
-    <!-- Title of the game download source picker in Launcher settings -->
-    <string name="settings_launcher_mirror_game_source_title">Game Download Source</string>
-    <!-- Title of the mod download source picker in Launcher settings -->
-    <string name="settings_launcher_mirror_addon_platform_source_title">Mod Download Source</string>
-    <!-- Auto option of the download source pickers in Launcher settings -->
-    <string name="settings_launcher_mirror_auto">Auto</string>
-    <!-- Official sources option of the download source pickers in Launcher settings -->
-    <string name="settings_launcher_mirror_official">From Official Sources</string>
-    <!-- Mirror option of the download source pickers in Launcher settings -->
-    <string name="settings_launcher_mirror_mirror">From Mirror</string>
     <!-- Title of the launcher background setting in Launcher settings -->
     <string name="settings_launcher_background_title">Launcher Background</string>
     <!-- Description of the launcher background setting -->
@@ -2166,6 +2187,7 @@
     <string name="control_editor_edit_event_launcher">Launcher Event</string>
     <!-- Switch in the launcher events list that toggles the in-game menu -->
     <string name="control_editor_edit_event_launcher_switch_menu">Switch Menu</string>
+    <string name="control_editor_edit_event_launcher_switch_mouse_mode">Switch Mouse Control Mode</string>
     <!-- Launcher event option, the mouse left button; also shown in the on screen keyboard and gamepad settings -->
     <string name="control_editor_edit_event_launcher_mouse_left">Mouse Left Button</string>
     <!-- Launcher event option, the mouse middle button; also shown in the on screen keyboard and gamepad settings -->
@@ -2333,10 +2355,6 @@
     <string name="about_acknowledgements_fcl_text">%s incorporates code from FCL and references parts of its implementation</string>
     <!-- Description of the Hello Minecraft! Launcher item in the acknowledgements; %s is the launcher name -->
     <string name="about_acknowledgements_hmcl_text">%s incorporates code from HMCL and references parts of its implementation</string>
-    <!-- Description of the bangbang93 item (BMCLAPI provider) in the acknowledgements; %s is the launcher name -->
-    <string name="about_acknowledgements_bangbang93_text">%s uses the BMCL API mirror source</string>
-    <!-- Description of the mcmod-info-mirror item in the acknowledgements; %s is the launcher name -->
-    <string name="about_acknowledgements_mcim_text">%s uses the MCIM mirror source</string>
     <!-- Title of the GitHub community item in the acknowledgements list -->
     <string name="about_acknowledgements_github_community">GitHub Community</string>
     <!-- Description of the GitHub community item in the acknowledgements -->
@@ -2750,7 +2768,6 @@
     <string name="music_card_shizuku_open">Open Shizuku</string>
     <string name="music_card_no_session_title">Nothing is playing</string>
     <string name="music_card_no_session_summary">Start music in another app and it shows up here</string>
-    <string name="music_card_repeat">Repeat</string>
     <string name="music_card_previous">Previous</string>
     <string name="music_card_play">Play</string>
     <string name="music_card_pause">Pause</string>
@@ -2766,11 +2783,6 @@
     <string name="settings_launcher_music_clear">Clear imported music</string>
     <string name="settings_launcher_music_none">No music imported yet</string>
     <string name="settings_launcher_music_count">%d tracks imported</string>
-    <string name="settings_launcher_music_shizuku">Shizuku</string>
-    <string name="settings_launcher_music_shizuku_not_installed">Required to read the music of other apps. Shizuku is not installed. Tap to get it</string>
-    <string name="settings_launcher_music_shizuku_not_running">Shizuku is not running. Tap to open it and start the service</string>
-    <string name="settings_launcher_music_shizuku_permission">Tap to allow RayLauncher to use Shizuku</string>
-    <string name="settings_launcher_music_shizuku_granted">Connected. Tap to open Shizuku</string>
     <string name="settings_launcher_music_visualizer_permission">Visualizer permission</string>
     <string name="settings_launcher_music_visualizer_permission_summary">Lets the visualizer follow the audio of other apps (microphone permission, no audio is recorded). Without it the visualizer stays static</string>
     <string name="settings_launcher_music_visualizer_permission_granted">Allowed</string>
@@ -2791,7 +2803,6 @@
     <string name="game_log_keep_open">Keep log open</string>
     <string name="settings_launcher_page_slide_enabled_title">Enable page slide animation</string>
     <string name="settings_launcher_page_slide_enabled_summary">Slide between the Home, Download and Settings pages</string>
-    <string name="home_workspace_reset_view">Reset view</string>
     <string name="visualizer_card_permission">Tap to allow audio access</string>
     <string name="settings_ray_visualizer_add">Add Spectrum Visualizer</string>
     <string name="settings_ray_visualizer_add_summary">Add a visualizer card to the home screen</string>
@@ -2805,4 +2816,36 @@
     <string name="launch_check_java_runtime">Checking Java runtime</string>
     <string name="download_java_runtime">Downloading Java %1$d (%2$s / %3$s)</string>
     <string name="download_java_runtime_failed">Failed to download Java %1$d. Check your internet connection and try again.</string>
+    <string name="renderer_none_installed_message">No renderer is installed yet, please download one manually:</string>
+    <string name="generic_move_up">Move up</string>
+    <string name="generic_move_down">Move down</string>
+    <string name="launch_check_environment">Checking game environment</string>
+    <string name="fps_meter_title">FPS Meter</string>
+    <string name="fps_meter_text_size">Text size</string>
+    <string name="fps_meter_text_opacity">Text opacity</string>
+    <string name="fps_meter_background_opacity">Background opacity</string>
+    <string name="fps_meter_shizuku_hint">CPU usage, GPU values and temperatures need Shizuku. Enable it in Settings → Ray.</string>
+    <string name="fps_meter_item_fps">FPS</string>
+    <string name="fps_meter_item_frame_time">Frame time</string>
+    <string name="fps_meter_item_cpu_load">CPU usage</string>
+    <string name="fps_meter_item_cpu_freq">CPU frequency</string>
+    <string name="fps_meter_item_cpu_temp">CPU temperature</string>
+    <string name="fps_meter_item_gpu_load">GPU load</string>
+    <string name="fps_meter_item_gpu_freq">GPU frequency</string>
+    <string name="fps_meter_item_gpu_temp">GPU temperature</string>
+    <string name="fps_meter_item_soc_temp">SoC temperature</string>
+    <string name="fps_meter_item_battery_temp">Battery temperature</string>
+    <string name="fps_meter_item_battery_level">Battery level</string>
+    <string name="fps_meter_item_battery_power">Battery power (W)</string>
+    <string name="fps_meter_item_battery_current">Battery current (mA)</string>
+    <string name="fps_meter_item_ram_used">RAM used</string>
+    <string name="fps_meter_item_ram_available">RAM available</string>
+    <string name="fps_meter_item_swap">Swap used</string>
+    <string name="settings_ray_shizuku_title">Shizuku</string>
+    <string name="settings_ray_shizuku_summary">Enable Shizuku so FPS Meter stats and background music can work</string>
+    <string name="settings_ray_shizuku_not_installed">Not installed. Tap to get it</string>
+    <string name="settings_ray_shizuku_not_running">Not running. Tap to open it and start the service</string>
+    <string name="settings_ray_shizuku_permission">Tap to allow RayLauncher to use Shizuku</string>
+    <string name="settings_ray_shizuku_granted">Connected. Tap to open Shizuku</string>
+    <string name="fps_meter_ram_unit">RAM value format</string>
 </resources>

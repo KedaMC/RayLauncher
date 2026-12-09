@@ -56,6 +56,7 @@ import com.movtery.zalithlauncher.game.version.installed.VersionsManager
 import com.movtery.zalithlauncher.notification.NotificationManager
 import com.movtery.zalithlauncher.path.PathManager
 import com.movtery.zalithlauncher.setting.AllSettings
+import com.movtery.zalithlauncher.startup.GameReturnMarker
 import com.movtery.zalithlauncher.startup.StartupAnimation
 import com.movtery.zalithlauncher.startup.StartupTransition
 import com.movtery.zalithlauncher.ui.AndroidStringText
@@ -89,6 +90,7 @@ import com.movtery.zalithlauncher.utils.animation.SwapTimeline
 import com.movtery.zalithlauncher.utils.compareLangTag
 import com.movtery.zalithlauncher.utils.copyText
 import com.movtery.zalithlauncher.utils.festival.getTodayFestivals
+import com.movtery.zalithlauncher.ui.components.LocalFileRevisions
 import com.movtery.zalithlauncher.utils.file.shareFile
 import com.movtery.zalithlauncher.utils.logging.Logger
 import com.movtery.zalithlauncher.utils.network.openLink
@@ -111,6 +113,7 @@ import com.movtery.zalithlauncher.viewmodel.ModpackVersionNameOperation
 import com.movtery.zalithlauncher.viewmodel.ScreenBackStackViewModel
 import com.movtery.zalithlauncher.viewmodel.VulkanCheckerViewModel
 import dagger.hilt.android.AndroidEntryPoint
+import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
@@ -286,7 +289,7 @@ class MainActivity : BaseAppCompatActivity() {
                             context = this@MainActivity,
                             rootPath = event.rootPath,
                             currentPath = event.currentPath,
-                            logsDir = PathManager.DIR_LAUNCHER_LOGS.absolutePath
+                            logsDir = PathManager.getLauncherLogsDir(this@MainActivity).absolutePath
                         )
                     }
                     else -> {
@@ -306,9 +309,11 @@ class MainActivity : BaseAppCompatActivity() {
             window.setBackgroundDrawable(Color.BLACK.toDrawable())
         }
 
-        val startupVideo = if (reveal && intent.getBooleanExtra(StartupTransition.EXTRA_PLAY_VIDEO, false)) {
-            StartupAnimation.videoToPlay()
-        } else null
+        //Coming back from a game is not entering the launcher, so the video stays away
+        val returningFromGame = GameReturnMarker.consume()
+        val playVideo = reveal && !returningFromGame &&
+                intent.getBooleanExtra(StartupTransition.EXTRA_PLAY_VIDEO, false)
+        val startupVideo = if (playVideo) StartupAnimation.videoToPlay() else null
 
         setContent {
             StartupRevealHost(reveal = reveal, video = startupVideo) {
@@ -566,6 +571,8 @@ class MainActivity : BaseAppCompatActivity() {
                     }
                 )
                 if (!success) throw RuntimeException()
+            } catch (e: CancellationException) {
+                throw e
             } catch (_: TooFrequentOperationException) {
                 //太频繁了
                 return@launch
@@ -745,6 +752,7 @@ class MainActivity : BaseAppCompatActivity() {
     override fun onResume() {
         super.onResume()
         ControlManager.checkDefaultAndRefresh(this@MainActivity)
+        LocalFileRevisions.revalidateAll()
     }
 
     @SuppressLint("RestrictedApi")

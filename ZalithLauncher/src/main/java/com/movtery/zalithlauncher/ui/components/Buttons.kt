@@ -19,6 +19,7 @@
 package com.movtery.zalithlauncher.ui.components
 
 import com.movtery.zalithlauncher.ui.theme.cardColor
+import com.movtery.zalithlauncher.ui.theme.itemColor
 import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.basicMarquee
@@ -174,8 +175,7 @@ fun IconTextButton(
     contentDescription: String? = text,
     style: TextStyle = MaterialTheme.typography.labelMedium,
     enabled: Boolean = true,
-    onLongClick: () -> Unit = {},
-    glassColor: Color = MaterialTheme.colorScheme.surface,
+    onLongClick: (() -> Unit)? = null,
 ) {
     BaseIconTextButton(
         onClick = onClick,
@@ -191,8 +191,7 @@ fun IconTextButton(
         text = text,
         style = style,
         enabled = enabled,
-        onLongClick = onLongClick,
-        glassColor = glassColor
+        onLongClick = onLongClick
     )
 }
 
@@ -207,7 +206,7 @@ fun IconTextButton(
     contentDescription: String? = text,
     style: TextStyle = MaterialTheme.typography.labelMedium,
     enabled: Boolean = true,
-    onLongClick: () -> Unit = {},
+    onLongClick: (() -> Unit)? = null,
 ) {
     BaseIconTextButton(
         onClick = onClick,
@@ -236,8 +235,7 @@ fun BaseIconTextButton(
     text: String,
     style: TextStyle = MaterialTheme.typography.labelMedium,
     enabled: Boolean = true,
-    onLongClick: () -> Unit = {},
-    glassColor: Color = MaterialTheme.colorScheme.surface,
+    onLongClick: (() -> Unit)? = null,
 ) {
     val interactionSource = remember { MutableInteractionSource() }
     val isPressed by interactionSource.collectIsPressedAsState()
@@ -248,23 +246,19 @@ fun BaseIconTextButton(
     )
     val glassBackdrop = liquidGlassBackdrop()
 
-    val buttonContent: @Composable () -> Unit = {
+    val clickModifier = Modifier
+        .clip(shape = shape)
+        .combinedClickable(
+            interactionSource = interactionSource,
+            indication = null,
+            enabled = enabled,
+            onClick = onClick,
+            onLongClick = onLongClick
+        )
+
+    val buttonContent: @Composable (Modifier) -> Unit = { rowModifier ->
         Row(
-            modifier = Modifier
-                .clip(shape = shape)
-                .then(
-                    if (glassBackdrop != null && enabled) Modifier.liquidGlassPressAnimation()
-                    else Modifier
-                )
-                .combinedClickable(
-                    interactionSource = interactionSource,
-                    indication = null,
-                    enabled = enabled,
-                    onClick = onClick,
-                    onLongClick = onLongClick
-                )
-                .padding(PaddingValues(horizontal = 8.dp, vertical = 4.dp))
-                .alpha(if (enabled) 1f else DisabledAlpha),
+            modifier = rowModifier.padding(PaddingValues(horizontal = 8.dp, vertical = 4.dp)),
             horizontalArrangement = Arrangement.spacedBy(8.dp)
         ) {
             icon(Modifier.align(Alignment.CenterVertically))
@@ -279,23 +273,29 @@ fun BaseIconTextButton(
     }
 
     if (glassBackdrop != null) {
+        //Same glass, tint and press response as the other pill buttons
+        //Only a long-clickable button handles its own gestures, the surface cannot report them
+        val longClickable = onLongClick != null
         LiquidGlassSurface(
             backdrop = glassBackdrop,
             shape = shape,
             // 玻璃按钮自带背景与边框，相邻按钮会紧贴在一起，这里留出水平间距
-            modifier = modifier.padding(horizontal = 4.dp),
-            containerColor = glassColor,
-            contentColor = LocalContentColor.current,
-            blurRadius = 8.dp
+            modifier = modifier
+                .padding(horizontal = 4.dp)
+                .liquidGlassPressAnimation(enabled)
+                .then(if (longClickable) clickModifier else Modifier),
+            containerColor = itemColor(),
+            contentColor = if (enabled) Color.White else Color.White.copy(alpha = DisabledAlpha),
+            onClick = if (enabled && !longClickable) onClick else null
         ) {
-            buttonContent()
+            buttonContent(Modifier)
         }
     } else {
         Box(modifier = modifier.graphicsLayer {
             scaleX = scale.value
             scaleY = scale.value
         }) {
-            buttonContent()
+            buttonContent(clickModifier.alpha(if (enabled) 1f else DisabledAlpha))
         }
     }
 }

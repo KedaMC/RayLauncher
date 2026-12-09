@@ -18,18 +18,11 @@
 
 package com.movtery.zalithlauncher.game.addons.modloader.forgelike.neoforge
 
-import com.movtery.zalithlauncher.game.addons.mirror.MirrorSource
-import com.movtery.zalithlauncher.game.addons.mirror.SourceType
-import com.movtery.zalithlauncher.game.addons.mirror.mapBMCLMirrorUrls
-import com.movtery.zalithlauncher.game.addons.mirror.orderedByGameSourcePreference
-import com.movtery.zalithlauncher.game.addons.mirror.runMirrorable
-import com.movtery.zalithlauncher.game.addons.modloader.forgelike.neoforge.models.BMCLAPIMaven
+import com.movtery.zalithlauncher.game.addons.mirror.withCdnFallback
 import com.movtery.zalithlauncher.game.addons.modloader.forgelike.neoforge.models.NeoForgedMaven
 import com.movtery.zalithlauncher.path.GLOBAL_JSON
-import com.movtery.zalithlauncher.utils.isChinaMainland
 import com.movtery.zalithlauncher.utils.logging.Logger
 import com.movtery.zalithlauncher.utils.network.fetchStringFromUrls
-import com.movtery.zalithlauncher.utils.network.httpGetJson
 import com.movtery.zalithlauncher.utils.network.withRetry
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.Dispatchers
@@ -50,13 +43,7 @@ object NeoForgeVersions {
             return@withContext it.outputVersionList(gameVersion)
         }
 
-        if (isChinaMainland()) {
-            runMirrorable(
-                listOf(fetchListWithOfficial(), fetchListWithBMCLAPI()).orderedByGameSourcePreference()
-            )
-        } else {
-            fetchOfficialVersions()
-        }?.also {
+        fetchOfficialVersions()?.also {
             cacheResult = it
         }?.outputVersionList(gameVersion)
     }
@@ -71,48 +58,21 @@ object NeoForgeVersions {
         }
     }
 
-    /**
-     * 在官方源获取版本列表
-     */
-    private fun fetchListWithOfficial(): MirrorSource<List<NeoForgeVersion>?> = MirrorSource(
-        type = SourceType.OFFICIAL
-    ) {
-        fetchOfficialVersions()
-    }
-
     private suspend fun fetchOfficialVersions() = withContext(Dispatchers.IO) {
-        processVersionList(SourceType.OFFICIAL) {
+        processVersionList {
             val neoforge = withRetry(TAG, maxRetries = 2) {
                 GLOBAL_JSON.decodeFromString<NeoForgedMaven>(
                     fetchStringFromUrls(
-                        "https://maven.neoforged.net/api/maven/versions/releases/net/neoforged/neoforge".mapBMCLMirrorUrls()
+                        "https://maven.neoforged.net/api/maven/versions/releases/net/neoforged/neoforge".withCdnFallback()
                     )
                 )
             }
             val legacyForge = withRetry(TAG, maxRetries = 2) {
                 GLOBAL_JSON.decodeFromString<NeoForgedMaven>(
                     fetchStringFromUrls(
-                        "https://maven.neoforged.net/api/maven/versions/releases/net/neoforged/forge".mapBMCLMirrorUrls()
+                        "https://maven.neoforged.net/api/maven/versions/releases/net/neoforged/forge".withCdnFallback()
                     )
                 )
-            }.copy(isLegacy = true)
-
-            neoforge + legacyForge
-        }
-    }
-
-    /**
-     * 在BMCL API源获取版本列表
-     */
-    private fun fetchListWithBMCLAPI(): MirrorSource<List<NeoForgeVersion>?> = MirrorSource(
-        type = SourceType.BMCLAPI
-    ) {
-        processVersionList(SourceType.BMCLAPI) {
-            val neoforge = withRetry(TAG, maxRetries = 2) {
-                httpGetJson<BMCLAPIMaven>(url = "https://bmclapi2.bangbang93.com/neoforge/meta/api/maven/details/releases/net/neoforged/neoforge")
-            }
-            val legacyForge = withRetry(TAG, maxRetries = 2) {
-                httpGetJson<BMCLAPIMaven>(url = "https://bmclapi2.bangbang93.com/neoforge/meta/api/maven/details/releases/net/neoforged/forge")
             }.copy(isLegacy = true)
 
             neoforge + legacyForge
@@ -123,7 +83,6 @@ object NeoForgeVersions {
      * 统一处理任务，处理异常、排序
      */
     private suspend fun processVersionList(
-        sourceType: SourceType,
         block: suspend () -> List<NeoForgeVersion>
     ): List<NeoForgeVersion>? = withContext(Dispatchers.IO) {
         try {
@@ -134,7 +93,7 @@ object NeoForgeVersions {
             Logger.debug(TAG, "Client cancelled.")
             null
         } catch (e: Exception) {
-            throw RuntimeException("Failed to fetch neoforge list! source: ${sourceType.displayName}", e)
+            throw RuntimeException("Failed to fetch neoforge list!", e)
         }
     }
 

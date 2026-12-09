@@ -43,7 +43,8 @@ abstract class AbstractSettingUnit<V>(
         protected set
 
     fun init() {
-        getValue()
+        //无法读取已存储的值时使用默认值
+        runCatching { getValue() }.onFailure { state = defaultValue }
     }
 
     /**

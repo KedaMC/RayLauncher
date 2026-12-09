@@ -58,6 +58,8 @@ import com.movtery.zalithlauncher.ui.components.NotificationCheck
 import com.movtery.zalithlauncher.ui.components.SimpleAlertDialog
 import com.movtery.zalithlauncher.ui.components.fadeEdge
 import com.movtery.zalithlauncher.ui.components.verticalScrollWithBar
+import com.movtery.zalithlauncher.ui.components.NoRendererMessage
+import com.movtery.zalithlauncher.game.renderer.Renderers
 import com.movtery.zalithlauncher.ui.screens.NestedNavDisplay
 import com.movtery.zalithlauncher.ui.screens.NestedNavKey
 import com.movtery.zalithlauncher.ui.screens.NormalNavKey
@@ -86,6 +88,8 @@ private sealed interface GameInstallOperation {
     data object None : GameInstallOperation
     /** 开始安装 */
     data object Install : GameInstallOperation
+    /** No renderer installed; the user may still continue the download */
+    data class WarningForRenderer(val info: GameDownloadInfo) : GameInstallOperation
     /** 警告通知权限，可以无视，并直接开始安装 */
     data class WarningForNotification(val info: GameDownloadInfo) : GameInstallOperation
     /** 警告正在使用流量 */
@@ -191,22 +195,38 @@ fun DownloadGameScreen(
         onCurrentKeyChange(stackTopKey)
     }
 
+    val install: (GameDownloadInfo) -> Unit = { info ->
+        viewModel.install(
+            context = context,
+            info = info,
+            onStart = {
+                eventViewModel.sendKeepScreen(true)
+            },
+            onStop = {
+                eventViewModel.sendKeepScreen(false)
+            }
+        )
+    }
+
+    /** Runs the notification and mobile data checks before installing */
+    fun startInstall(context: Context, info: GameDownloadInfo) {
+        if (!NotificationManager.checkNotificationEnabled(context)) {
+            //警告通知权限
+            viewModel.installOperation = GameInstallOperation.WarningForNotification(info)
+        } else if (isUsingMobileData(context)) {
+            //警告正在使用流量
+            viewModel.installOperation = GameInstallOperation.WarningForMobileData(info)
+        } else {
+            install(info)
+        }
+    }
+
     GameInstallOperation(
         gameInstallOperation = viewModel.installOperation,
         updateOperation = { viewModel.installOperation = it },
         installer = viewModel.installer,
-        onInstall = { info ->
-            viewModel.install(
-                context = context,
-                info = info,
-                onStart = {
-                    eventViewModel.sendKeepScreen(true)
-                },
-                onStop = {
-                    eventViewModel.sendKeepScreen(false)
-                }
-            )
-        },
+        onInstall = install,
+        onIgnoreRenderer = { info -> startInstall(context, info) },
         onCancel = {
             viewModel.cancel()
             eventViewModel.sendKeepScreen(false)
@@ -257,25 +277,10 @@ fun DownloadGameScreen(
                             //不是待安装状态，拒绝此次安装
                             return@DownloadGameWithAddonScreen
                         }
-                        if (!NotificationManager.checkNotificationEnabled(context)) {
-                            //警告通知权限
-                            viewModel.installOperation = GameInstallOperation.WarningForNotification(info)
+                        if (!Renderers.ensureRendererAvailable(context)) {
+                            viewModel.installOperation = GameInstallOperation.WarningForRenderer(info)
                         } else {
-                            if (isUsingMobileData(context)) {
-                                //警告正在使用流量
-                                viewModel.installOperation = GameInstallOperation.WarningForMobileData(info)
-                            } else {
-                                viewModel.install(
-                                    context = context,
-                                    info = info,
-                                    onStart = {
-                                        eventViewModel.sendKeepScreen(true)
-                                    },
-                                    onStop = {
-                                        eventViewModel.sendKeepScreen(false)
-                                    }
-                                )
-                            }
+                            startInstall(context, info)
                         }
                     }
                 }
@@ -292,10 +297,27 @@ private fun GameInstallOperation(
     updateOperation: (GameInstallOperation) -> Unit = {},
     installer: GameInstaller?,
     onInstall: (GameDownloadInfo) -> Unit,
+    onIgnoreRenderer: (GameDownloadInfo) -> Unit,
     onCancel: () -> Unit
 ) {
     when (gameInstallOperation) {
         is GameInstallOperation.None -> {}
+        is GameInstallOperation.WarningForRenderer -> {
+            SimpleAlertDialog(
+                title = stringResource(R.string.generic_warning),
+                text = { NoRendererMessage() },
+                confirmText = stringResource(R.string.generic_anyway),
+                onConfirm = {
+                    onIgnoreRenderer(gameInstallOperation.info)
+                },
+                onCancel = {
+                    updateOperation(GameInstallOperation.None)
+                },
+                onDismissRequest = {
+                    updateOperation(GameInstallOperation.None)
+                }
+            )
+        }
         is GameInstallOperation.WarningForNotification -> {
             NotificationCheck(
                 text = stringResource(R.string.notification_data_jvm_service_message),

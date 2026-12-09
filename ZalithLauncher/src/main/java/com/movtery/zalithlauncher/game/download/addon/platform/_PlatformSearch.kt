@@ -19,19 +19,13 @@
 package com.movtery.zalithlauncher.game.download.addon.platform
 
 import android.util.Log
-import com.movtery.zalithlauncher.game.addons.mirror.MirrorPriority
-import com.movtery.zalithlauncher.game.addons.mirror.resolveMirrorPriority
 import com.movtery.zalithlauncher.game.download.addon.mapExceptionToMessage
 import com.movtery.zalithlauncher.game.download.addon.platform.curseforge.CurseForgeSearcher
-import com.movtery.zalithlauncher.game.download.addon.platform.curseforge.MCIM_CURSEFORGE_API
 import com.movtery.zalithlauncher.game.download.addon.platform.curseforge.models.CurseForgeFile
-import com.movtery.zalithlauncher.game.download.addon.platform.modrinth.MCIM_MODRINTH_API
 import com.movtery.zalithlauncher.game.download.addon.platform.modrinth.ModrinthSearcher
 import com.movtery.zalithlauncher.game.download.addon.platform.modrinth.models.ModrinthVersion
-import com.movtery.zalithlauncher.setting.AllSettings
 import com.movtery.zalithlauncher.ui.screens.content.download.addon.elements.DownloadAddonState
 import com.movtery.zalithlauncher.ui.screens.content.download.addon.elements.SearchAddonState
-import com.movtery.zalithlauncher.utils.isChinaMainland
 import com.movtery.zalithlauncher.utils.logging.Logger
 import com.movtery.zalithlauncher.utils.network.isInterruptedIOException
 import kotlinx.coroutines.CancellationException
@@ -47,16 +41,8 @@ import java.io.IOException
 private const val TAG = "PlatformSearch"
 
 private val modrinthSearcher = ModrinthSearcher()
-private val mirrorModrinthSearcher = ModrinthSearcher(
-    api = MCIM_MODRINTH_API,
-    source = "MCIM Modrinth"
-)
 
 private val curseForgeSearcher = CurseForgeSearcher()
-private val mirrorCurseForgeSearcher = CurseForgeSearcher(
-    api = MCIM_CURSEFORGE_API,
-    source = "MCIM CurseForge"
-)
 
 /**
  * 对资源平台搜索启用镜像源机制进行操作
@@ -105,35 +91,9 @@ suspend fun <E: AbstractPlatformSearcher, T> mirroredPlatformSearcher(
     throw lastException ?: IllegalStateException("Should not have executed to this stage.")
 }
 
-/**
- * 镜像源只能在中国地区使用
- */
-fun mirroredCurseForgeSource(
-    enabledMirror: Boolean = isChinaMainland()
-): List<CurseForgeSearcher> {
-    val source = resolveMirrorPriority(AllSettings.addonPlatformSource.getValue(), mainland = enabledMirror)
-    val mirrorSource = mirrorCurseForgeSearcher.takeIf { enabledMirror }
-    return when (source) {
-        MirrorPriority.OFFICIAL -> listOf(curseForgeSearcher)
-        MirrorPriority.MIRROR_FIRST ->
-            listOfNotNull(mirrorSource, curseForgeSearcher)
-    }
-}
+fun mirroredCurseForgeSource(): List<CurseForgeSearcher> = listOf(curseForgeSearcher)
 
-/**
- * 镜像源只能在中国地区使用
- */
-fun mirroredModrinthSource(
-    enabledMirror: Boolean = isChinaMainland()
-): List<ModrinthSearcher> {
-    val source = resolveMirrorPriority(AllSettings.addonPlatformSource.getValue(), mainland = enabledMirror)
-    val mirrorSource = mirrorModrinthSearcher.takeIf { enabledMirror }
-    return when (source) {
-        MirrorPriority.OFFICIAL -> listOf(modrinthSearcher)
-        MirrorPriority.MIRROR_FIRST ->
-            listOfNotNull(mirrorSource, modrinthSearcher)
-    }
-}
+fun mirroredModrinthSource(): List<ModrinthSearcher> = listOf(modrinthSearcher)
 
 suspend fun searchAddons(
     searchPlatform: Platform,
@@ -306,6 +266,8 @@ suspend fun getVersionByLocalFile(file: File, sha1: String): PlatformVersion? = 
                 ) { searcher ->
                     searcher.getVersionByLocalFile(file, sha1)
                 }
+            }.onFailure {
+                if (it is CancellationException) throw it
             }.getOrNull()
         }
 
@@ -317,6 +279,8 @@ suspend fun getVersionByLocalFile(file: File, sha1: String): PlatformVersion? = 
                 ) { searcher ->
                     searcher.getVersionByLocalFile(file, sha1)
                 }
+            }.onFailure {
+                if (it is CancellationException) throw it
             }.getOrNull()
         }
 

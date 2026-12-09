@@ -100,7 +100,15 @@ object LocalMusicLibrary {
             runCatching {
                 context.contentResolver.takePersistableUriPermission(uri, Intent.FLAG_GRANT_READ_URI_PERMISSION)
             }
+            //The picker also lists unknown binary files, only FLAC is accepted from those
+            val mimeType = context.contentResolver.getType(uri)
+            if (mimeType == "application/octet-stream" && !isFlacName(context, uri)) continue
             val track = runCatching { readTrack(context, uri) }
+                .recoverCatching { e ->
+                    //The platform retriever fails on some FLAC files that the player can still decode
+                    if (!isFlacName(context, uri)) throw e
+                    LocalTrack(id = UUID.randomUUID().toString(), uri = uri.toString(), title = displayName(context, uri))
+                }
                 .onFailure { Logger.warning(TAG, "Failed to read audio metadata: $uri", it) }
                 .getOrNull() ?: continue
             known.add(track.uri)
@@ -166,14 +174,20 @@ object LocalMusicLibrary {
         }
     }
 
+    private fun isFlacName(context: Context, uri: Uri): Boolean =
+        fileName(context, uri).endsWith(".flac", ignoreCase = true)
+
     private fun displayName(context: Context, uri: Uri): String {
-        val name = runCatching {
+        val name = fileName(context, uri)
+        return name.substringBeforeLast('.', name)
+    }
+
+    private fun fileName(context: Context, uri: Uri): String =
+        runCatching {
             context.contentResolver.query(uri, arrayOf(OpenableColumns.DISPLAY_NAME), null, null, null)?.use { cursor ->
                 if (cursor.moveToFirst()) cursor.getString(0) else null
             }
         }.getOrNull() ?: uri.lastPathSegment ?: "Unknown"
-        return name.substringBeforeLast('.', name)
-    }
 
     /** Decodes the embedded picture down to [ART_MAX_SIZE] and stores it as JPEG, returns the file name */
     private fun saveArtwork(id: String, data: ByteArray): String? {

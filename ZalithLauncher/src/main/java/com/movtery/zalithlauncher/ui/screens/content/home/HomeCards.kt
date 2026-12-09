@@ -78,16 +78,19 @@ object HomeCards {
     /** The launch card is unique, so its grid id is fixed */
     const val LAUNCH_CARD_ID = "launch_card"
 
-    /** Minimum rows of the launch card, the same as the default height of the Music card */
-    const val LAUNCH_CARD_MIN_ROWS = 4
+    /** Size unit (dp) of the card spans and limits below */
+    const val CARD_UNIT = 40
+
+    /** Minimum height (dp) of the launch card, cut to fit the compact panel without a gap */
+    const val LAUNCH_CARD_HEIGHT = 176
 
     private val versionCardType = CardType(
         typeId = VERSION_CARD_TYPE_ID,
-        defaultSpan = IntOffset(5, 3),
+        defaultSpan = IntOffset(5 * CARD_UNIT, 3 * CARD_UNIT),
         limits = CardLimits(
-            minWidth = 5,
-            minHeight = 2,
-            maxHeight = 6
+            minWidth = 5 * CARD_UNIT,
+            minHeight = 2 * CARD_UNIT,
+            maxHeight = 6 * CARD_UNIT
         ),
         content = { cardId ->
             VersionCardContent(cardId)
@@ -97,11 +100,11 @@ object HomeCards {
     /** 服务器卡片类型 */
     private val serverCardType = CardType(
         typeId = SERVER_CARD_TYPE_ID,
-        defaultSpan = IntOffset(5, 3),
+        defaultSpan = IntOffset(5 * CARD_UNIT, 3 * CARD_UNIT),
         limits = CardLimits(
-            minWidth = 5,
-            minHeight = 2,
-            maxHeight = 6
+            minWidth = 5 * CARD_UNIT,
+            minHeight = 2 * CARD_UNIT,
+            maxHeight = 6 * CARD_UNIT
         ),
         content = { cardId ->
             ServerCardContent(cardId)
@@ -111,11 +114,11 @@ object HomeCards {
     /** 装饰叠加卡片类型：无底色，图片/视频直接铺满卡片 */
     private val overlayCardType = CardType(
         typeId = OVERLAY_CARD_TYPE_ID,
-        defaultSpan = IntOffset(5, 4),
+        defaultSpan = IntOffset(5 * CARD_UNIT, 4 * CARD_UNIT),
         limits = CardLimits(
-            minWidth = 2,
-            minHeight = 2,
-            maxHeight = 20
+            minWidth = 2 * CARD_UNIT,
+            minHeight = 2 * CARD_UNIT,
+            maxHeight = 20 * CARD_UNIT
         ),
         transparent = true,
         content = { cardId ->
@@ -126,11 +129,11 @@ object HomeCards {
     /** Music card: album artwork, track info, audio visualizer and playback controls */
     private val musicCardType = CardType(
         typeId = MUSIC_CARD_TYPE_ID,
-        defaultSpan = IntOffset(9, 4),
+        defaultSpan = IntOffset(9 * CARD_UNIT, 4 * CARD_UNIT),
         limits = CardLimits(
-            minWidth = 7,
-            minHeight = 4,
-            maxHeight = 6
+            minWidth = 7 * CARD_UNIT,
+            minHeight = 4 * CARD_UNIT,
+            maxHeight = 6 * CARD_UNIT
         ),
         content = { _ ->
             MusicCardContent()
@@ -139,15 +142,15 @@ object HomeCards {
 
     /**
      * Launch card: the former side panel as a grid card. It is drawn by its own content (no container),
-     * can be placed and resized anywhere like the other cards, and can not be deleted.
+     * can be placed and resized anywhere, extra height goes to the launch button, and can not be deleted.
      */
     private val launchCardType = CardType(
         typeId = LAUNCH_CARD_TYPE_ID,
-        defaultSpan = IntOffset(6, LAUNCH_CARD_MIN_ROWS),
+        defaultSpan = IntOffset(6 * CARD_UNIT, LAUNCH_CARD_HEIGHT),
         limits = CardLimits(
-            minWidth = 5,
-            minHeight = LAUNCH_CARD_MIN_ROWS,
-            maxHeight = 32
+            minWidth = 5 * CARD_UNIT,
+            minHeight = LAUNCH_CARD_HEIGHT,
+            maxHeight = 32 * CARD_UNIT
         ),
         transparent = true,
         removable = false,
@@ -159,11 +162,11 @@ object HomeCards {
     /** Spectrum visualizer of the audio that is playing, independent of the Music card */
     private val visualizerCardType = CardType(
         typeId = VISUALIZER_CARD_TYPE_ID,
-        defaultSpan = IntOffset(6, 3),
+        defaultSpan = IntOffset(6 * CARD_UNIT, 3 * CARD_UNIT),
         limits = CardLimits(
-            minWidth = 2,
-            minHeight = 2,
-            maxHeight = 32
+            minWidth = 2 * CARD_UNIT,
+            minHeight = 2 * CARD_UNIT,
+            maxHeight = 32 * CARD_UNIT
         ),
         content = { _ ->
             VisualizerCardContent()

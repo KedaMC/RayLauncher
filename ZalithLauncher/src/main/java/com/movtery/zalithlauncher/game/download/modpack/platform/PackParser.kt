@@ -19,7 +19,6 @@
 package com.movtery.zalithlauncher.game.download.modpack.platform
 
 import com.movtery.zalithlauncher.game.download.modpack.platform.curseforge.CurseForgePackParser
-import com.movtery.zalithlauncher.game.download.modpack.platform.mcbbs.MCBBSPackMetaParser
 import com.movtery.zalithlauncher.game.download.modpack.platform.modrinth.ModrinthPackParser
 import com.movtery.zalithlauncher.game.download.modpack.platform.multimc.MultiMCPackParser
 import java.io.File
@@ -46,6 +45,5 @@ interface PackParser {
 val ALL_PACK_PARSER = listOf(
     CurseForgePackParser,
     ModrinthPackParser,
-    MultiMCPackParser,
-    MCBBSPackMetaParser
+    MultiMCPackParser
 )

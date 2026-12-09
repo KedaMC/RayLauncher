@@ -100,6 +100,7 @@ import com.movtery.zalithlauncher.ui.theme.itemColor
 import com.movtery.zalithlauncher.ui.theme.onCardColor
 import com.movtery.zalithlauncher.ui.theme.onItemColor
 import com.movtery.zalithlauncher.utils.formatNumberByLocale
+import kotlinx.coroutines.CancellationException
 
 /**
  * 下载对话框中的依赖项
@@ -366,6 +367,8 @@ private fun DownloadDialog(
                                         if (index >= 0) {
                                             listState.scrollToItem(index)
                                         }
+                                    }.onFailure {
+                                        if (it is CancellationException) throw it
                                     }
                                 }
 
@@ -788,6 +791,7 @@ private fun AddonVersionDependencyItem(
                         // 作者
                         authors?.let {
                             Row(
+                                modifier = Modifier.weight(1f, fill = false),
                                 horizontalArrangement = Arrangement.spacedBy(4.dp),
                                 verticalAlignment = Alignment.CenterVertically
                             ) {

@@ -27,7 +27,6 @@ import com.movtery.zalithlauncher.coroutine.TitledTask
 import com.movtery.zalithlauncher.coroutine.addTask
 import com.movtery.zalithlauncher.coroutine.buildPhase
 import com.movtery.zalithlauncher.game.download.addon.platform.PlatformVersion
-import com.movtery.zalithlauncher.game.download.addon.platform.mcim.mapMCIMMirrorUrls
 import com.movtery.zalithlauncher.game.download.game.GameDownloadInfo
 import com.movtery.zalithlauncher.game.download.game.GameInstaller
 import com.movtery.zalithlauncher.game.version.installed.VersionConfig
@@ -35,6 +34,7 @@ import com.movtery.zalithlauncher.game.version.installed.VersionFolders
 import com.movtery.zalithlauncher.game.version.installed.getVersionIconFile
 import com.movtery.zalithlauncher.path.PathManager
 import com.movtery.zalithlauncher.ui.androidText
+import com.movtery.zalithlauncher.ui.components.LocalFileRevisions
 import com.movtery.zalithlauncher.utils.file.copyDirectoryContents
 import com.movtery.zalithlauncher.utils.logging.Logger
 import com.movtery.zalithlauncher.utils.network.downloadFile
@@ -180,9 +180,7 @@ class ModPackInstaller(
                         }
                     ) { report ->
                         downloadFileFromSources(
-                            urls = version
-                                .platformDownloadUrl()
-                                .mapMCIMMirrorUrls(),
+                            urls = listOf(version.platformDownloadUrl()),
                             sha1 = version.platformSha1(),
                             outputFile = installerFile,
                             sizeCallback = { size ->
@@ -324,6 +322,7 @@ class ModPackInstaller(
                 val iconFile = getVersionIconFile(targetClientDir)
                 if (iconFile.exists()) FileUtils.deleteQuietly(iconFile)
                 tempIconFile.copyTo(iconFile)
+                LocalFileRevisions.notifyChanged(iconFile)
             }
 
             //创建版本信息

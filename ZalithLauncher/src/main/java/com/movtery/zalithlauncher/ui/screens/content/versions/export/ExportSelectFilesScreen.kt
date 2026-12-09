@@ -18,6 +18,7 @@
 
 package com.movtery.zalithlauncher.ui.screens.content.versions.export
 
+import com.movtery.zalithlauncher.ui.theme.onCardColor
 import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.layout.Arrangement
@@ -153,7 +154,7 @@ private fun FileSelectorList(
     val visibleNodes = rememberVisibleNodes(list, refreshExpand)
 
     CompositionLocalProvider(
-        LocalContentColor provides MaterialTheme.colorScheme.onSurface
+        LocalContentColor provides onCardColor()
     ) {
         LazyColumn(
             modifier = modifier

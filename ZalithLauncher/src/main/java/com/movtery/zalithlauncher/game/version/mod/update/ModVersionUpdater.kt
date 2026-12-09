@@ -21,7 +21,6 @@ package com.movtery.zalithlauncher.game.version.mod.update
 import com.movtery.zalithlauncher.R
 import com.movtery.zalithlauncher.coroutine.Task
 import com.movtery.zalithlauncher.game.download.addon.platform.PlatformVersion
-import com.movtery.zalithlauncher.game.download.addon.platform.mcim.mapMCIMMirrorUrls
 import com.movtery.zalithlauncher.game.download.engine.findHttpCode
 import com.movtery.zalithlauncher.game.version.download.DEFAULT_DOWNLOAD_THREADS
 import com.movtery.zalithlauncher.game.version.download.DownloadTask
@@ -42,7 +41,7 @@ class ModVersionUpdater(
     suspend fun startDownload(task: Task) {
         val tasks = mods.map { newVersion ->
             DownloadTask(
-                urls = newVersion.platformDownloadUrl().mapMCIMMirrorUrls(),
+                urls = listOf(newVersion.platformDownloadUrl()),
                 verifyIntegrity = true,
                 targetFile = File(targetDir, newVersion.platformFileName()),
                 sha1 = newVersion.platformSha1()

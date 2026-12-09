@@ -39,8 +39,10 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.derivedStateOf
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.key
+import androidx.compose.runtime.remember
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.geometry.CornerRadius
 import androidx.compose.ui.geometry.Offset
@@ -88,8 +90,19 @@ private const val GhostAlpha = 0.5f
 private const val SlotStrokeAlpha = 0.5f
 
 /**
+ * Wraps the surface of one card. [underIds] are the cards drawn below it that its bounds overlap,
+ * bottom first. The decorator must call [content] once, passing a modifier for the card surface.
+ */
+typealias CardDecorator = @Composable (
+    cardId: String,
+    underIds: List<String>,
+    content: @Composable (Modifier) -> Unit
+) -> Unit
+
+/**
  * 卡片网格容器
  * @param cardBackground 卡片内容的背景装饰，在卡片表面内部应用
+ * @param cardDecorator optional wrapper around every card surface
  */
 @Composable
 fun CardGrid(
@@ -98,6 +111,7 @@ fun CardGrid(
     containerColor: Color = MaterialTheme.colorScheme.surfaceBright,
     contentColor: Color = MaterialTheme.colorScheme.onSurface,
     cardBackground: (@Composable (Modifier) -> Modifier)? = null,
+    cardDecorator: CardDecorator? = null,
 ) {
     val hostDirection = LocalLayoutDirection.current
     CompositionLocalProvider(LocalLayoutDirection provides LayoutDirection.Ltr) {
@@ -107,6 +121,7 @@ fun CardGrid(
             containerColor = containerColor,
             contentColor = contentColor,
             cardBackground = cardBackground,
+            cardDecorator = cardDecorator,
             contentDirection = hostDirection
         )
     }
@@ -119,6 +134,7 @@ private fun CardGridCanvas(
     containerColor: Color,
     contentColor: Color,
     cardBackground: (@Composable (Modifier) -> Modifier)?,
+    cardDecorator: CardDecorator?,
     contentDirection: LayoutDirection
 ) {
     val density = LocalDensity.current
@@ -147,14 +163,18 @@ private fun CardGridCanvas(
 
     Box(
         modifier = modifier
-            .fillMaxWidth()
+            .then(if (state.workspace != null) Modifier.fillMaxSize() else Modifier.fillMaxWidth())
             .onGloballyPositioned { coordinates ->
                 with(density) {
                     state.updateGeometry(coordinates.size.width.toDp().value, this)
+                    state.updateCanvasSize(
+                        coordinates.size.width.toDp().value,
+                        coordinates.size.height.toDp().value
+                    )
                 }
                 state.onAreaPositioned(coordinates.positionInRoot())
             }
-            .height(animatedHeight)
+            .then(if (state.workspace != null) Modifier else Modifier.height(animatedHeight))
             .pointerInput(Unit) {
                 // key 恒为 Unit：调整态通过 state.isAdjusting 在每次手势开始时动态读取，
                 // 若以此为 key 会在长按进入调整态时重启并取消进行中的会话
@@ -242,6 +262,7 @@ private fun CardGridCanvas(
                     containerColor = containerColor,
                     contentColor = contentColor,
                     cardBackground = cardBackground,
+                    cardDecorator = cardDecorator,
                     contentDirection = contentDirection
                 )
             }
@@ -256,6 +277,7 @@ private fun CardSlot(
     containerColor: Color,
     contentColor: Color,
     cardBackground: (@Composable (Modifier) -> Modifier)?,
+    cardDecorator: CardDecorator?,
     contentDirection: LayoutDirection
 ) {
     val rectProvider: () -> Rect = { state.renderRectOf(card) }
@@ -272,20 +294,37 @@ private fun CardSlot(
             .cardBounds(rectProvider)
             .zIndex(zIndex)
     ) {
-        CardSurface(
-            interaction = interaction,
-            modifier = Modifier
-                .fillMaxSize()
-                .then(if (state.isSessionCard(card.id)) Modifier.graphicsLayer { alpha = GhostAlpha } else Modifier),
-            shape = card.type.shape ?: MaterialTheme.shapes.extraLarge,
-            containerColor = if (card.type.transparent) Color.Transparent else containerColor,
-            contentColor = contentColor,
-            cardBackground = if (card.type.transparent) null else cardBackground,
-            selected = adjusting
-        ) {
-            CompositionLocalProvider(LocalLayoutDirection provides contentDirection) {
-                card.type.content(state.cardStateOf(card), card.id)
+        val surface: @Composable (Modifier) -> Unit = { decoration ->
+            CardSurface(
+                interaction = interaction,
+                modifier = decoration
+                    .fillMaxSize()
+                    .then(if (state.isSessionCard(card.id)) Modifier.graphicsLayer { alpha = GhostAlpha } else Modifier),
+                shape = card.type.shape ?: MaterialTheme.shapes.extraLarge,
+                containerColor = if (card.type.transparent) Color.Transparent else containerColor,
+                contentColor = contentColor,
+                cardBackground = if (card.type.transparent) null else cardBackground,
+                selected = adjusting
+            ) {
+                CompositionLocalProvider(LocalLayoutDirection provides contentDirection) {
+                    card.type.content(state.cardStateOf(card), card.id)
+                }
             }
+        }
+        if (cardDecorator == null) {
+            surface(Modifier)
+        } else {
+            //List order is the draw order of the cards
+            val underIds by remember(card) {
+                derivedStateOf {
+                    val rect = state.renderRectOf(card)
+                    state.cards
+                        .takeWhile { it.id != card.id }
+                        .filter { state.renderRectOf(it).overlaps(rect) }
+                        .map { it.id }
+                }
+            }
+            cardDecorator(card.id, underIds, surface)
         }
         if (adjusting) {
             // The selected card is one big drag zone: this overlay keeps the card's own buttons from
@@ -351,12 +390,13 @@ private fun CardSurface(
  */
 @Composable
 private fun CardGridGlowEffect(state: CardGridState, modifier: Modifier = Modifier) {
+    //A free canvas has no cells, so neither a landing slot nor grid lines are drawn
+    if (state.workspace != null) return
     val preview = state.dragPreview ?: return
     val previewRect = state.rectFor(preview)
     val primary = MaterialTheme.colorScheme.primary
     val onSurface = MaterialTheme.colorScheme.onSurface
     val cell = state.cellPx
-    val cellHeight = state.cellHeightPx
     val columns = state.geometry.columns
     Canvas(modifier = modifier.zIndex(0.1f)) {
         // 空槽落点：邻居让位后开出的空位，以浅色填充与淡描边表达
@@ -377,9 +417,8 @@ private fun CardGridGlowEffect(state: CardGridState, modifier: Modifier = Modifi
         val fadePx = GridFadeExtent.toPx()
         val startCol = floor((previewRect.left - fadePx) / cell).toInt().coerceAtLeast(0)
         val endCol = ceil((previewRect.right + fadePx) / cell).toInt().coerceAtMost(columns)
-        val startRow = floor((previewRect.top - fadePx) / cellHeight).toInt().coerceAtLeast(0)
-        val endRow = ceil((previewRect.bottom + fadePx) / cellHeight).toInt()
-            .coerceAtMost(state.workspace?.rows ?: Int.MAX_VALUE)
+        val startRow = floor((previewRect.top - fadePx) / cell).toInt().coerceAtLeast(0)
+        val endRow = ceil((previewRect.bottom + fadePx) / cell).toInt()
 
         // 线段到预览矩形的距离越远，透明度越低（smoothstep 衰减）
         fun segmentAlpha(seg: Rect): Float {
@@ -393,7 +432,7 @@ private fun CardGridGlowEffect(state: CardGridState, modifier: Modifier = Modifi
 
         val strokeWidth = 1.dp.toPx()
         for (row in startRow..endRow) {
-            val y = row * cellHeight
+            val y = row * cell
             for (col in startCol..endCol) {
                 val alpha = segmentAlpha(Rect(col * cell, y, (col + 1) * cell, y))
                 if (alpha > 0f) {
@@ -409,12 +448,12 @@ private fun CardGridGlowEffect(state: CardGridState, modifier: Modifier = Modifi
         for (col in startCol..endCol) {
             val x = col * cell
             for (row in startRow..endRow) {
-                val alpha = segmentAlpha(Rect(x, row * cellHeight, x, (row + 1) * cellHeight))
+                val alpha = segmentAlpha(Rect(x, row * cell, x, (row + 1) * cell))
                 if (alpha > 0f) {
                     drawLine(
                         color = onSurface.copy(alpha = alpha),
-                        start = Offset(x, row * cellHeight),
-                        end = Offset(x, (row + 1) * cellHeight),
+                        start = Offset(x, row * cell),
+                        end = Offset(x, (row + 1) * cell),
                         strokeWidth = strokeWidth
                     )
                 }

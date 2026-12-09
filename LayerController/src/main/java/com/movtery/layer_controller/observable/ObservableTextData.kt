@@ -81,10 +81,6 @@ open class ObservableTextData(data: TextData) : ObservableWidget() {
         return false //不处理触摸事件
     }
 
-    override fun canProcess(): Boolean {
-        return false //不处理触摸事件
-    }
-
     override fun onTouchEvent(
         eventHandler: EventHandler,
         allLayers: List<ObservableControlLayer>,

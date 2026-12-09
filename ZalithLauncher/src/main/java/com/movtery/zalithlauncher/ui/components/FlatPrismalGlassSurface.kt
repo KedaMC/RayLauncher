@@ -47,12 +47,13 @@ import kotlin.math.sin
 import kotlin.math.tanh
 
 /**
- * Same as PrismalGlassSurface (PrismalAGSL v1.0.7), but without the library's built-in depth shadow.
+ * Same as PrismalGlassSurface (PrismalAGSL v1.0.7), but without the library's built-in depth shadow
+ * and edge highlight.
  *
- * PrismalGlassSurface calls drawPrismalGlass() and never passes depthShadow, so the library default
- * (black 10%, 24dp blur, 4dp offset) is drawn around every glass panel and cannot be turned off from
- * the outside. Here depthShadow is null; everything else (lens refraction, blur, tint, edge highlight,
- * press spring) is kept identical to the library implementation.
+ * PrismalGlassSurface calls drawPrismalGlass() and passes neither depthShadow nor specular, so the
+ * library defaults (a drop shadow and a thin white edge highlight) are drawn around every glass panel
+ * and cannot be turned off from the outside. Here both are null; everything else (lens refraction,
+ * blur, tint, press spring) is kept identical to the library implementation.
  */
 @Composable
 fun FlatPrismalGlassSurface(
@@ -91,6 +92,8 @@ fun FlatPrismalGlassSurface(
                         useVibrancy = true,
                     )
                 },
+                //No edge highlight: it reads as a white outline around every panel
+                specular = null,
                 depthShadow = null,
                 layerBlock = if (interactivePrismalSpecular != null) {
                     {

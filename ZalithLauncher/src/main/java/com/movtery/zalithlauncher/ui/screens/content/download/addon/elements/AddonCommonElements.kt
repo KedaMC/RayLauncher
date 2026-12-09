@@ -18,6 +18,7 @@
 
 package com.movtery.zalithlauncher.ui.screens.content.download.addon.elements
 
+import com.movtery.zalithlauncher.ui.theme.onCardColor
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
@@ -292,7 +293,7 @@ fun PackIdentifier(
     platform: PackPlatform,
     iconSize: Dp = 12.dp,
     color: Color = MaterialTheme.colorScheme.inverseSurface.copy(alpha = 0.1f),
-    contentColor: Color = MaterialTheme.colorScheme.onSurface,
+    contentColor: Color = onCardColor(),
     shape: Shape = MaterialTheme.shapes.large,
     textStyle: TextStyle = MaterialTheme.typography.labelSmall.copy(fontSize = 10.sp)
 ) {

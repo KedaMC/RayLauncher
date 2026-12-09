@@ -35,7 +35,6 @@ import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Rect
-import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.unit.Density
 import androidx.compose.ui.unit.IntOffset
 import com.movtery.cardgrid.engine.GridEngine
@@ -88,10 +87,12 @@ data class CardSeed(
 @Stable
 class CardGridState internal constructor(
     private val scope: CoroutineScope,
-    /** Fixed canvas size, null for a grid that follows the container width and grows downwards */
+    /** Free canvas, null for a grid that follows the container width and grows downwards */
     val workspace: Workspace? = null
 ) {
-    private val rowLimit: Int get() = workspace?.rows ?: Int.MAX_VALUE
+    /** Canvas size (dp) of a free workspace, [Int.MAX_VALUE] until it has been measured */
+    private var canvasWidth by mutableIntStateOf(Int.MAX_VALUE)
+    private var canvasHeight by mutableIntStateOf(Int.MAX_VALUE)
     /** 拖动/缩放会话 */
     private data class AdjustSession(
         val card: GridCard,
@@ -106,8 +107,7 @@ class CardGridState internal constructor(
 
     /** 网格几何（列数恒为偶数，单元格为正方形） */
     var geometry by mutableStateOf(
-        workspace?.let { GridGeometry(it.columns, it.cellSize) }
-            ?: GridGeometry(MIN_GRID_COLUMNS, 20f)
+        if (workspace != null) GridGeometry(Int.MAX_VALUE, 1f) else GridGeometry(MIN_GRID_COLUMNS, 20f)
     )
         private set
 
@@ -117,17 +117,6 @@ class CardGridState internal constructor(
 
     /** 屏幕密度（dp → px 换算），随几何更新 */
     private var densityFactor by mutableFloatStateOf(1f)
-
-    /** Cell height (px). Same as [cellPx] unless a workspace is fitted to its viewport */
-    var cellHeightPx by mutableFloatStateOf(20f)
-        private set
-
-    /** Cell size set by [fitWorkspaceCells], null while the workspace uses its own cell size */
-    private var fittedCell: Size? = null
-
-    /** Columns and rows whose lines coincide with the edges of the starting view */
-    private var viewColumns = 0
-    private var viewRows = 0
 
     /** 卡片矩形在单元格内的收缩量（px） */
     var cardInsetPx by mutableIntStateOf(2)
@@ -261,8 +250,17 @@ class CardGridState internal constructor(
         val pending = pendingSeeds ?: return false
         pendingSeeds = null
         val typeIdById = pending.associate { it.id to it.typeId }
-        val layouts = if (pendingColumns == newColumns || pendingColumns <= 0) {
-            GridEngine.validate(pending.map { it.layout }, newColumns, rowLimit) { rect ->
+        val resolved = if (workspace != null) {
+            //Free placement: stored layouts are kept as they are, overlaps included
+            pending.map { seed ->
+                val limits = typeById.getValue(seed.typeId).limits
+                seed.layout.copy(
+                    width = limits.clampWidth(seed.layout.width),
+                    height = limits.clampHeight(seed.layout.height)
+                )
+            }
+        } else if (pendingColumns == newColumns || pendingColumns <= 0) {
+            GridEngine.validate(pending.map { it.layout }, newColumns) { rect ->
                 typeById[typeIdById[rect.id]]?.limits ?: CardLimits.DEFAULT
             }
         } else {
@@ -273,7 +271,8 @@ class CardGridState internal constructor(
             ) { rect ->
                 typeById[typeIdById[rect.id]]?.limits ?: CardLimits.DEFAULT
             }
-        }.associateBy { it.id }
+        }
+        val layouts = resolved.associateBy { it.id }
 
         val materialized = pending.mapNotNull { seed ->
             typeById[seed.typeId]?.let { type ->
@@ -301,11 +300,9 @@ class CardGridState internal constructor(
         if (widthDp <= 0f) return // 宽度无效时忽略本次测量，避免瞬态零宽把网格重排进退化的几何
         val wasReady = geometryReady
         val oldColumns = geometry.columns
-        val newGeometry = workspace?.let { GridGeometry(it.columns, it.cellSize) }
-            ?: computeGridGeometry(widthDp)
-        cellPx = fittedCell?.width ?: (newGeometry.cellSize * density.density)
-        cellHeightPx = fittedCell?.height ?: cellPx
-        cardInsetPx = with(density) {
+        val newGeometry = if (workspace != null) GridGeometry(Int.MAX_VALUE, 1f) else computeGridGeometry(widthDp)
+        cellPx = newGeometry.cellSize * density.density
+        cardInsetPx = if (workspace != null) 0 else with(density) {
             CardSpacing.roundToPx()
         }
         densityFactor = density.density
@@ -319,33 +316,37 @@ class CardGridState internal constructor(
         }
     }
 
-    /**
-     * Stretches the workspace cells slightly, so that a whole number of columns and rows fills the
-     * viewport. Cards can then touch all four edges of the screen.
-     * @return the size of the whole workspace (px)
-     */
-    fun fitWorkspaceCells(viewport: Size, density: Float): Size {
-        val canvas = workspace ?: return Size.Zero
-        if (viewport.width <= 0f || viewport.height <= 0f) return Size.Zero
-        val preferred = canvas.cellSize * density
-        viewColumns = (viewport.width / preferred).roundToInt().coerceIn(1, canvas.columns)
-        viewRows = (viewport.height / preferred).roundToInt().coerceIn(1, canvas.rows)
-        val cell = Size(viewport.width / viewColumns, viewport.height / viewRows)
-        if (cell != fittedCell) {
-            fittedCell = cell
-            cellPx = cell.width
-            cellHeightPx = cell.height
-            cards.forEach { card ->
-                val animatable = animatorFor(card)
-                val target = rectFor(effectiveLayout(card))
-                scope.launch { animatable.snapTo(target) }
-            }
+    /** Reports the measured size (dp) of a free workspace. Cards outside of it are shown inside. */
+    fun updateCanvasSize(widthDp: Float, heightDp: Float) {
+        if (workspace == null || widthDp < 1f || heightDp < 1f) return
+        val width = widthDp.toInt()
+        val height = heightDp.toInt()
+        if (width == canvasWidth && height == canvasHeight) return
+        canvasWidth = width
+        canvasHeight = height
+        cards.forEach { card ->
+            val animatable = animatorFor(card)
+            val target = rectFor(card.layout)
+            scope.launch { animatable.snapTo(target) }
         }
-        return Size(canvas.columns * cell.width, canvas.rows * cell.height)
     }
 
-    /** Whole columns and rows visible in the starting view of a fitted workspace */
-    val visibleCells: IntOffset get() = IntOffset(viewColumns, viewRows)
+    /** Size (dp) of the free workspace, zero until measured */
+    val canvasSize: IntOffset
+        get() = if (canvasWidth == Int.MAX_VALUE) IntOffset.Zero else IntOffset(canvasWidth, canvasHeight)
+
+    /** Keeps a layout of a free workspace fully inside the canvas. The stored layout is not changed. */
+    private fun fit(layout: CardRect): CardRect {
+        if (workspace == null) return layout
+        val width = layout.width.coerceAtMost(canvasWidth)
+        val height = layout.height.coerceAtMost(canvasHeight)
+        return layout.copy(
+            x = layout.x.coerceIn(0, canvasWidth - width),
+            y = layout.y.coerceIn(0, canvasHeight - height),
+            width = width,
+            height = height
+        )
+    }
 
     /**
      * 卡片布局矩形在窗口坐标系中的位置
@@ -362,20 +363,17 @@ class CardGridState internal constructor(
     }
 
     /** 卡片布局对应的渲染矩形（px），锚点为网格左上角 */
-    fun rectFor(layout: CardRect): Rect = Rect(
-        left = layout.x * cellPx + insetAt(layout.x, viewColumns, workspace?.columns),
-        top = layout.y * cellHeightPx + insetAt(layout.y, viewRows, workspace?.rows),
-        right = layout.right * cellPx - insetAt(layout.right, viewColumns, workspace?.columns),
-        bottom = layout.bottom * cellHeightPx - insetAt(layout.bottom, viewRows, workspace?.rows)
-    )
-
-    /** No gap on the edges of the workspace and of its starting view, so cards sit flush against them */
-    private fun insetAt(line: Int, viewEnd: Int, canvasEnd: Int?): Int =
-        if (canvasEnd != null && (line == 0 || line == viewEnd || line == canvasEnd)) 0 else cardInsetPx
+    fun rectFor(layout: CardRect): Rect = fit(layout).let { rect ->
+        Rect(
+            left = rect.x * cellPx + cardInsetPx,
+            top = rect.y * cellPx + cardInsetPx,
+            right = rect.right * cellPx - cardInsetPx,
+            bottom = rect.bottom * cellPx - cardInsetPx
+        )
+    }
 
     /** 网格内容高度（px），含一行备用行供尾部推放 */
     fun gridHeightPx(): Float {
-        workspace?.let { return it.rows * cellHeightPx }
         val rows = max(
             GridEngine.totalRows(cards.map { it.layout }),
             dragPreview?.bottom ?: 0
@@ -398,18 +396,19 @@ class CardGridState internal constructor(
         val lim = type.limits.clampedFor(geometry.columns)
         val width = (preferred?.width ?: type.defaultSpan.x).coerceIn(lim.minWidth, lim.maxWidth)
         val height = (preferred?.height ?: type.defaultSpan.y).coerceIn(lim.minHeight, lim.maxHeight)
-            .coerceAtMost(rowLimit)
+        if (workspace != null) {
+            return place(type, preferred ?: centeredSlot(id, width, height))
+        }
         val nearest = preferred?.let {
             GridEngine.findNearestFreeSlot(
                 width = width,
                 height = height,
                 origin = IntOffset(
                     it.x.coerceIn(0, (geometry.columns - width).coerceAtLeast(0)),
-                    it.y.coerceIn(0, rowLimit - height)
+                    it.y.coerceAtLeast(0)
                 ),
                 columns = geometry.columns,
-                obstacles = layouts(),
-                rows = rowLimit
+                obstacles = layouts()
             )
         }
         val slot = nearest ?: GridEngine.findTopLeftFreeSlot(
@@ -418,13 +417,28 @@ class CardGridState internal constructor(
             columns = geometry.columns,
             obstacles = layouts()
         )
-        //The canvas is full
-        if (slot.y + height > rowLimit) return null
+        return place(type, CardRect(id = id, x = slot.x, y = slot.y, width = width, height = height))
+    }
+
+    /** A new card of a free workspace appears in the middle, stepped aside from cards already there */
+    private fun centeredSlot(id: String, width: Int, height: Int): CardRect {
+        var slot = fit(
+            if (canvasSize == IntOffset.Zero) CardRect(id, 0, 0, width, height)
+            else CardRect(id, (canvasWidth - width) / 2, (canvasHeight - height) / 2, width, height)
+        )
+        repeat(cards.size) {
+            if (cards.none { it.layout.x == slot.x && it.layout.y == slot.y }) return slot
+            slot = fit(slot.copy(x = slot.x + CASCADE_STEP_DP, y = slot.y + CASCADE_STEP_DP))
+        }
+        return slot
+    }
+
+    private fun place(type: CardType, layout: CardRect): GridCard {
         val card = GridCard(
-            id = id,
+            id = layout.id,
             type = type,
-            layout = CardRect(id = id, x = slot.x, y = slot.y, width = width, height = height),
-            reflowBase = ReflowBase(width, height, geometry.columns)
+            layout = layout,
+            reflowBase = ReflowBase(layout.width, layout.height, geometry.columns)
         )
         cards = cards + card
         commitLayout()
@@ -500,6 +514,7 @@ class CardGridState internal constructor(
 
     /** 长按成功，卡片进入拖动（同时也进入了调整态） */
     fun onCardDragStart(card: GridCard, pointer: Offset) {
+        val card = bringToFront(card)
         val layout = effectiveLayout(card)
         session = AdjustSession(
             card = card,
@@ -523,16 +538,26 @@ class CardGridState internal constructor(
             pointer.y - current.grabOffset.y
         )
         dragRawRect = Rect(offset = topLeft, size = size)
+        if (workspace != null) {
+            val moved = current.card.layout.copy(
+                x = (topLeft.x / cellPx).roundToInt(),
+                y = (topLeft.y / cellPx).roundToInt()
+            )
+            val preview = fit(moved)
+            dragRawRect = rectFor(preview)
+            applyPreview(preview, emptyMap())
+            return
+        }
         // 吸附到单元格，横向钳制在网格内
         // 被压卡片依据手指位置实时做方向性让位预览
         val target = IntOffset(
             (topLeft.x / cellPx).roundToInt().coerceIn(0, geometry.columns - current.card.layout.width),
-            (topLeft.y / cellHeightPx).roundToInt().coerceIn(0, rowLimit - current.card.layout.height)
+            (topLeft.y / cellPx).roundToInt().coerceAtLeast(0)
         )
         val preview = current.card.layout.positionAt(target)
         val pointerCell = IntOffset(
             (pointer.x / cellPx).roundToInt(),
-            (pointer.y / cellHeightPx).roundToInt()
+            (pointer.y / cellPx).roundToInt()
         )
         lockDisplacementDirections(preview, pointerCell)
         val displacements = GridEngine.resolveDisplacements(
@@ -540,8 +565,7 @@ class CardGridState internal constructor(
             columns = geometry.columns,
             cards = layouts(),
             pointer = pointerCell,
-            directions = lockedDirections,
-            rows = rowLimit
+            directions = lockedDirections
         )
         if (displacements == null) {
             // 引擎无法确定让位方向（方向信息缺失）时兜底：落点钳制到最近可行空位
@@ -550,8 +574,7 @@ class CardGridState internal constructor(
                 height = current.card.layout.height,
                 origin = target,
                 columns = geometry.columns,
-                obstacles = layouts().filterNot { it.id == current.card.id },
-                rows = rowLimit
+                obstacles = layouts().filterNot { it.id == current.card.id }
             ) ?: return
             applyPreview(current.card.layout.positionAt(clamped), emptyMap())
             return
@@ -586,6 +609,7 @@ class CardGridState internal constructor(
 
     /** 开始拖动某条边的手柄，单向调整跨度 */
     fun onResizeStart(card: GridCard, edge: ResizeEdge, pointer: Offset) {
+        val card = bringToFront(card)
         session = AdjustSession(
             card = card,
             grabOffset = pointer,
@@ -601,20 +625,56 @@ class CardGridState internal constructor(
         val current = session ?: return
         val edge = (current.mode as? AdjustSession.Mode.Resize)?.edge ?: return
         pointerPosition = pointer
+        if (workspace != null) {
+            val resized = freeResize(current.card, edge, pointer)
+            dragRawRect = rectFor(resized)
+            applyPreview(resized, emptyMap())
+            return
+        }
         val result = GridEngine.resolveResize(
             current = current.card.layout,
             edge = edge,
             pointer = IntOffset(
                 (pointer.x / cellPx).roundToInt(),
-                (pointer.y / cellHeightPx).roundToInt()
+                (pointer.y / cellPx).roundToInt()
             ),
             columns = geometry.columns,
             limits = current.card.type.limits,
-            obstacles = layouts().filterNot { it.id == current.card.id },
-            rows = rowLimit
+            obstacles = layouts().filterNot { it.id == current.card.id }
         )
         dragRawRect = rawRectForResize(current.card, edge, pointer, result.layout)
         applyPreview(result.layout, result.pushed)
+    }
+
+    /** Moves the dragged sides to the pointer, within the card limits and the canvas */
+    private fun freeResize(card: GridCard, edge: ResizeEdge, pointer: Offset): CardRect {
+        val limits = card.type.limits
+        val x = (pointer.x / cellPx).roundToInt()
+        val y = (pointer.y / cellPx).roundToInt()
+        //The smaller bound wins when the canvas is tighter than the card limits
+        fun span(wanted: Int, min: Int, max: Int, room: Int): Int {
+            val upper = minOf(max, room)
+            return wanted.coerceIn(minOf(min, upper), upper)
+        }
+        return edge.sides.fold(card.layout) { rect, side ->
+            when (side) {
+                ResizeEdge.Start -> {
+                    val width = span(rect.right - x, limits.minWidth, limits.maxWidth, rect.right)
+                    rect.copy(x = rect.right - width, width = width)
+                }
+                ResizeEdge.Top -> {
+                    val height = span(rect.bottom - y, limits.minHeight, limits.maxHeight, rect.bottom)
+                    rect.copy(y = rect.bottom - height, height = height)
+                }
+                ResizeEdge.End -> rect.copy(
+                    width = span(x - rect.x, limits.minWidth, limits.maxWidth, canvasWidth - rect.x)
+                )
+                ResizeEdge.Bottom -> rect.copy(
+                    height = span(y - rect.y, limits.minHeight, limits.maxHeight, canvasHeight - rect.y)
+                )
+                else -> error("Corners are resolved side by side")
+            }
+        }
     }
 
     fun onResizeEnd() {
@@ -624,18 +684,6 @@ class CardGridState internal constructor(
 
     fun onResizeCancel() {
         cancelSession()
-    }
-
-    /**
-     * Continues the running session at [pointer] (grid content coordinates), used when the canvas moves
-     * under a finger that stays still.
-     */
-    fun onSessionPointerMoved(pointer: Offset) {
-        when (session?.mode) {
-            is AdjustSession.Mode.Move -> onCardDrag(pointer)
-            is AdjustSession.Mode.Resize -> onResize(pointer)
-            null -> Unit
-        }
     }
 
     // ---------- 调整态 ----------
@@ -663,11 +711,14 @@ class CardGridState internal constructor(
     /** 提供给卡片内容的自身状态（缩放会话期间跟随吸附预览，实时感知尺寸变化） */
     fun cardStateOf(card: GridCard): CardState {
         val layout = if (isSessionCard(card.id)) dragPreview ?: card.layout else card.layout
-        val unit = workspace?.contentUnitsPerCell ?: 1
+        val canvas = workspace
+        fun units(span: Int): Int =
+            if (canvas == null) span else (span / canvas.contentUnitSize).roundToInt()
+        val shown = fit(layout)
         return CardState(
-            spanWidth = layout.width * unit,
-            spanHeight = layout.height * unit,
-            columns = workspace?.contentColumns ?: geometry.columns,
+            spanWidth = units(shown.width),
+            spanHeight = units(shown.height),
+            columns = canvas?.contentColumns ?: geometry.columns,
             interaction = interactionOf(card.id)
         )
     }
@@ -717,6 +768,18 @@ class CardGridState internal constructor(
         dragPreview ?: session.card.layout
 
     private fun layouts(): List<CardRect> = cards.map { it.layout }
+
+    /**
+     * Puts a card of a free workspace on top of the others (later in the list is drawn higher).
+     * @return the card with the layout it is currently shown at
+     */
+    private fun bringToFront(card: GridCard): GridCard {
+        if (workspace == null) return card
+        val shown = card.copy(layout = fit(card.layout))
+        cards = cards.filterNot { it.id == card.id } + shown
+        commitLayout()
+        return shown
+    }
 
     /** 应用新的吸附预览：动画过渡让位中的卡片与刚脱离让位的卡片 */
     private fun applyPreview(preview: CardRect, displacements: Map<String, CardRect>) {
@@ -860,6 +923,9 @@ class CardGridState internal constructor(
 
         /** Extra drag hit area (dp) around the selected card */
         private const val DRAG_HIT_SLOP_DP = 16f
+
+        /** Offset (dp) between new cards that would otherwise cover each other exactly */
+        private const val CASCADE_STEP_DP = 24
     }
 }
 

@@ -246,13 +246,6 @@ object MusicManager {
         }
     }
 
-    fun toggleRepeat() {
-        when (source) {
-            MusicSourceType.LOCAL -> local?.toggleRepeat()
-            MusicSourceType.BACKGROUND -> external?.toggleRepeat()
-        }
-    }
-
     /** Opens the app that plays the music of the background source */
     fun openSourceApp() {
         external?.openSourceApp()

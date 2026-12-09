@@ -120,12 +120,6 @@ abstract class ObservableWidget {
     abstract fun supportsDeepTouchDetection(): Boolean
 
     /**
-     * 检查是否要处理这个触摸事件
-     * @return 是否可以处理
-     */
-    abstract fun canProcess(): Boolean
-
-    /**
      * 响应触摸事件
      * @param allLayers 当前所有可观察控制层
      * @param activeWidgets 当前指针活动中的组件

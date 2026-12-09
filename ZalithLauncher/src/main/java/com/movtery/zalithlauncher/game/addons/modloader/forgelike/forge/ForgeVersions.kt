@@ -18,16 +18,10 @@
 
 package com.movtery.zalithlauncher.game.addons.modloader.forgelike.forge
 
-import com.movtery.zalithlauncher.game.addons.mirror.MirrorSource
-import com.movtery.zalithlauncher.game.addons.mirror.SourceType
-import com.movtery.zalithlauncher.game.addons.mirror.orderedByGameSourcePreference
-import com.movtery.zalithlauncher.game.addons.mirror.runMirrorable
 import com.movtery.zalithlauncher.game.addons.modloader.ResponseTooShortException
 import com.movtery.zalithlauncher.path.GLOBAL_CLIENT
 import com.movtery.zalithlauncher.path.URL_USER_AGENT
-import com.movtery.zalithlauncher.utils.isChinaMainland
 import com.movtery.zalithlauncher.utils.logging.Logger
-import com.movtery.zalithlauncher.utils.network.safeBodyAsJson
 import com.movtery.zalithlauncher.utils.network.safeBodyAsText
 import com.movtery.zalithlauncher.utils.network.withRetry
 import io.ktor.client.plugins.ClientRequestException
@@ -40,7 +34,6 @@ import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 import java.time.LocalDateTime
 import java.time.ZoneId
-import java.time.ZonedDateTime
 import java.time.format.DateTimeFormatter
 
 /**
@@ -54,30 +47,9 @@ object ForgeVersions {
      * 获取 Forge 版本列表
      */
     suspend fun fetchForgeList(mcVersion: String): List<ForgeVersion>? = withContext(Dispatchers.Default) {
-        if (isChinaMainland()) {
-            runMirrorable(
-                listOf(officialSource(mcVersion), bmclapiSource(mcVersion)).orderedByGameSourcePreference()
-            )
-        } else {
-            fetchListWithOfficial(mcVersion)
-        }?.sortedWith { o1, o2 ->
+        fetchListWithOfficial(mcVersion)?.sortedWith { o1, o2 ->
             o2.forgeBuildVersion.compareTo(o1.forgeBuildVersion)
         }
-    }
-
-    /**
-     * 从官方源获取版本列表
-     */
-    private fun officialSource(mcVersion: String): MirrorSource<List<ForgeVersion>?> = MirrorSource(
-        type = SourceType.OFFICIAL
-    ) {
-        fetchListWithOfficial(mcVersion)
-    }
-
-    private fun bmclapiSource(mcVersion: String): MirrorSource<List<ForgeVersion>?> = MirrorSource(
-        type = SourceType.BMCLAPI
-    ) {
-        fetchListWithBMCLAPI(mcVersion)
     }
 
     private suspend fun fetchListWithOfficial(mcVersion: String) = withContext(Dispatchers.IO) {
@@ -115,75 +87,6 @@ object ForgeVersions {
         } catch (e: Exception) {
             throw RuntimeException("Failed to fetch forge list! url: $url", e)
         }
-    }
-
-    /**
-     * 从镜像源获取版本列表
-     * [Reference PCL2](https://github.com/Meloong-Git/PCL/blob/28ef67e/Plain%20Craft%20Launcher%202/Modules/Minecraft/ModDownload.vb#L702-L751)
-     */
-    private suspend fun fetchListWithBMCLAPI(mcVersion: String): List<ForgeVersion>? {
-        val url = "https://bmclapi2.bangbang93.com/forge/minecraft/${mcVersion.replace("-", "_")}" //兼容 Forge 1.7.10-pre4
-
-        return try {
-            val tokens: List<ForgeVersionToken> = withContext(Dispatchers.IO) {
-                withRetry(TAG, maxRetries = 2) {
-                    GLOBAL_CLIENT.get(url).safeBodyAsJson()
-                }
-            }
-
-            tokens.map { token ->
-                val (hash, category) = determinePreferredFile(token.files)
-                val formattedDate = ZonedDateTime.parse(token.modified, DateTimeFormatter.ISO_ZONED_DATE_TIME)
-                    .withZoneSameInstant(ZoneId.systemDefault())
-                    .format(DateTimeFormatter.ofPattern("yyyy/MM/dd HH:mm"))
-
-                ForgeVersion(
-                    versionName = token.version,
-                    branch = token.branch,
-                    inherit = mcVersion,
-                    releaseTime = formattedDate,
-                    hash = hash,
-                    isRecommended = false,
-                    category = category,
-                    fileVersion = token.branch?.let { "${token.version}-$it" } ?: token.version
-                )
-            }
-        } catch (e: ClientRequestException) {
-            val statusCode = e.response.status
-            if (statusCode == HttpStatusCode.NotFound) {
-                Logger.debug(TAG, "Not found.")
-                null
-            } else {
-                throw e
-            }
-        } catch (_: CancellationException) {
-            Logger.debug(TAG, "Client cancelled.")
-            null
-        } catch (e: Exception) {
-            throw RuntimeException("Failed to fetch forge list! url: $url", e)
-        }
-    }
-
-    //选择首选文件
-    private fun determinePreferredFile(files: List<ForgeVersionToken.ForgeFile>): Pair<String?, String> {
-        var hash: String? = null
-        var category = "unknown"
-        var priority = -1
-
-        fun updateSelection(file: ForgeVersionToken.ForgeFile, newCategory: String, newPriority: Int) {
-            hash = file.hash
-            category = newCategory
-            priority = newPriority
-        }
-
-        files.forEach { file ->
-            when {
-                file.isInstallerJar() && priority <= 2 -> updateSelection(file, "installer", 2)
-                file.isUniversalZip() && priority <= 1 -> updateSelection(file, "universal", 1)
-                file.isClientZip() && priority <= 0 -> updateSelection(file, "client", 0)
-            }
-        }
-        return hash to category
     }
 
     /**

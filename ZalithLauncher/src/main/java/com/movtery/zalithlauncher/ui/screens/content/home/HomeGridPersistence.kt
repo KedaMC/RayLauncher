@@ -20,10 +20,9 @@ package com.movtery.zalithlauncher.ui.screens.content.home
 
 import com.google.gson.Gson
 import com.google.gson.annotations.SerializedName
+import com.movtery.cardgrid.model.CardSpacing
 import com.movtery.cardgrid.state.GridCard
-import com.movtery.zalithlauncher.ui.screens.content.home.workspace.HomeWorkspace
 import com.tencent.mmkv.MMKV
-import kotlin.math.roundToInt
 
 /** 单张卡片的持久化数据 */
 data class HomeCardSnapshot(
@@ -57,7 +56,10 @@ data class HomeGridSnapshot(
 object HomeGridStore {
     /** Layout of the former vertically scrolling grid, only read to migrate it */
     private const val KEY_LEGACY_LAYOUT = "homeCardLayout"
-    private const val KEY_LAYOUT = "homeWorkspaceLayout"
+    /** Layout of the former workspace of 40 dp cells, only read to migrate it */
+    private const val KEY_CELL_LAYOUT = "homeWorkspaceLayout"
+    /** Free layout, measured in dp */
+    private const val KEY_LAYOUT = "homeFreeLayout"
 
     private val mmkv: MMKV by lazy { MMKV.mmkvWithID("home_grid") }
 
@@ -65,7 +67,10 @@ object HomeGridStore {
 
     /** 读取布局快照，无有效数据时返回 null */
     fun load(): HomeGridSnapshot? =
-        decode(KEY_LAYOUT) ?: decode(KEY_LEGACY_LAYOUT)?.let(::toWorkspace)
+        decode(KEY_LAYOUT)
+            ?: decode(KEY_CELL_LAYOUT)?.let { toFree(it, HomeCards.CARD_UNIT) }
+            //Cells of the oldest grid were about 20 dp
+            ?: decode(KEY_LEGACY_LAYOUT)?.let { toFree(it, HomeCards.CARD_UNIT / 2) }
 
     private fun decode(key: String): HomeGridSnapshot? {
         val json = mmkv.decodeString(key, "") ?: ""
@@ -75,24 +80,18 @@ object HomeGridStore {
         }.getOrNull()?.takeIf { it.cards.isNotEmpty() }
     }
 
-    /**
-     * Moves a layout of the former grid (cells of about 20 dp) to the top left of the workspace.
-     * Both edges of a card are rounded, so neighbours stay neighbours.
-     */
-    private fun toWorkspace(old: HomeGridSnapshot): HomeGridSnapshot {
-        var scale = 1f / HomeWorkspace.contentUnitsPerCell
-        if (old.columns * scale > HomeWorkspace.columns) scale = HomeWorkspace.columns.toFloat() / old.columns
-        fun convert(value: Int): Int = (value * scale).roundToInt()
+    /** Converts a cell based layout to dp, keeping the former gap between neighbouring cards */
+    private fun toFree(old: HomeGridSnapshot, cell: Int): HomeGridSnapshot {
+        val gap = CardSpacing.value.toInt()
         return HomeGridSnapshot(
-            columns = HomeWorkspace.columns,
             cards = old.cards.map { card ->
-                val x = convert(card.x)
-                val y = convert(card.y)
+                val left = if (card.x == 0) 0 else gap
+                val top = if (card.y == 0) 0 else gap
                 card.copy(
-                    x = x,
-                    y = y,
-                    width = convert(card.x + card.width) - x,
-                    height = convert(card.y + card.height) - y
+                    x = card.x * cell + left,
+                    y = card.y * cell + top,
+                    width = card.width * cell - left - gap,
+                    height = card.height * cell - top - gap
                 )
             }
         )

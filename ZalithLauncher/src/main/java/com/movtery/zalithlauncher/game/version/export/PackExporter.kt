@@ -27,7 +27,6 @@ import com.movtery.zalithlauncher.coroutine.TitledTask
 import com.movtery.zalithlauncher.coroutine.addTask
 import com.movtery.zalithlauncher.coroutine.buildPhase
 import com.movtery.zalithlauncher.game.version.export.platform.CurseForgePackExporter
-import com.movtery.zalithlauncher.game.version.export.platform.MCBBSPackExporter
 import com.movtery.zalithlauncher.game.version.export.platform.ModrinthPackExporter
 import com.movtery.zalithlauncher.game.version.installed.Version
 import com.movtery.zalithlauncher.path.PathManager
@@ -57,7 +56,6 @@ class PackExporter(
     val taskFlow: StateFlow<List<TitledTask>> = taskExecutor.tasksFlow
 
     private val exporter: AbstractExporter = when (exportInfo.packType) {
-        PackType.MCBBS -> MCBBSPackExporter()
         PackType.Modrinth -> ModrinthPackExporter()
         PackType.CurseForge -> CurseForgePackExporter()
     }
@@ -97,7 +95,7 @@ class PackExporter(
     ) = withContext(Dispatchers.IO) {
         val exportCachePath = PathManager.DIR_CACHE_MODPACK_EXPORTER
         val tempPath = File(exportCachePath, "temp")
-        val pack = File(exportCachePath, "${exportInfo.name}.${exporter.fileSuffix}")
+        val pack = File(exportCachePath, "${exportInfo.name}.${exportInfo.packType.fileSuffix}")
 
         listOf(
             buildPhase {
@@ -133,8 +131,7 @@ class PackExporter(
 
                     context.writeLocalFile(
                         inputFile = pack,
-                        outputUri = outputUri,
-                        mimeType = "application/*"
+                        outputUri = outputUri
                     )
                 }
 

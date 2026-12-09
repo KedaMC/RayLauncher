@@ -6,6 +6,24 @@ launcher_version_name from ZalithLauncher/gradle.properties. The section becomes
 release description and the in-app update notification. The release workflow fails if it is empty.
 -->
 
+## 2.9.2 Ray Stable
+
+**HIGHLIGHTS:**
+- Upgraded the base to upstream 2.9.2
+- LWJGL tuning
+- Added: FPS monitor
+- Cleaned up the codebase (removed 1,800+ lines)
+
+**OTHER CHANGES:**
+- Fixed: The three navigation bars glitching when animations are turned off while using Liquid Glass
+- Fixed: The startup video playing again after the game exits or crashes
+- Changed: The Minecraft version card, photo overlay and video overlay can now be stacked and placed freely
+- Added: Java runtimes can now be removed
+- Removed: The Kopper Zink renderer
+- Removed: The Liquid Glass outline
+- Removed: The zoom-out feature on the home screen
+- Slightly reduced the launcher size
+
 ## 2.8.2 Ray RC1
 
 **HIGHLIGHTS:**

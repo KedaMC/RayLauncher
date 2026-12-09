@@ -20,6 +20,7 @@ package com.movtery.zalithlauncher
 
 import android.app.Application
 import android.content.res.Configuration
+import android.os.Build
 import android.os.Process
 import android.util.Log
 import coil3.ImageLoader
@@ -30,6 +31,7 @@ import coil3.gif.GifDecoder
 import coil3.memory.MemoryCache
 import coil3.network.ktor3.KtorNetworkFetcherFactory
 import coil3.request.CachePolicy
+import coil3.request.addLastModifiedToFileCacheKey
 import coil3.request.crossfade
 import coil3.svg.SvgDecoder
 import com.kyant.fishnet.Fishnet
@@ -51,6 +53,8 @@ import com.movtery.zalithlauncher.utils.writeCrashFile
 import com.tencent.mmkv.MMKV
 import dagger.hilt.android.HiltAndroidApp
 import okio.Path.Companion.toOkioPath
+import rikka.shizuku.ShizukuProvider
+import java.io.File
 import kotlin.properties.Delegates
 
 @HiltAndroidApp
@@ -61,9 +65,20 @@ class ZLApplication : Application(), SingletonImageLoader.Factory {
     }
 
     override fun onCreate() {
-        GlobalContext = this
-        TLSSecurity.install()
-        refreshContext(this)
+        runCatching {
+            GlobalContext = this@ZLApplication
+            TLSSecurity.install()
+            refreshContext(this)
+
+            Fishnet.init(this, PathManager.DIR_NATIVE_LOGS.absolutePath)
+            MMKV.initialize(this)
+            loadAllSettings(this)
+            Logger.initialize(this)
+        }.onFailure {
+            onLaunchFailed(it)
+            return
+        }
+
         //初始化任务保活控制器，需在任何任务开始前完成初始化
         TaskKeepAlive.initialize(this)
 
@@ -77,7 +92,7 @@ class ZLApplication : Application(), SingletonImageLoader.Factory {
             Logger.error("Startup", "An exception occurred", throwable)
 
             writeCrashFile(
-                file = PathManager.FILE_CRASH_REPORT,
+                file = PathManager.getLauncherCrashFile(this),
                 throwable = throwable
             ) { t ->
                 Logger.error("AppCrash", "An exception occurred while saving the crash report", t)
@@ -88,14 +103,8 @@ class ZLApplication : Application(), SingletonImageLoader.Factory {
         }
 
         super.onCreate()
+        initializeShizuku()
         runCatching {
-            Fishnet.init(this, PathManager.DIR_NATIVE_LOGS.absolutePath)
-
-            MMKV.initialize(this)
-            loadAllSettings(this)
-
-            Logger.initialize(this)
-
             initializeData()
             PathManager.DIR_FILES_PRIVATE = getDir("files", MODE_PRIVATE)
             DEVICE_ARCHITECTURE = Architecture.getDeviceArchitecture()
@@ -104,15 +113,18 @@ class ZLApplication : Application(), SingletonImageLoader.Factory {
                 val originalJNIDirectory = applicationInfo.nativeLibraryDir
                 applicationInfo.nativeLibraryDir = originalJNIDirectory.take(originalJNIDirectory.lastIndexOf("/")) + "/x86"
             }
-        }.onFailure { launchTh ->
-            writeCrashFile(
-                file = PathManager.FILE_CRASH_REPORT,
-                throwable = launchTh
-            ) {
-                Log.w("ZLApplication", "An exception occurred while saving the crash report", it)
-            }
-            showFatalError(this, launchTh)
+        }.onFailure(::onLaunchFailed)
+    }
+
+    private fun onLaunchFailed(launchTh: Throwable) {
+        val crashReport = PathManager.getLauncherCrashFile(this)
+        writeCrashFile(
+            file = crashReport,
+            throwable = launchTh
+        ) {
+            Log.w("ZLApplication", "An exception occurred while saving the crash report", it)
         }
+        showFatalError(this, launchTh)
     }
 
     override fun onConfigurationChanged(newConfig: Configuration) {
@@ -141,8 +153,27 @@ class ZLApplication : Application(), SingletonImageLoader.Factory {
                 add(GifDecoder.Factory())
                 add(SvgDecoder.Factory())
             }
+            .addLastModifiedToFileCacheKey(true)
             .crossfade(true)
             .build()
+    }
+
+    /**
+     * The Shizuku provider lives in the main process, the game process (FPS meter) has to ask it
+     * for the binder
+     */
+    private fun initializeShizuku() {
+        runCatching {
+            val processName = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.P) {
+                getProcessName()
+            } else {
+                File("/proc/self/cmdline").readText().trim('\u0000')
+            }
+            ShizukuProvider.enableMultiProcessSupport(processName == packageName)
+            if (processName == "$packageName:game") {
+                ShizukuProvider.requestBinderForNonProviderProcess(this)
+            }
+        }.onFailure { Log.w("ZLApplication", "Failed to initialize Shizuku", it) }
     }
 
     private fun initializeData() {

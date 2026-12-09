@@ -249,6 +249,8 @@ fun rememberMultipleUriImportTaskBuilder(
                                 context.copyLocalFile(uri, outputFile)
                                 //成功复制，如调用者有额外操作，可使用回调运行
                                 cOnFileCopied(task, outputFile)
+                            } catch (e: CancellationException) {
+                                throw e
                             } catch (e: Exception) {
                                 val eString = e.getMessageOrToString()
                                 val messageString = if (cErrorMessage != null) {
@@ -279,8 +281,7 @@ fun ImportMultipleFileButton(
     progressUris: (uris: List<Uri>) -> Unit,
     modifier: Modifier = Modifier,
     painter: Painter = painterResource(R.drawable.ic_add),
-    text: String = stringResource(R.string.generic_import),
-    glassColor: Color = MaterialTheme.colorScheme.surface
+    text: String = stringResource(R.string.generic_import)
 ) {
     val launcher = rememberLauncherForActivityResult(
         contract = ActivityResultContracts.GetMultipleContents()
@@ -296,8 +297,7 @@ fun ImportMultipleFileButton(
             launcher.launch(extension.extensionToMimeType())
         },
         painter = painter,
-        text = text,
-        glassColor = glassColor
+        text = text
     )
 }
 
@@ -309,8 +309,7 @@ fun ImportSingleFileButton(
     painter: Painter = painterResource(R.drawable.ic_add),
     text: String = stringResource(R.string.generic_import),
     onClick: () -> Unit = {},
-    onLongClick: ((launch: () -> Unit) -> Unit)? = null,
-    glassColor: Color = MaterialTheme.colorScheme.surface
+    onLongClick: ((launch: () -> Unit) -> Unit)? = null
 ) {
     val launcher = rememberLauncherForActivityResult(
         contract = ActivityResultContracts.GetContent()
@@ -328,13 +327,8 @@ fun ImportSingleFileButton(
         },
         painter = painter,
         text = text,
-        glassColor = glassColor,
-        onLongClick = {
-            if (onLongClick != null) {
-                onLongClick { launcher.launch(extension.extensionToMimeType()) }
-            } else {
-                launcher.launch(extension.extensionToMimeType())
-            }
+        onLongClick = onLongClick?.let { handler ->
+            { handler { launcher.launch(extension.extensionToMimeType()) } }
         }
     )
 }
@@ -610,7 +604,7 @@ fun MemoryPreview(
     backgroundColor: Color = MaterialTheme.colorScheme.surfaceVariant,
     textStyle: TextStyle = MaterialTheme.typography.labelMedium,
     textColorOnMemory: Color = MaterialTheme.colorScheme.onPrimary,
-    textColorOnBackground: Color = MaterialTheme.colorScheme.onSurface,
+    textColorOnBackground: Color = onCardColor(),
     usedText: @Composable (usedMemory: Double, totalMemory: Double) -> String,
     previewText: (@Composable (preview: Double) -> String)? = null
 ) {

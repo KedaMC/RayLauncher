@@ -56,6 +56,7 @@ import com.movtery.zalithlauncher.utils.logging.Logger
 import com.movtery.zalithlauncher.utils.network.safeBodyAsJson
 import com.movtery.zalithlauncher.utils.network.withRetry
 import io.ktor.client.request.get
+import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.sync.Mutex
@@ -192,6 +193,7 @@ class LauncherUpgradeViewModel: ViewModel() {
                     GLOBAL_CLIENT.get(LATEST_API_URL).safeBodyAsJson<RemoteData>()
                 }
             }.getOrElse { e ->
+                if (e is CancellationException) throw e
                 Logger.warning(TAG, "Failed to check for launcher upgrade!", e)
                 null
             }

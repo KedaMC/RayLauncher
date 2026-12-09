@@ -66,7 +66,6 @@ import androidx.compose.ui.graphics.ColorFilter
 import androidx.compose.ui.graphics.DefaultAlpha
 import androidx.compose.ui.graphics.Shape
 import androidx.compose.ui.graphics.graphicsLayer
-import androidx.compose.ui.graphics.painter.Painter
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
@@ -75,7 +74,6 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
-import coil3.compose.AsyncImage
 import com.movtery.zalithlauncher.R
 import com.movtery.zalithlauncher.game.addons.modloader.ModLoader
 import com.movtery.zalithlauncher.game.path.GamePath
@@ -91,6 +89,7 @@ import com.movtery.zalithlauncher.ui.components.BackgroundCard
 import com.movtery.zalithlauncher.ui.components.LiquidGlassSurface
 import com.movtery.zalithlauncher.ui.components.liquidGlassBackdrop
 import com.movtery.zalithlauncher.ui.components.LittleTextLabel
+import com.movtery.zalithlauncher.ui.components.LocalImage
 import com.movtery.zalithlauncher.ui.components.MarqueeText
 import com.movtery.zalithlauncher.ui.components.SimpleAlertDialog
 import com.movtery.zalithlauncher.ui.components.SimpleCheckEditDialog
@@ -98,6 +97,7 @@ import com.movtery.zalithlauncher.ui.components.SimpleEditDialog
 import com.movtery.zalithlauncher.ui.components.SimpleTaskDialog
 import com.movtery.zalithlauncher.ui.components.TextRailItem
 import com.movtery.zalithlauncher.ui.components.fadeEdge
+import com.movtery.zalithlauncher.ui.components.rememberLocalImageModel
 import com.movtery.zalithlauncher.ui.components.verticalScrollWithBar
 import com.movtery.zalithlauncher.ui.screens.content.home.version.VersionCardDir
 import com.movtery.zalithlauncher.ui.screens.content.home.version.VersionCardManager
@@ -348,8 +348,8 @@ fun VersionCategoryItem(
     versionsCount: Int,
     selected: Boolean,
     shape: Shape = MaterialTheme.shapes.large,
-    selectedContentColor: Color = MaterialTheme.colorScheme.onSurface,
-    unselectedContentColor: Color = MaterialTheme.colorScheme.onSurface,
+    selectedContentColor: Color = onCardColor(),
+    unselectedContentColor: Color = onCardColor(),
     style: TextStyle = MaterialTheme.typography.labelMedium,
     enabled: Boolean = true,
     onClick: () -> Unit = {}
@@ -407,8 +407,8 @@ fun VersionFileManagerItem(
         onClick = onClick,
         selected = false,
         shape = shape,
-        selectedContentColor = MaterialTheme.colorScheme.onSurface,
-        unselectedContentColor = MaterialTheme.colorScheme.onSurface
+        selectedContentColor = onCardColor(),
+        unselectedContentColor = onCardColor()
     )
 }
 
@@ -1026,8 +1026,7 @@ fun CommonVersionInfoLayout(
 @Composable
 fun VersionIconImage(
     version: Version?,
-    modifier: Modifier = Modifier,
-    refreshKey: Any? = null
+    modifier: Modifier = Modifier
 ) {
     val defaultIconRes = remember(version) {
         version?.getVersionInfo()?.let { info ->
@@ -1038,34 +1037,16 @@ fun VersionIconImage(
             }
         } ?: R.drawable.img_minecraft
     }
-    val defaultIcon = painterResource(defaultIconRes)
 
-    val model = remember(version, refreshKey) {
-        version?.let {
-            val iconFile = it.getVersionIconFile()
-            if (iconFile.exists()) iconFile
-            else null
-        } ?: defaultIcon
-    }
+    val iconFile = remember(version) { version?.getVersionIconFile() }
+    val iconModel = rememberLocalImageModel(iconFile)
 
-    when (model) {
-        is Painter -> {
-            Image(
-                painter = model,
-                contentDescription = null,
-                contentScale = ContentScale.Fit,
-                modifier = modifier
-            )
-        }
-        else -> {
-            AsyncImage(
-                model = model,
-                contentDescription = null,
-                contentScale = ContentScale.Fit,
-                modifier = modifier
-            )
-        }
-    }
+    LocalImage(
+        model = iconModel,
+        modifier = modifier,
+        fallback = painterResource(defaultIconRes),
+        contentScale = ContentScale.Fit
+    )
 }
 
 /**

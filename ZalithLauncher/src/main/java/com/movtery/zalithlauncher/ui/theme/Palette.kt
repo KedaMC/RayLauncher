@@ -18,6 +18,7 @@
 
 package com.movtery.zalithlauncher.ui.theme
 
+import com.movtery.zalithlauncher.ui.components.liquidGlassActive
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.surfaceColorAtElevation
 import androidx.compose.runtime.Composable
@@ -47,7 +48,8 @@ fun cardColor(
     enabled = influencedByBackground
 )
 @Composable
-fun onCardColor(): Color = MaterialTheme.colorScheme.onSurface
+fun onCardColor(): Color =
+    if (liquidGlassActive()) Color.White else MaterialTheme.colorScheme.onSurface
 /**
  * 卡片顶部Title的背景颜色，半透明的surface
  */
@@ -75,4 +77,5 @@ fun itemColor(
     )
 }
 @Composable
-fun onItemColor() = MaterialTheme.colorScheme.onSurface
+fun onItemColor(): Color =
+    if (liquidGlassActive()) Color.White else MaterialTheme.colorScheme.onSurface

@@ -44,12 +44,14 @@ import com.movtery.zalithlauncher.ui.control.event.LAUNCHER_EVENT_SCROLL_UP
 import com.movtery.zalithlauncher.ui.control.event.LAUNCHER_EVENT_SCROLL_UP_SINGLE
 import com.movtery.zalithlauncher.ui.control.event.LAUNCHER_EVENT_SWITCH_IME
 import com.movtery.zalithlauncher.ui.control.event.LAUNCHER_EVENT_SWITCH_MENU
+import com.movtery.zalithlauncher.ui.control.event.LAUNCHER_EVENT_SWITCH_MOUSE_MODE
 import com.movtery.zalithlauncher.ui.screens.main.control_editor.InfoLayoutSwitchItem
 import com.movtery.zalithlauncher.ui.screens.main.control_editor.InfoLayoutTextItem
 
 private data class LauncherEventState(
     val switchIme: Boolean = false,
     val switchMenu: Boolean = false,
+    val switchMouseMode: Boolean = false,
     val mouseLeft: Boolean = false,
     val mouseMiddle: Boolean = false,
     val mouseRight: Boolean = false,
@@ -62,6 +64,7 @@ private data class LauncherEventState(
 private fun computeLauncherEventState(events: List<ClickEvent>): LauncherEventState {
     var switchIme = false
     var switchMenu = false
+    var switchMouseMode = false
     var mouseLeft = false
     var mouseMiddle = false
     var mouseRight = false
@@ -73,6 +76,7 @@ private fun computeLauncherEventState(events: List<ClickEvent>): LauncherEventSt
         if (event.type == ClickEvent.Type.LauncherEvent) {
             if (!switchIme) switchIme = event.key == LAUNCHER_EVENT_SWITCH_IME
             if (!switchMenu) switchMenu = event.key == LAUNCHER_EVENT_SWITCH_MENU
+            if (!switchMouseMode) switchMouseMode = event.key == LAUNCHER_EVENT_SWITCH_MOUSE_MODE
             if (!mouseLeft) mouseLeft = event.key == ControlEventKeycode.GLFW_MOUSE_BUTTON_LEFT
             if (!mouseMiddle) mouseMiddle = event.key == ControlEventKeycode.GLFW_MOUSE_BUTTON_MIDDLE
             if (!mouseRight) mouseRight = event.key == ControlEventKeycode.GLFW_MOUSE_BUTTON_RIGHT
@@ -85,6 +89,7 @@ private fun computeLauncherEventState(events: List<ClickEvent>): LauncherEventSt
     return LauncherEventState(
         switchIme = switchIme,
         switchMenu = switchMenu,
+        switchMouseMode = switchMouseMode,
         mouseLeft = mouseLeft,
         mouseMiddle = mouseMiddle,
         mouseRight = mouseRight,
@@ -134,6 +139,14 @@ fun LauncherEventsEdit(
             title = stringResource(R.string.control_editor_edit_event_launcher_switch_menu),
             value = eventData.switchMenu,
             onValueChange = { toggleEvent(it, ClickEvent(ClickEvent.Type.LauncherEvent, LAUNCHER_EVENT_SWITCH_MENU)) }
+        )
+
+        // 切换鼠标控制模式
+        InfoLayoutSwitchItem(
+            modifier = Modifier.fillMaxWidth(),
+            title = stringResource(R.string.control_editor_edit_event_launcher_switch_mouse_mode),
+            value = eventData.switchMouseMode,
+            onValueChange = { toggleEvent(it, ClickEvent(ClickEvent.Type.LauncherEvent, LAUNCHER_EVENT_SWITCH_MOUSE_MODE)) }
         )
 
         Spacer(modifier = Modifier.height(8.dp))

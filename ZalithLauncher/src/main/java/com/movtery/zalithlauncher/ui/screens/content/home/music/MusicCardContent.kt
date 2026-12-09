@@ -18,6 +18,11 @@
 
 package com.movtery.zalithlauncher.ui.screens.content.home.music
 
+import androidx.compose.runtime.CompositionLocalProvider
+import androidx.compose.material3.LocalContentColor
+import androidx.compose.material3.ButtonDefaults
+import com.movtery.zalithlauncher.ui.components.TextButton
+import com.movtery.zalithlauncher.ui.theme.onCardColor
 import android.Manifest
 import android.content.Intent
 import android.provider.Settings
@@ -34,7 +39,6 @@ import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
-import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
@@ -47,7 +51,6 @@ import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButtonDefaults
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
-import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
@@ -87,7 +90,6 @@ import com.movtery.zalithlauncher.R
 import com.movtery.zalithlauncher.music.AudioSpectrumBus
 import com.movtery.zalithlauncher.music.MusicArtwork
 import com.movtery.zalithlauncher.music.MusicManager
-import com.movtery.zalithlauncher.music.MusicRepeat
 import com.movtery.zalithlauncher.music.MusicState
 import com.movtery.zalithlauncher.music.MusicStatus
 import com.movtery.zalithlauncher.music.ShizukuAccess
@@ -105,14 +107,15 @@ import kotlinx.coroutines.delay
 /** Height of the artwork, track info and visualizer row */
 private val HEADER_HEIGHT = 88.dp
 
-private const val VISUALIZER_ROWS = 17
+/** Resting height of every bar as a share of the tallest one: the static waveform */
+private val VisualizerShape = floatArrayOf(0f, 0.45f, 1f, 0.35f, 0.6f, 0.9f, 0.3f, 0f)
 private const val VISUALIZER_FRAME_NANOS = 32_000_000L
 
-/** Level every row settles on while there is no live audio data (paused): the static pattern */
+/** Level every bar settles on while there is no live audio data (paused): the static pattern */
 private const val STATIC_LEVEL = 0.5f
 
 /**
- * The Music Card: album artwork, title / artist / source app, a vertical audio visualizer, the
+ * The Music Card: album artwork, title / artist / source app, an audio visualizer, the
  * progress bar and the playback controls. It only shows the unified [MusicManager] state, so local
  * music and the music of other apps look and behave the same.
  */
@@ -161,51 +164,53 @@ fun CardState.MusicCardContent() {
                 shape = MaterialTheme.shapes.large,
                 modifier = Modifier.fillMaxSize(),
                 containerColor = MaterialTheme.colorScheme.surface,
-                contentColor = MaterialTheme.colorScheme.onSurface,
+                contentColor = onCardColor(),
                 blurRadius = 10.dp
             ) {}
         }
 
-        Column(
-            modifier = Modifier
-                .fillMaxSize()
-                .padding(horizontal = 20.dp, vertical = 16.dp),
-            verticalArrangement = Arrangement.SpaceBetween
-        ) {
-            Row(
-                //Fixed height: long status texts must never take space from the playback controls
+        CompositionLocalProvider(LocalContentColor provides onCardColor()) {
+            Column(
                 modifier = Modifier
-                    .fillMaxWidth()
-                    .height(HEADER_HEIGHT),
-                verticalAlignment = Alignment.CenterVertically,
-                horizontalArrangement = Arrangement.spacedBy(16.dp)
+                    .fillMaxSize()
+                    .padding(horizontal = 20.dp, vertical = 16.dp),
+                verticalArrangement = Arrangement.SpaceBetween
             ) {
-                MusicArtworkView(music = music)
-                TrackInfo(
-                    modifier = Modifier.weight(1f),
-                    music = music
-                )
-                MusicVisualizer(
+                Row(
+                    //Fixed height: long status texts must never take space from the playback controls
                     modifier = Modifier
-                        .width(54.dp)
-                        .height(HEADER_HEIGHT)
-                        .then(
-                            if (needsAudioPermission) {
-                                Modifier.clickable(
-                                    interactionSource = remember { MutableInteractionSource() },
-                                    indication = null
-                                ) { recordAudioLauncher.launch(Manifest.permission.RECORD_AUDIO) }
-                            } else {
-                                Modifier
-                            }
-                        ),
-                    playing = music.isPlaying,
-                    color = mediaAccent
-                )
-            }
+                        .fillMaxWidth()
+                        .height(HEADER_HEIGHT),
+                    verticalAlignment = Alignment.CenterVertically,
+                    horizontalArrangement = Arrangement.spacedBy(16.dp)
+                ) {
+                    MusicArtworkView(music = music)
+                    TrackInfo(
+                        modifier = Modifier.weight(1f),
+                        music = music
+                    )
+                    MusicVisualizer(
+                        modifier = Modifier
+                            .width(54.dp)
+                            .height(HEADER_HEIGHT)
+                            .then(
+                                if (needsAudioPermission) {
+                                    Modifier.clickable(
+                                        interactionSource = remember { MutableInteractionSource() },
+                                        indication = null
+                                    ) { recordAudioLauncher.launch(Manifest.permission.RECORD_AUDIO) }
+                                } else {
+                                    Modifier
+                                }
+                            ),
+                        playing = music.isPlaying,
+                        color = mediaAccent
+                    )
+                }
 
-            MusicProgress(music = music)
-            MusicControls(music = music)
+                MusicProgress(music = music)
+                MusicControls(music = music)
+            }
         }
     }
 }
@@ -315,6 +320,7 @@ private fun TrackInfo(
                 TextButton(
                     modifier = Modifier.height(32.dp),
                     contentPadding = PaddingValues(horizontal = 8.dp),
+                    colors = ButtonDefaults.textButtonColors(contentColor = mediaAccent),
                     onClick = {
                         if (shizukuState == ShizukuState.PERMISSION_NEEDED) {
                             ShizukuAccess.requestPermission(context)
@@ -365,7 +371,7 @@ private fun StatusText(title: String, summary: String, summaryMaxLines: Int = 3)
  */
 @Composable
 private fun SourceBadge(music: MusicState) {
-    val accent = MaterialTheme.colorScheme.primary
+    val accent = mediaAccent
     val icon = music.sourceIcon
     val label = music.sourceLabel ?: stringResource(R.string.music_source_local)
     val clickable = music.source == MusicSourceType.BACKGROUND && music.sourcePackage != null
@@ -403,9 +409,9 @@ private fun SourceBadge(music: MusicState) {
 }
 
 /**
- * Vertical waveform: symmetric horizontal lines. The line lengths follow the frequency bands that
- * are measured from the audio that is playing (bass in the middle, treble towards the ends).
- * Without live audio data (paused, or no data source) the lines settle on a static diamond.
+ * Waveform of rounded vertical bars, mirrored around the middle line. The bar heights follow the
+ * frequency bands that are measured from the audio that is playing. Without live audio data (paused,
+ * or no data source) the bars settle on a static pattern.
  * Frames are only produced while the card is resumed and something is moving.
  */
 @Composable
@@ -416,7 +422,7 @@ private fun MusicVisualizer(
 ) {
     val lifecycleOwner = LocalLifecycleOwner.current
     val bands = remember { FloatArray(AudioSpectrumBus.BANDS) }
-    val shown = remember { FloatArray(VISUALIZER_ROWS) { STATIC_LEVEL } }
+    val shown = remember { FloatArray(VisualizerShape.size) { STATIC_LEVEL } }
     val tick = remember { mutableLongStateOf(0L) }
 
     LaunchedEffect(playing, lifecycleOwner) {
@@ -436,17 +442,14 @@ private fun MusicVisualizer(
                 if (frame - lastFrame < VISUALIZER_FRAME_NANOS) continue
                 lastFrame = frame
 
-                val center = VISUALIZER_ROWS / 2
-                for (row in 0 until VISUALIZER_ROWS) {
-                    val distance = kotlin.math.abs(row - center)
-                    val band = (distance * (AudioSpectrumBus.BANDS - 1) / center)
-                        .coerceIn(0, AudioSpectrumBus.BANDS - 1)
+                for (bar in shown.indices) {
+                    val band = bar * (AudioSpectrumBus.BANDS - 1) / (shown.size - 1)
                     val target = if (live) bands[band] else STATIC_LEVEL
-                    val current = shown[row]
+                    val current = shown[bar]
                     //Quick attack, slower decay: smooth without hiding the beat
                     val factor = if (target > current) 0.6f else 0.16f
                     val next = current + (target - current) * factor
-                    shown[row] = if (kotlin.math.abs(next - STATIC_LEVEL) < 0.004f && !live) STATIC_LEVEL else next
+                    shown[bar] = if (kotlin.math.abs(next - STATIC_LEVEL) < 0.004f && !live) STATIC_LEVEL else next
                 }
                 tick.longValue = frame
             }
@@ -455,19 +458,19 @@ private fun MusicVisualizer(
 
     androidx.compose.foundation.Canvas(modifier = modifier) {
         tick.longValue //Redraw only, no recomposition
-        val lineHeight = size.height / (VISUALIZER_ROWS + (VISUALIZER_ROWS - 1) * 0.75f)
-        val gap = lineHeight * 0.75f
-        val center = VISUALIZER_ROWS / 2
-        for (row in 0 until VISUALIZER_ROWS) {
-            val distance = kotlin.math.abs(row - center).toFloat()
-            //Diamond envelope: widest in the middle, short at both ends
-            val envelope = (1f - (distance / (center + 1.5f)).let { it * it }).coerceIn(0.08f, 1f)
-            val width = (size.width * envelope * (0.2f + 0.8f * shown[row])).coerceIn(lineHeight, size.width)
+        val count = VisualizerShape.size
+        //Bars and gaps of the same width
+        val barWidth = size.width / (count * 2 - 1)
+        val maxHeight = size.height * 0.45f
+        for (bar in 0 until count) {
+            //The static level shows the pattern as is, louder audio makes the bars taller
+            val shape = VisualizerShape[bar] + (shown[bar] - STATIC_LEVEL) * 1.2f
+            val height = barWidth + (maxHeight - barWidth) * shape.coerceIn(0f, 1f)
             drawRoundRect(
                 color = color,
-                topLeft = Offset((size.width - width) / 2f, row * (lineHeight + gap)),
-                size = Size(width, lineHeight),
-                cornerRadius = CornerRadius(lineHeight / 2f)
+                topLeft = Offset(bar * barWidth * 2, (size.height - height) / 2f),
+                size = Size(barWidth, height),
+                cornerRadius = CornerRadius(barWidth / 2f)
             )
         }
     }
@@ -532,7 +535,7 @@ private fun SeekBar(
     modifier: Modifier = Modifier
 ) {
     val accent = mediaAccent
-    val track = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.2f)
+    val track = onCardColor().copy(alpha = 0.2f)
     var latest by remember { mutableStateOf(0f) }
 
     Box(
@@ -584,25 +587,8 @@ private fun MusicControls(music: MusicState) {
     Row(
         modifier = Modifier.fillMaxWidth(),
         verticalAlignment = Alignment.CenterVertically,
-        horizontalArrangement = Arrangement.SpaceBetween
+        horizontalArrangement = Arrangement.SpaceEvenly
     ) {
-        //Loop: highlighted while any repeat mode is on, the icon tells all from one
-        IconButton(
-            onClick = { MusicManager.toggleRepeat() },
-            enabled = ready && music.canRepeat,
-            colors = IconButtonDefaults.iconButtonColors(
-                containerColor = if (music.repeatActive) accent.copy(alpha = 0.22f) else Color.Transparent
-            )
-        ) {
-            Icon(
-                painter = painterResource(
-                    if (music.repeat == MusicRepeat.ONE) R.drawable.ic_music_repeat_one else R.drawable.ic_music_repeat
-                ),
-                contentDescription = stringResource(R.string.music_card_repeat),
-                tint = if (music.repeatActive) accent else LocalContentColorAlpha()
-            )
-        }
-
         IconButton(
             onClick = { MusicManager.previous() },
             enabled = ready && music.canPrevious
@@ -674,15 +660,8 @@ private fun MusicControls(music: MusicState) {
                 contentDescription = stringResource(R.string.music_card_next)
             )
         }
-
-        //Keeps the play button centered
-        Spacer(modifier = Modifier.size(48.dp))
     }
 }
-
-@Composable
-private fun LocalContentColorAlpha(): Color =
-    androidx.compose.material3.LocalContentColor.current.copy(alpha = 0.75f)
 
 private fun formatTime(ms: Long): String {
     val totalSeconds = (ms.coerceAtLeast(0L) / 1000L).toInt()

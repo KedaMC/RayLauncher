@@ -131,12 +131,6 @@ class ObservableNormalData(data: NormalData) : ObservableWidget() {
         return !isSwipple || !(isSwipple && isPenetrable)
     }
 
-    override fun canProcess(): Boolean {
-        //作为特性存在，筛除即可穿透又可滑动的按钮
-        //因为我发现我怎么都修不好:(
-        return isPenetrable && isSwipple
-    }
-
     override fun onTouchEvent(
         eventHandler: EventHandler,
         allLayers: List<ObservableControlLayer>,

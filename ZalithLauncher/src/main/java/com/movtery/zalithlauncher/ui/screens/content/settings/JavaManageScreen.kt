@@ -70,7 +70,6 @@ import com.movtery.zalithlauncher.game.launch.executeJarWithUri
 import com.movtery.zalithlauncher.game.multirt.Runtime
 import com.movtery.zalithlauncher.game.multirt.RuntimesManager
 import com.movtery.zalithlauncher.path.PathManager
-import com.movtery.zalithlauncher.setting.AllSettings
 import com.movtery.zalithlauncher.ui.AndroidStringText
 import com.movtery.zalithlauncher.ui.androidText
 import com.movtery.zalithlauncher.ui.base.BaseScreen
@@ -162,7 +161,6 @@ fun JavaManageScreen(
             position = CardPosition.Single
         ) {
             //Same colours as the About page: flat header on the glass card, buttons use itemColor
-            val buttonColor = itemColor()
             CardTitleLayout(flatUnderGlass = true) {
                 Row(
                     modifier = Modifier
@@ -175,7 +173,6 @@ fun JavaManageScreen(
                         painter = painterResource(R.drawable.ic_refresh),
                         contentDescription = stringResource(R.string.generic_refresh),
                         text = stringResource(R.string.generic_refresh),
-                        glassColor = buttonColor,
                     )
                     ImportMultipleFileButton(
                         extension = "xz",
@@ -189,7 +186,6 @@ fun JavaManageScreen(
                                 )
                             }
                         },
-                        glassColor = buttonColor
                     )
                     ImportSingleFileButton(
                         extension = "jar",
@@ -215,15 +211,13 @@ fun JavaManageScreen(
                                         return@ImportSingleFileButton
                                     }
                                     (context as? Activity)?.let { activity ->
-                                        val jreName = AllSettings.javaRuntime.takeIf { AllSettings.autoPickJavaRuntime.getValue() }?.getValue()
-                                        executeJarWithUri(activity, uri, jreName)
+                                        executeJarWithUri(activity, uri)
                                     }
                                 }
                             }
                         },
                         painter = painterResource(R.drawable.ic_terminal_outlined),
                         text = stringResource(R.string.execute_jar_title),
-                        glassColor = buttonColor
                     )
                 }
             }
@@ -438,9 +432,8 @@ private fun JavaRuntimeItem(
                 }
             }
             if (onDeleteClick != null) {
+                //Launcher runtimes can be removed too, they are downloaded again when needed
                 IconButton(
-                    //内置环境（未损坏）无法删除
-                    enabled = !runtime.isProvidedByLauncher || !runtime.isCompatible(),
                     onClick = onDeleteClick
                 ) {
                     Icon(
