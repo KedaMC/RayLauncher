@@ -13,6 +13,10 @@
     @androidx.room.* <methods>;
 }
 
+# FPS meter: Shizuku starts the user service by its class name
+-keep class com.movtery.zalithlauncher.fpsmeter.HardwareStatsService { *; }
+-keep class com.movtery.zalithlauncher.fpsmeter.IHardwareStatsService* { *; }
+
 # SDL
 -keep class org.libsdl.app.** { *; }
 

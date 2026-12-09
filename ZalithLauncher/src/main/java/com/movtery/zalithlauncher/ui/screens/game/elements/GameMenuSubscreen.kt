@@ -64,11 +64,11 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import com.movtery.zalithlauncher.R
+import com.movtery.zalithlauncher.fpsmeter.FpsMeterMenu
 import com.movtery.zalithlauncher.game.sdl.SdlBridge
 import com.movtery.zalithlauncher.recorder.RecorderController
 import com.movtery.zalithlauncher.recorder.RecorderService
 import com.movtery.zalithlauncher.setting.AllSettings
-import com.movtery.zalithlauncher.setting.enums.FpsDisplayMode
 import com.movtery.zalithlauncher.setting.enums.GestureActionType
 import com.movtery.zalithlauncher.setting.enums.MouseControlMode
 import com.movtery.zalithlauncher.setting.enums.MouseTouchBlockMode
@@ -105,6 +105,8 @@ private val controlTabs = listOf(
     IconTab(R.drawable.ic_touch_app_filled),
     //录制（Lite 新增）
     IconTab(R.drawable.ic_movie_filled),
+    //FPS meter
+    IconTab(R.drawable.ic_speed_filled),
 )
 
 @Composable
@@ -181,6 +183,11 @@ fun GameMenuSubscreen(
                             modifier = Modifier.fillMaxSize(),
                             closeScreen = closeScreen,
                             onShowToast = onShowToast
+                        )
+                        4 -> FpsMeterMenu(
+                            modifier = Modifier.fillMaxSize(),
+                            color = cardColor(false),
+                            contentColor = onCardColor()
                         )
                     }
                 }
@@ -281,46 +288,6 @@ private fun GameActionContent(
                     AllSettings.menuBallOpacity.save(value)
                 },
                 suffix = "%",
-                color = color,
-                contentColor = contentColor,
-                enabled = AllSettings.showMenuBall.state
-            )
-        }
-        //帧率显示
-        item {
-            MenuSwitchButton(
-                modifier = Modifier.fillMaxWidth(),
-                text = stringResource(R.string.game_menu_option_switch_fps),
-                switch = AllSettings.showFPS.state,
-                onSwitch = { AllSettings.showFPS.save(it) },
-                color = color,
-                contentColor = contentColor,
-                enabled = AllSettings.showMenuBall.state
-            )
-        }
-        //帧率显示模式
-        item {
-            MenuListLayout(
-                modifier = Modifier.fillMaxWidth(),
-                title = stringResource(R.string.game_menu_option_fps_display_mode),
-                items = FpsDisplayMode.entries,
-                currentItem = AllSettings.fpsDisplayMode.state,
-                onItemChange = { mode ->
-                    AllSettings.fpsDisplayMode.save(mode)
-                },
-                getItemText = { stringResource(it.nameRes) },
-                color = color,
-                contentColor = contentColor,
-                enabled = AllSettings.showMenuBall.state && AllSettings.showFPS.state
-            )
-        }
-        //内存显示
-        item {
-            MenuSwitchButton(
-                modifier = Modifier.fillMaxWidth(),
-                text = stringResource(R.string.game_menu_option_switch_memory),
-                switch = AllSettings.showMemory.state,
-                onSwitch = { AllSettings.showMemory.save(it) },
                 color = color,
                 contentColor = contentColor,
                 enabled = AllSettings.showMenuBall.state

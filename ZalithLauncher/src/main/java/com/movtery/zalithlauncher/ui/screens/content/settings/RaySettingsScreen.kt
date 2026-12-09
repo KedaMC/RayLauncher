@@ -95,6 +95,14 @@ fun RaySettingsScreen(
             contentPadding = PaddingValues(all = 12.dp)
         ) {
             animatedItem { ctx ->
+                ShizukuSettings(
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .animated(ctx)
+                )
+            }
+
+            animatedItem { ctx ->
                 SettingsCardColumn(
                     modifier = Modifier
                         .fillMaxWidth()
@@ -147,6 +155,52 @@ fun RaySettingsScreen(
                 )
             }
         }
+    }
+}
+
+/** Shizuku permission, used by the FPS meter and the background music */
+@Composable
+private fun ShizukuSettings(modifier: Modifier = Modifier) {
+    val context = LocalContext.current
+    val lifecycleOwner = LocalLifecycleOwner.current
+
+    var state by remember { mutableStateOf(ShizukuAccess.state(context)) }
+    DisposableEffect(lifecycleOwner) {
+        val observer = LifecycleEventObserver { _, event ->
+            if (event == Lifecycle.Event.ON_RESUME) state = ShizukuAccess.state(context)
+        }
+        lifecycleOwner.lifecycle.addObserver(observer)
+        //Shizuku can start, stop or answer the permission dialog while this screen is open
+        val subscription = ShizukuAccess.subscribe { state = ShizukuAccess.state(context) }
+        onDispose {
+            lifecycleOwner.lifecycle.removeObserver(observer)
+            subscription.close()
+        }
+    }
+
+    val status = stringResource(
+        when (state) {
+            ShizukuState.NOT_INSTALLED -> R.string.settings_ray_shizuku_not_installed
+            ShizukuState.NOT_RUNNING -> R.string.settings_ray_shizuku_not_running
+            ShizukuState.PERMISSION_NEEDED -> R.string.settings_ray_shizuku_permission
+            ShizukuState.GRANTED -> R.string.settings_ray_shizuku_granted
+        }
+    )
+
+    SettingsCardColumn(modifier = modifier) {
+        SettingsCard(
+            modifier = Modifier.fillMaxWidth(),
+            position = CardPosition.Single,
+            title = stringResource(R.string.settings_ray_shizuku_title),
+            summary = stringResource(R.string.settings_ray_shizuku_summary) + "\n" + status,
+            onClick = {
+                if (state == ShizukuState.PERMISSION_NEEDED) {
+                    ShizukuAccess.requestPermission(context)
+                } else {
+                    ShizukuAccess.openShizuku(context)
+                }
+            }
+        )
     }
 }
 
@@ -245,21 +299,16 @@ private fun MusicSettings(modifier: Modifier = Modifier) {
     val source = AllSettings.musicCardSource.state
 
     //Permissions are granted outside of the app, so they are read again when the user comes back
-    var shizukuState by remember { mutableStateOf(ShizukuAccess.state(context)) }
     var recordAudio by remember { mutableStateOf(hasRecordAudioPermission(context)) }
     DisposableEffect(lifecycleOwner) {
         val observer = LifecycleEventObserver { _, event ->
             if (event == Lifecycle.Event.ON_RESUME) {
-                shizukuState = ShizukuAccess.state(context)
                 recordAudio = hasRecordAudioPermission(context)
             }
         }
         lifecycleOwner.lifecycle.addObserver(observer)
-        //Shizuku can start, stop or answer the permission dialog while this screen is open
-        val subscription = ShizukuAccess.subscribe { shizukuState = ShizukuAccess.state(context) }
         onDispose {
             lifecycleOwner.lifecycle.removeObserver(observer)
-            subscription.close()
         }
     }
 
@@ -308,7 +357,10 @@ private fun MusicSettings(modifier: Modifier = Modifier) {
                     title = stringResource(R.string.settings_launcher_music_import),
                     summary = stringResource(R.string.settings_launcher_music_import_summary),
                     enabled = hasCard,
-                    onClick = { audioPicker.launch(arrayOf("audio/*")) }
+                    onClick = { audioPicker.launch(
+                        //Some file providers do not report FLAC as an audio type
+                        arrayOf("audio/*", "application/flac", "application/x-flac", "application/octet-stream")
+                    ) }
                 )
                 SettingsCard(
                     modifier = Modifier.fillMaxWidth(),
@@ -324,27 +376,6 @@ private fun MusicSettings(modifier: Modifier = Modifier) {
                 )
             }
             MusicSourceType.BACKGROUND -> {
-                SettingsCard(
-                    modifier = Modifier.fillMaxWidth(),
-                    position = CardPosition.Middle,
-                    title = stringResource(R.string.settings_launcher_music_shizuku),
-                    summary = stringResource(
-                        when (shizukuState) {
-                            ShizukuState.NOT_INSTALLED -> R.string.settings_launcher_music_shizuku_not_installed
-                            ShizukuState.NOT_RUNNING -> R.string.settings_launcher_music_shizuku_not_running
-                            ShizukuState.PERMISSION_NEEDED -> R.string.settings_launcher_music_shizuku_permission
-                            ShizukuState.GRANTED -> R.string.settings_launcher_music_shizuku_granted
-                        }
-                    ),
-                    enabled = hasCard,
-                    onClick = {
-                        if (shizukuState == ShizukuState.PERMISSION_NEEDED) {
-                            ShizukuAccess.requestPermission(context)
-                        } else {
-                            ShizukuAccess.openShizuku(context)
-                        }
-                    }
-                )
                 SettingsCard(
                     modifier = Modifier.fillMaxWidth(),
                     position = CardPosition.Middle,

@@ -59,6 +59,7 @@ object JreInstaller {
             val installed = RuntimesManager.loadInternalRuntimeVersion(jre.jreName)
             if (installed == release.version) return@withLock
 
+            Logger.info(TAG, "Installing ${jre.jreName}: installed version $installed, required ${release.version}")
             try {
                 install(jre, release, task)
             } catch (e: CancellationException) {
@@ -109,8 +110,13 @@ object JreInstaller {
     suspend fun ensureForLaunch(version: Version, manifest: GameManifest, task: Task? = null) {
         val versionRuntime = version.getJavaRuntime()
         if (versionRuntime.isNotEmpty()) {
-            findByName(versionRuntime)?.let { ensure(it, task) }
-            return
+            val jre = findByName(versionRuntime)
+            if (jre != null) {
+                ensure(jre, task)
+                return
+            }
+            //A broken or removed custom runtime falls back to the global selection
+            if (RuntimesManager.isRuntimeExists(versionRuntime)) return
         }
 
         val globalRuntime = AllSettings.javaRuntime.getValue()

@@ -195,6 +195,7 @@ private class SearchScreenViewModel(
             runCatching {
                 MinecraftVersions.refreshVersions(force = false)
             }.onFailure {
+                if (it is CancellationException) throw it
                 Logger.warning(TAG, "Failed to refresh Minecraft versions")
             }
         }

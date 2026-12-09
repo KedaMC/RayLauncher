@@ -18,6 +18,7 @@
 
 package com.movtery.zalithlauncher.ui.screens.content.settings
 
+import com.movtery.zalithlauncher.ui.theme.onCardColor
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
@@ -49,14 +50,11 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.Shape
 import androidx.compose.ui.graphics.painter.Painter
 import androidx.compose.ui.layout.ContentScale
-import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.style.TextDecoration
 import androidx.compose.ui.unit.IntOffset
 import androidx.compose.ui.unit.dp
-import coil3.compose.AsyncImage
-import coil3.request.ImageRequest
 import com.movtery.zalithlauncher.BuildConfig
 import com.movtery.zalithlauncher.BuildKeys
 import com.movtery.zalithlauncher.R
@@ -76,6 +74,8 @@ import com.movtery.zalithlauncher.ui.components.LiquidGlassSurface
 import com.movtery.zalithlauncher.ui.components.ScalingActionButton
 import com.movtery.zalithlauncher.ui.components.liquidGlassBackdrop
 import com.movtery.zalithlauncher.ui.components.CardTitleLayout
+import com.movtery.zalithlauncher.ui.components.LocalImage
+import com.movtery.zalithlauncher.ui.components.rememberLocalImageModel
 import com.movtery.zalithlauncher.ui.screens.NestedNavKey
 import com.movtery.zalithlauncher.ui.screens.NormalNavKey
 import com.movtery.zalithlauncher.ui.screens.TitledNavKey
@@ -199,22 +199,6 @@ fun AboutInfoScreen(
 
             //Section 1: acknowledgements
             title("ack_title", 1) { stringResource(R.string.about_acknowledgements_title) }
-            row("ack_bangbang93", 1) { modifier, position ->
-                ButtonIconItem(
-                    modifier = modifier,
-                    position = position,
-                    icon = painterResource(R.drawable.img_avatar_bangbang93),
-                    title = "bangbang93",
-                    text = stringResource(R.string.about_acknowledgements_bangbang93_text, BuildKeys.LAUNCHER_SHORT_NAME),
-                    button = {
-                        ScalingActionButton(
-                            onClick = { openLink("https://ifdian.net/a/bangbang93") }
-                        ) {
-                            Text(text = stringResource(R.string.about_sponsor))
-                        }
-                    }
-                )
-            }
             row("ack_fcl", 1) { modifier, position ->
                 LinkIconItem(
                     modifier = modifier,
@@ -235,22 +219,6 @@ fun AboutInfoScreen(
                     text = stringResource(R.string.about_acknowledgements_hmcl_text, BuildKeys.LAUNCHER_SHORT_NAME),
                     openLicense = { openLicense(R.raw.hmcl_license) },
                     openLink = { openLink("https://github.com/HMCL-dev/HMCL") }
-                )
-            }
-            row("ack_mcim", 1) { modifier, position ->
-                ButtonIconItem(
-                    modifier = modifier,
-                    position = position,
-                    icon = painterResource(R.drawable.img_avatar_mcim),
-                    title = "mcmod-info-mirror",
-                    text = stringResource(R.string.about_acknowledgements_mcim_text, BuildKeys.LAUNCHER_SHORT_NAME),
-                    button = {
-                        ScalingActionButton(
-                            onClick = { openLink("https://www.mcimirror.top/sponsor") }
-                        ) {
-                            Text(text = stringResource(R.string.about_sponsor))
-                        }
-                    }
                 )
             }
             row("ack_pcl2", 1) { modifier, position ->
@@ -344,7 +312,7 @@ private fun SectionTitleCard(
                 .padding(all = 16.dp),
             text = title,
             style = MaterialTheme.typography.titleSmall,
-            color = MaterialTheme.colorScheme.onSurface
+            color = onCardColor()
         )
     }
 }
@@ -535,7 +503,6 @@ private fun PluginInfoItem(
         contentColor = contentColor,
         shape = shape
     ) {
-        val context = LocalContext.current
         Row(
             modifier = Modifier
                 .padding(all = 12.dp)
@@ -543,18 +510,13 @@ private fun PluginInfoItem(
             horizontalArrangement = Arrangement.spacedBy(12.dp)
         ) {
             val iconFile = appCacheIcon(apkPlugin.packageName)
-            if (iconFile.exists()) {
-                val model = remember(context, iconFile) {
-                    ImageRequest.Builder(context)
-                        .data(iconFile)
-                        .build()
-                }
-                AsyncImage(
+            val iconModel = rememberLocalImageModel(iconFile)
+            if (iconModel != null) {
+                LocalImage(
                     modifier = Modifier
                         .size(34.dp)
                         .clip(shape = RoundedCornerShape(8.dp)),
-                    model = model,
-                    contentDescription = null,
+                    model = iconModel,
                     contentScale = ContentScale.Fit
                 )
             } else {

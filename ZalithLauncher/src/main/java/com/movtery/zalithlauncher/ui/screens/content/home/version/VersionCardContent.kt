@@ -18,6 +18,7 @@
 
 package com.movtery.zalithlauncher.ui.screens.content.home.version
 
+import com.movtery.zalithlauncher.ui.theme.onCardColor
 import androidx.compose.foundation.basicMarquee
 import androidx.compose.foundation.gestures.awaitEachGesture
 import androidx.compose.foundation.gestures.awaitFirstDown
@@ -34,9 +35,6 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.shape.CircleShape
-import androidx.compose.ui.graphics.Shape
-import androidx.compose.material3.ButtonDefaults
-import androidx.compose.foundation.layout.RowScope
 import com.movtery.zalithlauncher.ui.components.Button
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
@@ -68,10 +66,9 @@ import com.movtery.cardgrid.model.CardState
 import com.movtery.zalithlauncher.R
 import com.movtery.zalithlauncher.game.version.installed.Version
 import com.movtery.zalithlauncher.ui.components.LittleTextLabel
-import com.movtery.zalithlauncher.ui.components.ScalingActionButton
+import com.movtery.zalithlauncher.ui.components.MarqueeText
 import com.movtery.zalithlauncher.ui.components.LiquidGlassSurface
 import com.movtery.zalithlauncher.ui.components.liquidGlassBackdrop
-import com.movtery.zalithlauncher.ui.components.liquidGlassPressAnimation
 import com.movtery.zalithlauncher.ui.screens.content.elements.VersionIconImage
 import com.movtery.zalithlauncher.ui.screens.content.home.CardIconShape
 
@@ -107,68 +104,66 @@ fun CardState.VersionCardContent(cardId: String) {
     val showDetails = sizeClass.height >= CardSizeClass.MEDIUM
     val iconSize = iconSizeFor(sizeClass)
 
-    val glassBackdrop = liquidGlassBackdrop()
-    Box(
-        modifier = Modifier
-            .fillMaxSize()
-            .liquidGlassPressAnimation(enabled = glassBackdrop != null)
-            .homeCardTap {
-                if (currentInteraction == CardInteraction.Idle) {
-                    currentVersion?.let(onOpenSettings)
-                }
-            }
-    ) {
-        if (glassBackdrop != null) {
+    //The card container stacks its children in a column, so the glass and the content share one box
+    Box(modifier = Modifier.fillMaxSize()) {
+        //Liquid Glass: the same surface the other home cards draw behind their content
+        liquidGlassBackdrop()?.let { backdrop ->
             LiquidGlassSurface(
-                backdrop = glassBackdrop,
+                backdrop = backdrop,
                 shape = MaterialTheme.shapes.large,
                 modifier = Modifier.fillMaxSize(),
                 containerColor = MaterialTheme.colorScheme.surface,
-                contentColor = MaterialTheme.colorScheme.onSurface,
+                contentColor = onCardColor(),
                 blurRadius = 10.dp
             ) {}
         }
+
         Box(
             modifier = Modifier
                 .fillMaxSize()
+                .homeCardTap {
+                    if (currentInteraction == CardInteraction.Idle) {
+                        currentVersion?.let(onOpenSettings)
+                    }
+                }
                 .padding(12.dp)
         ) {
             when {
                 sizeClass.width >= CardSizeClass.MEDIUM &&
-                    sizeClass.height >= CardSizeClass.LARGE -> TallContent(
-                card = card,
-                version = version,
-                iconSize = enlargedIconSize(sizeClass.width),
-                spanHeight = spanHeight,
-                showDetails = showDetails
-            ) {
-                if (version != null) TextLaunchButton(version)
-            }
-            sizeClass.width <= CardSizeClass.SMALL &&
-                    sizeClass.height > CardSizeClass.SMALL -> TallContent(
-                card = card,
-                version = version,
-                iconSize = enlargedIconSize(sizeClass.height),
-                spanHeight = spanHeight,
-                showDetails = showDetails
-            ) {
-                if (version != null) {
-                    CompactLaunchButton(
-                        version = version,
-                        modifier = Modifier
-                            .fillMaxWidth()
-                            .height(30.dp)
-                    )
+                        sizeClass.height >= CardSizeClass.LARGE -> TallContent(
+                    card = card,
+                    version = version,
+                    iconSize = enlargedIconSize(sizeClass.width),
+                    spanHeight = spanHeight,
+                    showDetails = showDetails
+                ) {
+                    if (version != null) TextLaunchButton(version)
                 }
-            }
-            else -> RowContent(
-                card = card,
-                version = version,
-                iconSize = iconSize,
-                showDetails = showDetails,
-                textButton = sizeClass.width >= CardSizeClass.LARGE,
-                spacing = if (sizeClass.width <= CardSizeClass.SMALL) 6.dp else 12.dp
-            )
+                sizeClass.width <= CardSizeClass.SMALL &&
+                        sizeClass.height > CardSizeClass.SMALL -> TallContent(
+                    card = card,
+                    version = version,
+                    iconSize = enlargedIconSize(sizeClass.height),
+                    spanHeight = spanHeight,
+                    showDetails = showDetails
+                ) {
+                    if (version != null) {
+                        CompactLaunchButton(
+                            version = version,
+                            modifier = Modifier
+                                .fillMaxWidth()
+                                .height(30.dp)
+                        )
+                    }
+                }
+                else -> RowContent(
+                    card = card,
+                    version = version,
+                    iconSize = iconSize,
+                    showDetails = showDetails,
+                    textButton = sizeClass.width >= CardSizeClass.LARGE,
+                    spacing = if (sizeClass.width <= CardSizeClass.SMALL) 6.dp else 12.dp
+                )
             }
         }
     }
@@ -342,11 +337,8 @@ private fun CardNameText(
     version: Version?
 ) {
     card?.record?.versionName?.let { name ->
-        Text(
-            modifier = modifier
-                .basicMarquee(iterations = Int.MAX_VALUE)
-                .then(if (version == null) Modifier.alpha(0.55f) else Modifier),
-            maxLines = 1,
+        MarqueeText(
+            modifier = modifier.let { if (version == null) it.alpha(0.55f) else it },
             text = name,
             style = MaterialTheme.typography.labelLarge
         )
@@ -443,39 +435,11 @@ private fun CardTexts(
     }
 }
 
-/** Press-scaling button under Liquid Glass; the stock M3 [Button] otherwise */
-@Composable
-private fun LaunchButton(
-    onClick: () -> Unit,
-    modifier: Modifier = Modifier,
-    shape: Shape = ButtonDefaults.shape,
-    contentPadding: PaddingValues = ButtonDefaults.ContentPadding,
-    content: @Composable RowScope.() -> Unit
-) {
-    if (liquidGlassBackdrop() != null) {
-        ScalingActionButton(
-            onClick = onClick,
-            modifier = modifier,
-            shape = shape,
-            contentPadding = contentPadding,
-            content = content
-        )
-    } else {
-        Button(
-            onClick = onClick,
-            modifier = modifier,
-            shape = shape,
-            contentPadding = contentPadding,
-            content = content
-        )
-    }
-}
-
 /** 带文字的启动按钮 */
 @Composable
 private fun TextLaunchButton(version: Version, modifier: Modifier = Modifier) {
     val onLaunch = LocalHomeCardLauncher.current
-    LaunchButton(onClick = { onLaunch(version) }, modifier = modifier) {
+    Button(onClick = { onLaunch(version) }, modifier = modifier) {
         Icon(
             modifier = Modifier.size(16.dp),
             painter = painterResource(R.drawable.ic_play_arrow_filled),
@@ -492,7 +456,7 @@ private fun TextLaunchButton(version: Version, modifier: Modifier = Modifier) {
 @Composable
 private fun CompactLaunchButton(version: Version, modifier: Modifier = Modifier) {
     val onLaunch = LocalHomeCardLauncher.current
-    LaunchButton(
+    Button(
         onClick = { onLaunch(version) },
         modifier = modifier,
         contentPadding = PaddingValues(horizontal = 8.dp, vertical = 2.dp)
@@ -514,7 +478,7 @@ private fun CompactLaunchButton(version: Version, modifier: Modifier = Modifier)
 @Composable
 private fun IconLaunchButton(version: Version, modifier: Modifier = Modifier) {
     val onLaunch = LocalHomeCardLauncher.current
-    LaunchButton(
+    Button(
         onClick = { onLaunch(version) },
         modifier = modifier,
         shape = CircleShape,

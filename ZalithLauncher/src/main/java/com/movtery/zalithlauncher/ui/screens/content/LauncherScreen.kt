@@ -177,22 +177,24 @@ fun LauncherScreen(
 
 /**
  * The launch card (account, version, launch button). It is a regular home grid card:
- * it can be placed anywhere, resized and pushed around like the others, but never deleted.
+ * it can be placed anywhere, resized and pushed around, but never deleted.
  */
 @Composable
 fun CardState.LaunchCardContent(cardId: String) {
     val actions = LocalLaunchCardActions.current ?: return
     val account by AccountsManager.currentAccountFlow.collectAsStateWithLifecycle()
 
-    //The panel always fills the card box, so it lines up with the other cards of the same height
-    LauncherPanel(
-        modifier = Modifier.fillMaxSize(),
-        account = account,
-        onLaunchGame = actions.onLaunchGame,
-        toAccountManageScreen = actions.toAccountManageScreen,
-        toVersionManageScreen = actions.toVersionManageScreen,
-        toVersionSettingsScreen = actions.toVersionSettingsScreen
-    )
+    //The panel fills the whole card box, the launch button takes any extra height
+    Box(modifier = Modifier.fillMaxSize()) {
+        LauncherPanel(
+            modifier = Modifier.fillMaxSize(),
+            account = account,
+            onLaunchGame = actions.onLaunchGame,
+            toAccountManageScreen = actions.toAccountManageScreen,
+            toVersionManageScreen = actions.toVersionManageScreen,
+            toVersionSettingsScreen = actions.toVersionSettingsScreen
+        )
+    }
 }
 
 @Composable
@@ -249,8 +251,7 @@ private fun PanelInnerCard(
             .then(background)
             .then(
                 if (onClick != null) Modifier.clickable(role = Role.Button, onClick = onClick) else Modifier
-            ),
-        contentAlignment = Alignment.CenterStart
+            )
     ) {
         content()
     }
@@ -286,7 +287,7 @@ private fun AccountCard(
         Row(
             modifier = Modifier
                 .fillMaxWidth()
-                .padding(horizontal = 8.dp),
+                .padding(horizontal = 8.dp, vertical = 6.dp),
             verticalAlignment = Alignment.CenterVertically,
             horizontalArrangement = Arrangement.spacedBy(10.dp)
         ) {
@@ -362,12 +363,12 @@ private fun InstanceCard(
     var showList by remember { mutableStateOf(false) }
     var versionManagerRow by remember { mutableStateOf<LayoutCoordinates?>(null) }
 
-    Box(modifier = modifier.fillMaxWidth(), propagateMinConstraints = true) {
+    Box(modifier = modifier.fillMaxWidth()) {
         PanelInnerCard(modifier = Modifier.fillMaxWidth()) {
             Row(
                 modifier = Modifier
                     .fillMaxWidth()
-                    .padding(horizontal = 4.dp),
+                    .padding(horizontal = 4.dp, vertical = 2.dp),
                 verticalAlignment = Alignment.CenterVertically
             ) {
                 Box(
@@ -464,11 +465,11 @@ private fun LaunchButton(
         modifier = modifier.fillMaxWidth(),
         shape = PanelInnerShape,
         elevation = ButtonDefaults.buttonElevation(defaultElevation = 0.dp, pressedElevation = 0.dp, focusedElevation = 0.dp, hoveredElevation = 0.dp),
-        contentPadding = PaddingValues(horizontal = 16.dp),
+        contentPadding = PaddingValues(horizontal = 16.dp, vertical = 10.dp),
         onClick = { onLaunchGame(null) },
         content = {
             if (launchGlass) {
-                Box(modifier = Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
+                Box(modifier = Modifier.fillMaxWidth(), contentAlignment = Alignment.Center) {
                     MarqueeText(text = stringResource(R.string.main_launch_game), style = textStyle)
                 }
             } else {
@@ -495,7 +496,6 @@ private fun LauncherPanel(
         shape = MaterialTheme.shapes.extraLarge,
         liquidGlass = true
     ) {
-        //The three rows share the height of the card
         Column(
             modifier = Modifier
                 .fillMaxSize()
@@ -503,16 +503,15 @@ private fun LauncherPanel(
             verticalArrangement = Arrangement.spacedBy(PanelSpacing)
         ) {
             AccountCard(
-                modifier = Modifier.weight(1f),
                 account = account,
                 onClick = toAccountManageScreen
             )
             InstanceCard(
-                modifier = Modifier.weight(1f),
                 onLaunchGame = onLaunchGame,
                 toVersionManageScreen = toVersionManageScreen,
                 toVersionSettingsScreen = toVersionSettingsScreen
             )
+            //The button takes the remaining height, so no gap is left above it
             LaunchButton(
                 modifier = Modifier.weight(1f),
                 onLaunchGame = onLaunchGame
@@ -545,7 +544,7 @@ private fun VersionManagerLayout(
                 onLongClick = {
                     if (version != null) openListMenu()
                 }
-            ).padding(horizontal = 4.dp),
+            ).padding(PaddingValues(all = 4.dp)),
         verticalAlignment = Alignment.CenterVertically
     ) {
         if (isRefreshing) {
@@ -579,7 +578,7 @@ private fun VersionManagerLayout(
             } else {
                 Column(
                     modifier = Modifier.weight(1f),
-                    verticalArrangement = Arrangement.Center
+                    verticalArrangement = Arrangement.spacedBy(2.dp)
                 ) {
                     Text(
                         modifier = Modifier.basicMarquee(iterations = Int.MAX_VALUE),

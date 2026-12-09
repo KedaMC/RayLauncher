@@ -50,8 +50,6 @@ internal class ExternalMusicSource(
     private var controller: MediaController? = null
     private val iconCache = HashMap<String, Pair<String, Bitmap?>>()
 
-    /** The repeat custom action of the source app has no readable state, so the toggle is tracked here */
-    private var repeatToggled = false
 
     private val sessionsListener = MediaSessionManager.OnActiveSessionsChangedListener { list ->
         selectController(list.orEmpty())
@@ -112,7 +110,6 @@ internal class ExternalMusicSource(
             controller?.unregisterCallback(callback)
             controller = chosen
             chosen?.registerCallback(callback)
-            repeatToggled = false
         }
         onChanged()
     }
@@ -144,7 +141,6 @@ internal class ExternalMusicSource(
             ?: metadata?.getString(MediaMetadata.METADATA_KEY_DISPLAY_SUBTITLE).orEmpty()
         val album = metadata?.getString(MediaMetadata.METADATA_KEY_ALBUM).orEmpty()
 
-        val repeatAction = findRepeatAction(playback)
         val speed = playback?.playbackSpeed ?: 0f
         val moving = state == PlaybackState.STATE_PLAYING
 
@@ -163,21 +159,13 @@ internal class ExternalMusicSource(
                 ?: android.os.SystemClock.elapsedRealtime(),
             playbackSpeed = if (moving) (if (speed > 0f) speed else 1f) else 0f,
             durationMs = metadata?.getLong(MediaMetadata.METADATA_KEY_DURATION)?.coerceAtLeast(0L) ?: 0L,
-            repeat = if (repeatToggled) MusicRepeat.ALL else MusicRepeat.OFF,
             canPlayPause = actions and (PlaybackState.ACTION_PLAY or PlaybackState.ACTION_PAUSE or
                     PlaybackState.ACTION_PLAY_PAUSE) != 0L,
             canPrevious = actions and PlaybackState.ACTION_SKIP_TO_PREVIOUS != 0L,
             canNext = actions and PlaybackState.ACTION_SKIP_TO_NEXT != 0L,
-            canSeek = actions and PlaybackState.ACTION_SEEK_TO != 0L,
-            canRepeat = repeatAction != null
+            canSeek = actions and PlaybackState.ACTION_SEEK_TO != 0L
         )
     }
-
-    private fun findRepeatAction(playback: PlaybackState?): PlaybackState.CustomAction? =
-        playback?.customActions?.firstOrNull { action ->
-            action.action.contains("repeat", ignoreCase = true) ||
-                    action.action.contains("loop", ignoreCase = true)
-        }
 
     private fun artworkOf(metadata: MediaMetadata?): MusicArtwork? {
         if (metadata == null) return null
@@ -225,14 +213,6 @@ internal class ExternalMusicSource(
 
     fun seekTo(positionMs: Long) {
         controller?.transportControls?.seekTo(positionMs)
-    }
-
-    fun toggleRepeat() {
-        val c = controller ?: return
-        val action = findRepeatAction(c.playbackState) ?: return
-        c.transportControls.sendCustomAction(action, null)
-        repeatToggled = !repeatToggled
-        onChanged()
     }
 
     fun openSourceApp() {

@@ -20,15 +20,10 @@ package com.movtery.zalithlauncher.game.download.game.optifine
 
 import com.movtery.zalithlauncher.R
 import com.movtery.zalithlauncher.coroutine.Task
-import com.movtery.zalithlauncher.game.addons.mirror.MirrorSource
-import com.movtery.zalithlauncher.game.addons.mirror.SourceType
-import com.movtery.zalithlauncher.game.addons.mirror.orderedByGameSourcePreference
-import com.movtery.zalithlauncher.game.addons.mirror.runMirrorable
 import com.movtery.zalithlauncher.game.addons.modloader.ModLoader
 import com.movtery.zalithlauncher.game.addons.modloader.optifine.OptiFineVersion
 import com.movtery.zalithlauncher.game.addons.modloader.optifine.OptiFineVersions
 import com.movtery.zalithlauncher.ui.androidText
-import com.movtery.zalithlauncher.utils.isChinaMainland
 import com.movtery.zalithlauncher.utils.network.downloadFile
 import com.movtery.zalithlauncher.utils.network.withSpeedReport
 import kotlinx.coroutines.Dispatchers
@@ -56,7 +51,7 @@ fun getOptiFineDownloadTask(
             task.updateMessage(androidText(
                 R.string.download_game_install_optifine_fetch_download_url, optifine.realVersion
             ))
-            val optifineUrl = getOFUrlMirrorable(optifine)
+            val optifineUrl = fetchOptiFineDownloadUrl(optifine)
 
             task.updateProgress(-1f)
             task.updateMessage(androidText(
@@ -91,7 +86,7 @@ fun getOptiFineModsDownloadTask(
             task.updateMessage(androidText(
                 R.string.download_game_install_optifine_fetch_download_url, optifine.realVersion
             ))
-            val optifineUrl = getOFUrlMirrorable(optifine)
+            val optifineUrl = fetchOptiFineDownloadUrl(optifine)
 
             //开始下载为 Mod
             task.updateProgress(-1f)
@@ -116,45 +111,8 @@ fun getOptiFineModsDownloadTask(
     )
 }
 
-private suspend fun getOFUrlMirrorable(
-    optifine: OptiFineVersion
-): String {
-    return if (isChinaMainland()) {
-        runMirrorable(
-            listOf(
-                fetchOfficialOptiFineUrlSource(optifine),
-                fetchBMCLOptiFineUrlSource(optifine)
-            ).orderedByGameSourcePreference()
-        )!!
-    } else {
-        fetchOptiFineDownloadUrl(optifine)
-    }
-}
-
-/**
- * 从官方源获取 OptiFine 主文件下载链接
- */
-private fun fetchOfficialOptiFineUrlSource(optifine: OptiFineVersion): MirrorSource<String> =
-    MirrorSource(SourceType.OFFICIAL) { fetchOptiFineDownloadUrl(optifine) }
-
-private fun fetchBMCLOptiFineUrlSource(optifine: OptiFineVersion): MirrorSource<String> =
-    MirrorSource(SourceType.BMCLAPI) { getDownloadUrlWithBMCLAPI(optifine) }
-
 private suspend fun fetchOptiFineDownloadUrl(
     optifine: OptiFineVersion
 ) = withContext(Dispatchers.IO) {
     OptiFineVersions.fetchOptiFineDownloadUrl(optifine.fileName) ?: throw CantFetchingOptiFineUrlException()
-}
-
-private fun getDownloadUrlWithBMCLAPI(optifine: OptiFineVersion): String {
-    val inherit = if (optifine.inherit == "1.8" || optifine.inherit == "1.9") "${optifine.inherit}.0" else optifine.inherit
-    val displayNameStripped = optifine.displayName.removePrefix("${optifine.inherit} ")
-
-    val suffix = if (optifine.isPreview) {
-        "HD_U_${displayNameStripped.replace(" ", "/")}"
-    } else {
-        "HD_U/$displayNameStripped"
-    }
-
-    return "https://bmclapi2.bangbang93.com/optifine/$inherit/$suffix"
 }

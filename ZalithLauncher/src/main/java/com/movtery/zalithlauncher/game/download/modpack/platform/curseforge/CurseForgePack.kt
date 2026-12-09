@@ -25,7 +25,6 @@ import com.movtery.zalithlauncher.game.addons.modloader.ModLoader
 import com.movtery.zalithlauncher.game.download.addon.platform.curseforge.models.fixedFileUrl
 import com.movtery.zalithlauncher.game.download.addon.platform.curseforge.models.getPlatformClassesOrNull
 import com.movtery.zalithlauncher.game.download.addon.platform.curseforge.models.getSHA1
-import com.movtery.zalithlauncher.game.download.addon.platform.mcim.mapMCIMMirrorUrls
 import com.movtery.zalithlauncher.game.download.addon.platform.mirroredCurseForgeSource
 import com.movtery.zalithlauncher.game.download.addon.platform.mirroredPlatformSearcher
 import com.movtery.zalithlauncher.game.download.modpack.install.ModFile
@@ -98,7 +97,7 @@ class CurseForgePack(
 
                             ModFile(
                                 outputFile = File(folder, fileName),
-                                downloadUrls = url.mapMCIMMirrorUrls(),
+                                downloadUrls = listOf(url),
                                 sha1 = version.getSHA1()
                             )
                         }.onFailure { e ->

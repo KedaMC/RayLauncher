@@ -10,24 +10,46 @@ import com.movtery.layer_controller.data.lang.createTranslatable
 import com.movtery.layer_controller.event.ClickEvent
 import com.movtery.layer_controller.layout.ControlLayer
 import com.movtery.layer_controller.layout.ControlLayout
+import com.movtery.zalithlauncher.ui.control.event.LAUNCHER_EVENT_SCROLL_DOWN_SINGLE
+import com.movtery.zalithlauncher.ui.control.event.LAUNCHER_EVENT_SCROLL_UP_SINGLE
 import com.movtery.zalithlauncher.ui.control.event.LAUNCHER_EVENT_SWITCH_IME
+import com.movtery.zalithlauncher.ui.control.event.LAUNCHER_EVENT_SWITCH_MENU
+import com.movtery.zalithlauncher.ui.control.event.LAUNCHER_EVENT_SWITCH_MOUSE_MODE
 import org.json.JSONArray
 import org.json.JSONObject
 import java.io.ByteArrayOutputStream
 import java.io.IOException
 import java.io.InputStream
 import java.util.UUID
+import kotlin.math.abs
+import kotlin.math.cbrt
+import kotlin.math.ceil
+import kotlin.math.cos
+import kotlin.math.exp
+import kotlin.math.floor
+import kotlin.math.ln
+import kotlin.math.log10
+import kotlin.math.log2
 import kotlin.math.max
 import kotlin.math.min
+import kotlin.math.pow
 import kotlin.math.roundToInt
+import kotlin.math.sign
+import kotlin.math.sin
+import kotlin.math.sqrt
+import kotlin.math.tan
 
-/** Converts MojoLauncher v3 control JSON files to Ray's native layout model. */
+/** Converts PojavLauncher-family (MojoLauncher, Zalith Launcher 1) control JSON files to Ray's native layout model. */
 internal object MojoLayoutImporter {
     private const val MAX_JSON_BYTES = 16 * 1024 * 1024
     private const val MAX_MJ_VERSION = 9
     private const val PREFERRED_SCALE = 100f
     private const val MJ_SPECIAL_KEYBOARD = -1
     private const val MJ_SPECIAL_TOGGLE_CONTROLS = -2
+    private const val MJ_SPECIAL_VIRTUAL_MOUSE = -5
+    private const val MJ_SPECIAL_SCROLL_UP = -7
+    private const val MJ_SPECIAL_SCROLL_DOWN = -8
+    private const val MJ_SPECIAL_MENU = -9
 
     data class Payload(val json: String)
     private data class Point(val x: Float, val y: Float)
@@ -67,11 +89,12 @@ internal object MojoLayoutImporter {
         json.has("mControlDataList") || json.has("mJoystickDataList") || json.has("mDrawerDataList")
 
     fun convert(context: Context, root: JSONObject): ControlLayout {
-        val version = root.optInt("version", 9)
-        require(version in 3..MAX_MJ_VERSION) {
-            "Unsupported MJ layout version $version. Export the layout again with a current MojoLauncher version."
-        }
         val metrics = context.resources.displayMetrics
+        val version = LegacyLayoutNormalizer.versionOf(root)
+        require(version in 1..MAX_MJ_VERSION) {
+            "Unsupported control layout version $version."
+        }
+        LegacyLayoutNormalizer.normalize(root, version, metrics.density.coerceAtLeast(0.1f))
         val state = State(
             max(metrics.widthPixels, metrics.heightPixels).toFloat().coerceAtLeast(1f),
             min(metrics.widthPixels, metrics.heightPixels).toFloat().coerceAtLeast(1f),
@@ -79,18 +102,22 @@ internal object MojoLayoutImporter {
             root.optDouble("scaledAt", 100.0).toFloat().takeIf { it.isFinite() && it > 0f } ?: 100f
         )
         val mainLayerId = id()
+        val joystickLayerId = id()
+        val hasJoysticks = (root.optJSONArray("mJoystickDataList")?.length() ?: 0) > 0
         val drawerLayerIds = List(root.optJSONArray("mDrawerDataList")?.length() ?: 0) { id() }
         // MJ GUI button: hide every button and joystick except itself. It lives in its own
         // always-visible layer, toggles the main layer and force-closes all drawer layers.
         state.guiEvents = buildList {
             add(ClickEvent(ClickEvent.Type.SwitchLayer, mainLayerId))
+            if (hasJoysticks) add(ClickEvent(ClickEvent.Type.SwitchLayer, joystickLayerId))
             drawerLayerIds.forEach { add(ClickEvent(ClickEvent.Type.HideLayer, it)) }
         }
         val mainButtons = mutableListOf<NormalData>()
         val guiButtons = mutableListOf<NormalData>()
         val mainJoysticks = mutableListOf<JoystickData>()
         root.optJSONArray("mControlDataList").each {
-            if (it.isGuiToggle()) guiButtons += state.button(it) else mainButtons += state.button(it)
+            // Like the source launchers, GUI and virtual mouse buttons stay visible when controls are hidden
+            if (it.isAlwaysShown()) guiButtons += state.button(it) else mainButtons += state.button(it)
         }
         root.optJSONArray("mJoystickDataList").each { mainJoysticks += state.joystick(it) }
 
@@ -109,6 +136,8 @@ internal object MojoLayoutImporter {
             // Stored child coordinates are stale there, so they are only used for FREE drawers.
             val orientation = drawer.orientation()
             val childButtons = mutableListOf<NormalData>()
+            // Sub buttons follow the drawer's visibility, their own flags are ignored at runtime
+            val drawerVisibility = visibility(properties)
             for (i in 0 until children.length()) {
                 val child = children.optJSONObject(i) ?: continue
                 val step = i + 1
@@ -119,11 +148,12 @@ internal object MojoLayoutImporter {
                     "DOWN" -> Point(anchor.x, anchor.y + (hp + state.margin) * step)
                     else -> null
                 }
-                childButtons += if (aligned != null) {
+                val button = if (aligned != null) {
                     state.button(child, aligned, sizeDp = w to h)
                 } else {
                     state.button(child)
                 }
+                childButtons += button.copy(visibilityType = drawerVisibility)
             }
             layers += ControlLayer(
                 name = "MJ ${properties.optString("name", "Drawer")} ${index + 1}",
@@ -155,9 +185,19 @@ internal object MojoLayoutImporter {
                 uuid = mainLayerId,
                 hide = false,
                 visibilityType = VisibilityType.ALWAYS,
-                normalButtons = mainButtons,
+                normalButtons = mainButtons
+            )
+
+        // Last in the list = bottom-most layer: joysticks never cover buttons
+        if (mainJoysticks.isNotEmpty()) {
+            layers += ControlLayer(
+                name = "MojoLauncher Joystick",
+                uuid = joystickLayerId,
+                hide = false,
+                visibilityType = VisibilityType.ALWAYS,
                 joystickButtons = mainJoysticks
             )
+        }
 
         val warnings = buildList {
             if (state.skippedActions > 0) add("${state.skippedActions} unsupported MJ special actions skipped")
@@ -204,10 +244,18 @@ internal object MojoLayoutImporter {
                 events += guiEvents
                 return@eachInt
             }
-            if (code == MJ_SPECIAL_KEYBOARD) {
-                // MJ on-screen keyboard button -> launcher "switch input method" event
-                val ime = ClickEvent(ClickEvent.Type.LauncherEvent, LAUNCHER_EVENT_SWITCH_IME)
-                if (ime !in events) events += ime
+            val launcherKey = when (code) {
+                MJ_SPECIAL_KEYBOARD -> LAUNCHER_EVENT_SWITCH_IME
+                MJ_SPECIAL_VIRTUAL_MOUSE -> LAUNCHER_EVENT_SWITCH_MOUSE_MODE
+                // The source "scroll up" sends offset -1, which is "scroll down" here, and vice versa
+                MJ_SPECIAL_SCROLL_UP -> LAUNCHER_EVENT_SCROLL_DOWN_SINGLE
+                MJ_SPECIAL_SCROLL_DOWN -> LAUNCHER_EVENT_SCROLL_UP_SINGLE
+                MJ_SPECIAL_MENU -> LAUNCHER_EVENT_SWITCH_MENU
+                else -> null
+            }
+            if (launcherKey != null) {
+                val event = ClickEvent(ClickEvent.Type.LauncherEvent, launcherKey)
+                if (event !in events) events += event
                 return@eachInt
             }
             val key = key(code)
@@ -314,9 +362,12 @@ internal object MojoLayoutImporter {
         }
     }
 
-    private fun JSONObject.isGuiToggle(): Boolean {
+    private fun JSONObject.isAlwaysShown(): Boolean {
         val codes = optJSONArray("keycodes") ?: return false
-        for (i in 0 until codes.length()) if (codes.optInt(i, 0) == MJ_SPECIAL_TOGGLE_CONTROLS) return true
+        for (i in 0 until codes.length()) {
+            val code = codes.optInt(i, 0)
+            if (code == MJ_SPECIAL_TOGGLE_CONTROLS || code == MJ_SPECIAL_VIRTUAL_MOUSE) return true
+        }
         return false
     }
 
@@ -515,6 +566,7 @@ internal object MojoLayoutImporter {
                 value = when (peek()) {
                     '*' -> { i++; value * factor() }
                     '/' -> { i++; val divisor = factor(); require(divisor != 0.0); value / divisor }
+                    '%' -> { i++; val divisor = factor(); require(divisor != 0.0); value % divisor }
                     else -> return value
                 }
             }
@@ -522,9 +574,25 @@ internal object MojoLayoutImporter {
 
         private fun factor(): Double {
             spaces()
+            return when (peek()) {
+                '+' -> { i++; factor() }
+                '-' -> { i++; -factor() }
+                else -> power()
+            }
+        }
+
+        /** Binds tighter than unary minus and is right associative. */
+        private fun power(): Double {
+            val base = primary()
+            spaces()
+            if (peek() != '^') return base
+            i++
+            return base.pow(factor())
+        }
+
+        private fun primary(): Double {
+            spaces()
             return when {
-                peek() == '+' -> { i++; factor() }
-                peek() == '-' -> { i++; -factor() }
                 peek() == '(' -> {
                     i++
                     val value = expression()
@@ -540,7 +608,7 @@ internal object MojoLayoutImporter {
 
         private fun function(): Double {
             val start = i
-            while (peek()?.isLetter() == true) i++
+            while (peek()?.isLetterOrDigit() == true) i++
             val name = s.substring(start, i)
             spaces()
             require(peek() == '(')
@@ -552,6 +620,19 @@ internal object MojoLayoutImporter {
             return when (name) {
                 "dp" -> argument / density
                 "px" -> argument * density
+                "abs" -> abs(argument)
+                "floor" -> floor(argument)
+                "ceil" -> ceil(argument)
+                "sqrt" -> sqrt(argument)
+                "cbrt" -> cbrt(argument)
+                "signum" -> sign(argument)
+                "exp" -> exp(argument)
+                "log" -> ln(argument)
+                "log10" -> log10(argument)
+                "log2" -> log2(argument)
+                "sin" -> sin(argument)
+                "cos" -> cos(argument)
+                "tan" -> tan(argument)
                 else -> throw IllegalArgumentException("Unsupported MJ position function: $name")
             }
         }

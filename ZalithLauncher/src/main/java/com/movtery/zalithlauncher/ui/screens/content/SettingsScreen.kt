@@ -18,6 +18,7 @@
 
 package com.movtery.zalithlauncher.ui.screens.content
 
+import com.movtery.zalithlauncher.ui.theme.onCardColor
 import androidx.compose.foundation.basicMarquee
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -152,7 +153,7 @@ private fun TabMenu(
                         .padding(vertical = 12.dp)
                         .fillMaxWidth(0.4f)
                         .alpha(0.4f),
-                    color = MaterialTheme.colorScheme.onSurface
+                    color = onCardColor()
                 )
             }
 

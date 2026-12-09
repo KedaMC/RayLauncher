@@ -21,7 +21,7 @@ package com.movtery.zalithlauncher.game.download.game.forge
 import com.google.gson.JsonObject
 import com.google.gson.reflect.TypeToken
 import com.movtery.zalithlauncher.coroutine.Task
-import com.movtery.zalithlauncher.game.addons.mirror.mapBMCLMirrorUrls
+import com.movtery.zalithlauncher.game.addons.mirror.withCdnFallback
 import com.movtery.zalithlauncher.game.download.game.GameLibDownloader
 import com.movtery.zalithlauncher.game.download.game.copyVanillaFiles
 import com.movtery.zalithlauncher.game.download.game.getLibraryPath
@@ -269,11 +269,11 @@ private suspend fun parseProcessors(
         versionManifest.versions.find { it.id == version }?.let { vanilla ->
             val manifest = withRetry(FORGE_LIKE_ANALYSE_ID, maxRetries = 2) {
                 fetchStringFromUrls(
-                    vanilla.url.mapBMCLMirrorUrls()
+                    vanilla.url.withCdnFallback()
                 ).parseTo(GameManifest::class.java)
             }
             manifest.downloads?.clientMappings?.let { mappings ->
-                schedule(mappings.url.mapBMCLMirrorUrls(), mappings.sha1, File(output), mappings.size)
+                schedule(mappings.url.withCdnFallback(), mappings.sha1, File(output), mappings.size)
                 Logger.info(TAG, "Mappings: ${mappings.url} (SHA1: ${mappings.sha1})")
             } ?: throw Exception("client_mappings download info not found")
         }

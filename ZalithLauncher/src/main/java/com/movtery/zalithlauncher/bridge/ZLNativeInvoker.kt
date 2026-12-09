@@ -28,6 +28,8 @@ import com.movtery.zalithlauncher.BuildKeys
 import com.movtery.zalithlauncher.context.GlobalContext
 import com.movtery.zalithlauncher.game.launch.Launcher
 import com.movtery.zalithlauncher.utils.file.shareFile
+import com.movtery.zalithlauncher.game.launch.GameLauncher
+import com.movtery.zalithlauncher.startup.GameReturnMarker
 import com.movtery.zalithlauncher.utils.killProgress
 import com.movtery.zalithlauncher.utils.logging.Logger
 import com.movtery.zalithlauncher.utils.network.openLink
@@ -127,6 +129,7 @@ object ZLNativeInvoker {
     @Keep
     @JvmStatic
     fun jvmExit(exitCode: Int, isSignal: Boolean) {
+        if (staticLauncher is GameLauncher) GameReturnMarker.mark()
         staticLauncher?.exit()
         staticLauncher?.onExit?.invoke(exitCode, isSignal)
         staticLauncher = null

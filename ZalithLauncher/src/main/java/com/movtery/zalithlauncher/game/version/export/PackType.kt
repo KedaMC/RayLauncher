@@ -21,38 +21,26 @@ package com.movtery.zalithlauncher.game.version.export
 /**
  * 打包的类型
  */
-enum class PackType(val options: PackEditOptions) {
-    /**
-     * MCBBS 导出格式
-     */
-    MCBBS(
-        PackEditOptions.Builder()
-            .requireAuthor()
-            .requireSummary()
-            .requireGameArgs()
-            .requireJavaArgs()
-            .requireWebsiteUrl()
-            .requireMinMemory()
-            .build()
-    ),
-
+enum class PackType(val options: PackEditOptions, val fileSuffix: String) {
     /**
      * Modrinth 标准导出格式
      */
     Modrinth(
-        PackEditOptions.Builder()
+        options = PackEditOptions.Builder()
             .requireSummary()
             .requirePackModrinth()
             .requirePackCurseForge()
-            .build()
+            .build(),
+        fileSuffix = "mrpack"
     ),
 
     CurseForge(
-        PackEditOptions.Builder()
+        options = PackEditOptions.Builder()
             .requireAuthor()
             .requirePackCurseForge()
             .requireMinMemory()
-            .build()
+            .build(),
+        fileSuffix = "zip"
     ),
 }
 

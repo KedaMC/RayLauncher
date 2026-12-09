@@ -19,7 +19,7 @@
 package com.movtery.zalithlauncher.game.download.game.forge
 
 import com.movtery.zalithlauncher.coroutine.Task
-import com.movtery.zalithlauncher.game.addons.mirror.mapBMCLMirrorUrls
+import com.movtery.zalithlauncher.game.addons.mirror.withCdnFallback
 import com.movtery.zalithlauncher.game.addons.modloader.forgelike.ForgeLikeVersion
 import com.movtery.zalithlauncher.game.addons.modloader.forgelike.forge.ForgeVersion
 import com.movtery.zalithlauncher.game.addons.modloader.forgelike.forge.ForgeVersions
@@ -62,7 +62,7 @@ fun getForgeLikeDownloadTask(
                 }
             ) { report ->
                 downloadFileFromSources(
-                    urls = url.mapBMCLMirrorUrls(),
+                    urls = url.withCdnFallback(),
                     outputFile = targetTempInstaller,
                     sizeCallback = report
                 )

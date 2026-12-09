@@ -18,15 +18,9 @@
 
 package com.movtery.zalithlauncher.game.addons.modloader.optifine
 
-import com.movtery.zalithlauncher.game.addons.mirror.MirrorSource
-import com.movtery.zalithlauncher.game.addons.mirror.SourceType
-import com.movtery.zalithlauncher.game.addons.mirror.orderedByGameSourcePreference
-import com.movtery.zalithlauncher.game.addons.mirror.runMirrorable
 import com.movtery.zalithlauncher.game.addons.modloader.ResponseTooShortException
 import com.movtery.zalithlauncher.path.GLOBAL_CLIENT
-import com.movtery.zalithlauncher.utils.isChinaMainland
 import com.movtery.zalithlauncher.utils.logging.Logger
-import com.movtery.zalithlauncher.utils.network.safeBodyAsJson
 import com.movtery.zalithlauncher.utils.network.safeBodyAsText
 import io.ktor.client.request.get
 import io.ktor.client.statement.HttpResponse
@@ -53,22 +47,10 @@ object OptiFineVersions {
         force: Boolean = false,
         gameVersion: String
     ): List<OptiFineVersion>? = withContext(Dispatchers.IO) {
-        if (isChinaMainland()) {
-            runMirrorable(
-                listOf(fetchOfficialSource(force), fetchBMCLAPISource(force)).orderedByGameSourcePreference()
-            )
-        } else {
-            fetchOfficialVersions(force)
-        }?.filter {
+        fetchOfficialVersions(force)?.filter {
             it.inherit == gameVersion
         }
     }
-
-    private fun fetchOfficialSource(force: Boolean): MirrorSource<List<OptiFineVersion>?> =
-        MirrorSource(SourceType.OFFICIAL) { fetchOfficialVersions(force) }
-
-    private fun fetchBMCLAPISource(force: Boolean): MirrorSource<List<OptiFineVersion>?> =
-        MirrorSource(SourceType.BMCLAPI) { fetchListWithBMCLAPI(force) }
 
     private suspend fun fetchOfficialVersions(force: Boolean) = withContext(Dispatchers.Default) {
         if (!force) cacheResult?.let { return@withContext it }
@@ -157,49 +139,6 @@ object OptiFineVersions {
         }
     }
 
-    private suspend fun fetchListWithBMCLAPI(force: Boolean): List<OptiFineVersion>? = withContext(Dispatchers.Default) {
-        if (!force) cacheResult?.let { return@withContext it }
-
-            try {
-                val tokens: List<OptiFineVersionToken> = withContext(Dispatchers.IO) {
-                    GLOBAL_CLIENT.get("https://bmclapi2.bangbang93.com/optifine/versionList").safeBodyAsJson()
-                }
-
-                tokens.map { token ->
-                    val nameDisplay = (token.mcVersion + token.type.replace("HD_U", "").replace("_", " ") + " " + token.patch)
-                        .replace(".0 ", " ")
-                    val requiredForgeVersion = token.forge
-                        ?.replace("Forge ", "")
-                        ?.replace("#", "")
-                        ?.takeUnless { it.contains("N/A", ignoreCase = true) }
-
-                    val versionName = token.mcVersion + "-OptiFine_" +
-                            (token.type + " " + token.patch)
-                                .replace(".0 ", " ")
-                                .replace(" ", "_")
-                                .replace(token.mcVersion + "_", "")
-
-                    OptiFineVersion(
-                        displayName = nameDisplay,
-                        fileName = token.fileName,
-                        version = versionName,
-                        inherit = token.mcVersion,
-                        releaseDate = "",
-                        forgeVersion = requiredForgeVersion,
-                        isPreview = token.patch.contains("pre", ignoreCase = true)
-                    )
-                }.also {
-                    cacheResult = it
-                }
-            } catch(_: CancellationException) {
-                Logger.debug(TAG, "Client cancelled.")
-                null
-            } catch (e: Exception) {
-                Logger.warning(TAG, "Failed to fetch OptiFine list!", e)
-                throw e
-            }
-    }
-
     /**
      * 获取 OF 对应文件下载链接
      */
@@ -224,6 +163,7 @@ object OptiFineVersions {
             }
 
         } catch (e: Exception) {
+            if (e is CancellationException) throw e
             Logger.warning(TAG, "Failed to fetch $fileName download url!", e)
             return@withContext null
         }

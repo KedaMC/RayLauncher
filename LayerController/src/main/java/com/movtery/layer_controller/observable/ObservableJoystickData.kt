@@ -169,8 +169,6 @@ class ObservableJoystickData(data: JoystickData) : ObservableWidget() {
 
     override fun supportsDeepTouchDetection(): Boolean = false
 
-    override fun canProcess(): Boolean = false
-
     override fun onTouchEvent(
         eventHandler: EventHandler,
         allLayers: List<ObservableControlLayer>,

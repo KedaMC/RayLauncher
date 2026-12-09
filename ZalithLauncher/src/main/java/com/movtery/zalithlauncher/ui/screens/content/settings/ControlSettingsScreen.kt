@@ -42,7 +42,6 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
-import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
@@ -74,6 +73,7 @@ import com.movtery.zalithlauncher.ui.components.TitleAndSummary
 import com.movtery.zalithlauncher.ui.components.TooltipIconButton
 import com.movtery.zalithlauncher.ui.components.infiniteShimmer
 import com.movtery.zalithlauncher.ui.components.lazyScrollWithBar
+import com.movtery.zalithlauncher.ui.components.rememberLocalImageModel
 import com.movtery.zalithlauncher.ui.control.mouse.CursorHotspot
 import com.movtery.zalithlauncher.ui.control.mouse.MouseHotspotEditorDialog
 import com.movtery.zalithlauncher.ui.control.mouse.MousePointer
@@ -93,13 +93,13 @@ import com.movtery.zalithlauncher.ui.screens.content.settings.layouts.IntSliderS
 import com.movtery.zalithlauncher.ui.screens.content.settings.layouts.SettingsCard
 import com.movtery.zalithlauncher.ui.screens.content.settings.layouts.SwitchSettingsCard
 import com.movtery.zalithlauncher.utils.formatKeyCode
+import com.movtery.zalithlauncher.ui.components.LocalFileRevisions
 import com.movtery.zalithlauncher.utils.image.isImageFile
 import com.movtery.zalithlauncher.utils.string.getMessageOrToString
 import com.movtery.zalithlauncher.viewmodel.ErrorViewModel
 import com.movtery.zalithlauncher.viewmodel.EventViewModel
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.filterIsInstance
-import kotlinx.coroutines.withContext
 import org.apache.commons.io.FileUtils
 import java.io.File
 
@@ -366,22 +366,15 @@ private fun MousePointerCard(
     submitError: (ErrorViewModel.ThrowableMessage) -> Unit
 ) {
     val context = LocalContext.current
-    var triggerState by remember { mutableIntStateOf(0) }
-    var fileExists by remember { mutableStateOf(false) }
-
-    LaunchedEffect(triggerState) {
-        fileExists = withContext(Dispatchers.IO) { mousePointerFile.exists() }
-    }
+    val pointerModel = rememberLocalImageModel(mousePointerFile)
+    val fileExists = pointerModel != null
 
     MousePointerOperation(
         operation = mouseOperation,
         changeOperation = changeOperation,
         mousePointerFile = mousePointerFile,
         hotspot = hotspot,
-        cursorShape = cursorShape,
-        onRefresh = {
-            triggerState++
-        }
+        cursorShape = cursorShape
     )
 
     val filePicker = rememberLauncherForActivityResult(
@@ -398,11 +391,11 @@ private fun MousePointerCard(
                     task = {
                         context.copyLocalFile(result[0], mousePointerFile)
                         if (!mousePointerFile.isImageFile()) error("The selected file is not an image!")
-                        triggerState++
                         changeOperation(MousePointerOperation.None)
                     },
                     onError = { th ->
                         FileUtils.deleteQuietly(mousePointerFile)
+                        LocalFileRevisions.notifyChanged(mousePointerFile)
                         submitError(
                             ErrorViewModel.ThrowableMessage(
                                 title = androidText(R.string.error_import_image),
@@ -444,7 +437,6 @@ private fun MousePointerCard(
                     cursorShape = cursorShape,
                     mouseFile = mousePointerFile,
                     centerIcon = true,
-                    triggerRefresh = triggerState,
                     crossfade = true
                 )
 
@@ -484,8 +476,7 @@ private fun MousePointerOperation(
     changeOperation: (MousePointerOperation) -> Unit,
     mousePointerFile: File,
     hotspot: ParcelableSettingUnit<CursorHotspot>,
-    cursorShape: CursorShape,
-    onRefresh: () -> Unit
+    cursorShape: CursorShape
 ) {
     when (operation) {
         is MousePointerOperation.None -> {}
@@ -505,7 +496,7 @@ private fun MousePointerOperation(
         is MousePointerOperation.Reset -> {
             LaunchedEffect(Unit) {
                 FileUtils.deleteQuietly(mousePointerFile)
-                onRefresh()
+                LocalFileRevisions.notifyChanged(mousePointerFile)
                 changeOperation(MousePointerOperation.None)
             }
         }

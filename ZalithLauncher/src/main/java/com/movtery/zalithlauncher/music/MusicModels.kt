@@ -49,8 +49,6 @@ enum class MusicStatus {
     NO_SESSION
 }
 
-enum class MusicRepeat { OFF, ALL, ONE }
-
 /**
  * The single music state shared by the local player and by the music of other apps.
  *
@@ -75,16 +73,13 @@ data class MusicState(
     /** 0 while the position is not moving */
     val playbackSpeed: Float = 0f,
     val durationMs: Long = 0L,
-    val repeat: MusicRepeat = MusicRepeat.OFF,
     val canPlayPause: Boolean = false,
     val canPrevious: Boolean = false,
     val canNext: Boolean = false,
     val canSeek: Boolean = false,
-    val canRepeat: Boolean = false,
     /** Only meaningful with [MusicStatus.ACCESS_REQUIRED]: what the user still has to do in Shizuku */
     val shizukuState: ShizukuState = ShizukuState.GRANTED
 ) {
-    val repeatActive: Boolean get() = repeat != MusicRepeat.OFF
 
     fun currentPositionMs(now: Long = SystemClock.elapsedRealtime()): Long {
         val elapsed = if (playbackSpeed > 0f) ((now - positionStampMs) * playbackSpeed).toLong() else 0L

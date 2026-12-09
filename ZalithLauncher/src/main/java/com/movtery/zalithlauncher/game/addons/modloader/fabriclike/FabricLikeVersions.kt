@@ -18,14 +18,9 @@
 
 package com.movtery.zalithlauncher.game.addons.modloader.fabriclike
 
-import com.movtery.zalithlauncher.game.addons.mirror.MirrorSource
-import com.movtery.zalithlauncher.game.addons.mirror.SourceType
-import com.movtery.zalithlauncher.game.addons.mirror.orderedByGameSourcePreference
-import com.movtery.zalithlauncher.game.addons.mirror.runMirrorable
 import com.movtery.zalithlauncher.game.addons.modloader.fabriclike.models.FabricLikeLoader
 import com.movtery.zalithlauncher.game.addons.modloader.fabriclike.models.FabricLikeVersionsJson
 import com.movtery.zalithlauncher.path.GLOBAL_CLIENT
-import com.movtery.zalithlauncher.utils.isChinaMainland
 import com.movtery.zalithlauncher.utils.logging.Logger
 import com.movtery.zalithlauncher.utils.network.safeBodyAsJson
 import com.movtery.zalithlauncher.utils.network.withRetry
@@ -37,8 +32,7 @@ import kotlinx.coroutines.withContext
 private const val TAG = "FabricLikeVersions"
 
 abstract class FabricLikeVersions(
-    val officialUrl: String,
-    val mirrorUrl: String? = null
+    val officialUrl: String
 ) {
     private var cacheVersions: FabricLikeVersionsJson? = null
 
@@ -51,31 +45,11 @@ abstract class FabricLikeVersions(
         tag: String,
         mcVersion: String
     ): List<FabricLikeLoader>? = withContext(Dispatchers.Default) {
-        mirrorUrl?.takeIf { isChinaMainland() }?.let {
-            runMirrorable(
-                listOf(
-                    fetchListFromMirrorSource(SourceType.OFFICIAL, force, tag, mcVersion, officialUrl),
-                    fetchListFromMirrorSource(SourceType.BMCLAPI, force, tag, mcVersion, it)
-                ).orderedByGameSourcePreference()
-            )
-        } ?: run {
-            //不支持镜像源，只使用官方源
-            fetchListWithSource(force, tag, mcVersion, officialUrl)
-        }
-    }
-
-    private fun fetchListFromMirrorSource(
-        type: SourceType,
-        force: Boolean,
-        tag: String,
-        mcVersion: String,
-        sourceUrl: String
-    ): MirrorSource<List<FabricLikeLoader>?> = MirrorSource(type) {
-        fetchListWithSource(force, tag, mcVersion, sourceUrl)
+        fetchListWithSource(force, tag, mcVersion, officialUrl)
     }
 
     /**
-     * 指定特定源获取版本列表
+     * 获取版本列表
      */
     private suspend fun fetchListWithSource(
         force: Boolean,
