@@ -120,6 +120,7 @@ import com.movtery.zalithlauncher.ui.screens.content.versions.elements.ResourceP
 import com.movtery.zalithlauncher.ui.screens.content.versions.elements.ResourcePackOperation
 import com.movtery.zalithlauncher.ui.screens.content.versions.elements.filterPacks
 import com.movtery.zalithlauncher.ui.screens.content.versions.layouts.VersionChunkBackground
+import com.movtery.zalithlauncher.ui.screens.content.versions.manager.syncDeletedItems
 import com.movtery.zalithlauncher.ui.theme.itemColor
 import com.movtery.zalithlauncher.ui.theme.onItemColor
 import com.movtery.zalithlauncher.utils.animation.getAnimateTween
@@ -212,6 +213,21 @@ private class ResourcePackManageViewModel(
             packState = LoadingState.None
             job = null
         }
+    }
+
+    /**
+     * Update the list after a finished operation, a refresh only happens when more than deletions happened
+     */
+    fun syncAfterOperation() {
+        val synced = syncDeletedItems(resourcePackDir, allPacks) { it.file }
+        if (synced == null) {
+            refresh()
+            return
+        }
+        allPacks = synced
+        selectedPacks.removeAll { !it.file.exists() }
+        packCount.checkDir()
+        filterPacks()
     }
 
     fun checkCountAndRefresh() {
@@ -341,7 +357,7 @@ fun ResourcePackManageScreen(
                                 resourcePackOperation = ResourcePackOperation.Progress
                                 task()
                                 resourcePackOperation = ResourcePackOperation.None
-                                viewModel.refresh()
+                                viewModel.syncAfterOperation()
                             }
                         }
                         ResourcePackOperation(

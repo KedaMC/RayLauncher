@@ -118,6 +118,23 @@ fun RaySettingsScreen(
                 }
             }
 
+            //Manual fallback to the system Vulkan driver when a driver plugin (PanVk) fails
+            animatedItem { ctx ->
+                SettingsCardColumn(
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .animated(ctx)
+                ) {
+                    SwitchSettingsCard(
+                        modifier = Modifier.fillMaxWidth(),
+                        position = CardPosition.Single,
+                        unit = AllSettings.vulkanSystemFallback,
+                        title = stringResource(R.string.settings_ray_vulkan_fallback_title),
+                        summary = stringResource(R.string.settings_ray_vulkan_fallback_summary)
+                    )
+                }
+            }
+
             animatedItem { ctx ->
                 StartupAnimationSettings(
                     modifier = Modifier

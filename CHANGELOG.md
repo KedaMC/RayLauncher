@@ -6,6 +6,19 @@ launcher_version_name from ZalithLauncher/gradle.properties. The section becomes
 release description and the in-app update notification. The release workflow fails if it is empty.
 -->
 
+## 2.9.3 Ray Stable
+
+**HIGHLIGHTS:**
+- Upgraded the base to upstream 2.9.3
+- Added: A "Fall back to system Vulkan" switch in Settings -> Ray. When it is off, a failed PanVk driver is no longer replaced by the built-in Vulkan driver
+
+**OTHER CHANGES:**
+- Fixed: SDL OpenGL ES context compatibility
+- Fixed: Offline account UUIDs being regenerated when the skin changes
+- Fixed: Compose BOM reverted to avoid issues with multiple launchers
+- Changed: Deleting items in Resource Packs, Shaders and Saves no longer reloads the whole list
+- Added: Minecraft 26.4 to the version list
+
 ## 2.9.2 Ray Stable
 
 **HIGHLIGHTS:**

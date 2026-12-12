@@ -338,6 +338,12 @@ object AllSettings : SettingsRegistry() {
     val launcherLiquidGlass = boolSetting("launcherLiquidGlass", false)
 
     /**
+     * Manual fallback to the system Vulkan driver when a custom driver plugin (e.g. PanVk)
+     * fails to load. Off by default: a failed plugin driver is not silently replaced.
+     */
+    val vulkanSystemFallback = boolSetting("vulkanSystemFallback", false)
+
+    /**
      * In-game Liquid Glass switch (game menu panels). Only takes effect while [launcherLiquidGlass]
      * is on, and never changes how the launcher UI itself looks.
      */

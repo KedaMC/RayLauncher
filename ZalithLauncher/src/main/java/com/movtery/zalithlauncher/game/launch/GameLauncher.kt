@@ -200,6 +200,7 @@ class GameLauncher(
             envMap["DRIVER_PATH"] = driver.path
             driver.driverLib?.let { envMap["DRIVER_LIB"] = it }
             envMap["DRIVER_GPU"] = driver.driverGpu
+            envMap["RAY_VULKAN_FALLBACK"] = if (AllSettings.vulkanSystemFallback.getValue()) "1" else "0"
         }
 
         checkAndUsedJSPH(envMap, runtime)
