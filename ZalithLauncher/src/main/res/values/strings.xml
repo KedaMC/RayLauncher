@@ -2841,6 +2841,8 @@
     <string name="fps_meter_item_ram_used">RAM used</string>
     <string name="fps_meter_item_ram_available">RAM available</string>
     <string name="fps_meter_item_swap">Swap used</string>
+    <string name="settings_ray_vulkan_fallback_title">Fall back to system Vulkan</string>
+    <string name="settings_ray_vulkan_fallback_summary">If a Vulkan driver plugin such as PanVk fails to load, use the built-in system Vulkan driver instead. When off, the game will not fall back.</string>
     <string name="settings_ray_shizuku_title">Shizuku</string>
     <string name="settings_ray_shizuku_summary">Enable Shizuku so FPS Meter stats and background music can work</string>
     <string name="settings_ray_shizuku_not_installed">Not installed. Tap to get it</string>
