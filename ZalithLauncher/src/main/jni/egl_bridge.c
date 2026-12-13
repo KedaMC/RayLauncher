@@ -112,7 +112,11 @@ static void set_vulkan_ptr(void* ptr) {
 void load_vulkan() {
     const char* zinkPreferSystemDriver = getenv("POJAV_ZINK_PREFER_SYSTEM_DRIVER");
     int deviceApiLevel = android_get_device_api_level();
-    if (zinkPreferSystemDriver == NULL && deviceApiLevel >= 28) {
+    // Ray: the "Fall back to system Vulkan" switch forces the built-in system Vulkan driver
+    const char* raySystemVulkan = getenv("RAY_VULKAN_FALLBACK");
+    int forceSystemVulkan = raySystemVulkan != NULL && strcmp(raySystemVulkan, "1") == 0;
+    if (forceSystemVulkan) printf("CustomDriver: system Vulkan forced by user setting\n");
+    if (zinkPreferSystemDriver == NULL && deviceApiLevel >= 28 && !forceSystemVulkan) {
 #ifdef ADRENO_POSSIBLE
         const char* native_dir = getenv("DRIVER_PATH");
         const char* cache_dir = getenv("TMPDIR");
@@ -129,10 +133,9 @@ void load_vulkan() {
         }
 
         // Ray: a driver plugin (e.g. PanVk) was selected but could not be loaded.
-        // The system Vulkan loader is only used when the user enabled the manual fallback.
-        const char* allowFallback = getenv("RAY_VULKAN_FALLBACK");
-        if (driver_lib && *driver_lib && (allowFallback == NULL || strcmp(allowFallback, "1") != 0)) {
-            printf("CustomDriver: %s could not be loaded, system Vulkan fallback is disabled\n", driver_lib);
+        // No silent fallback, the user can force the system driver with the switch in Settings -> Ray.
+        if (driver_lib && *driver_lib) {
+            printf("CustomDriver: %s could not be loaded, system Vulkan fallback is off\n", driver_lib);
             set_vulkan_ptr(NULL);
             return;
         }
