@@ -24,7 +24,9 @@ enum class Components(
     val component: String,
     val displayName: String,
     val summary: Int,
-    val assetsDir: String
+    val assetsDir: String,
+    /** Ray: not bundled in the APK, downloaded the first time it is needed */
+    val remote: Boolean = false
 ) {
     AUTH_LIBS(
         "auth_libs", "authlib-injector", R.string.unpack_screen_authlib_injector,
@@ -42,9 +44,21 @@ enum class Components(
         "lwjgl/3.3.3", "LWJGL 3.3.3", R.string.unpack_screen_lwjgl,
         assetsDir = "app_runtime/lwjgl/3.3.3"
     ),
+    LWJGL333_NATIVES(
+        "lwjgl-natives/3.3.3", "LWJGL 3.3.3 natives", R.string.unpack_screen_lwjgl,
+        assetsDir = "app_runtime/lwjgl-natives/3.3.3", remote = true
+    ),
     LWJGL341(
         "lwjgl/3.4.1", "LWJGL 3.4.1", R.string.unpack_screen_lwjgl,
         assetsDir = "app_runtime/lwjgl/3.4.1"
+    ),
+    LWJGL341_NATIVES(
+        "lwjgl-natives/3.4.1", "LWJGL 3.4.1 natives", R.string.unpack_screen_lwjgl,
+        assetsDir = "app_runtime/lwjgl-natives/3.4.1", remote = true
+    ),
+    SPIRV_CROSS(
+        "spirv-cross", "SPIRV-Cross", R.string.unpack_screen_lwjgl,
+        assetsDir = "components/spirv-cross", remote = true
     ),
     LAUNCHER(
         "launcher", "Launcher Components", R.string.unpack_screen_launcher,
