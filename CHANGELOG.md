@@ -18,6 +18,7 @@ release description and the in-app update notification. The release workflow fai
 - Fixed: Compose BOM reverted to avoid issues with multiple launchers
 - Changed: Deleting items in Resource Packs, Shaders and Saves no longer reloads the whole list
 - Added: Minecraft 26.4 to the version list
+- Changed: LWJGL natives and SPIRV-Cross are no longer bundled in the APK. They are downloaded once (only the files for the device ABI and the LWJGL version the game needs) when the first game is installed, and are never downloaded again once verified
 
 ## 2.9.2 Ray Stable
 

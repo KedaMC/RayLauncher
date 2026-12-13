@@ -1,0 +1,160 @@
+/*
+ * Zalith Launcher 2
+ * Copyright (C) 2025-2026 MovTery <movtery228@qq.com> and contributors
+ *
+ * This program is free software: you can redistribute it and/or modify
+ * it under the terms of the GNU General Public License as published by
+ * the Free Software Foundation, either version 3 of the License, or
+ * (at your option) any later version.
+ *
+ * This program is distributed in the hope that it will be useful,
+ * but WITHOUT ANY WARRANTY; without even the implied warranty of
+ * MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.
+ * See the GNU General Public License for more details.
+ *
+ * You should have received a copy of the GNU General Public License
+ * along with this program.  If not, see <https://www.gnu.org/licenses/gpl-3.0.txt>.
+ */
+
+package com.movtery.zalithlauncher.components
+
+import android.content.Context
+import com.movtery.zalithlauncher.game.download.engine.Fetcher
+import com.movtery.zalithlauncher.game.launch.detectLwjglVersion
+import com.movtery.zalithlauncher.game.launch.lwjglVersionDir
+import com.movtery.zalithlauncher.game.versioninfo.models.GameManifest
+import com.movtery.zalithlauncher.path.PathManager
+import com.movtery.zalithlauncher.utils.device.Architecture
+import com.movtery.zalithlauncher.utils.file.extractEntryToFile
+import com.movtery.zalithlauncher.utils.logging.Logger
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.withContext
+import org.apache.commons.io.FileUtils
+import java.io.File
+import java.io.IOException
+import java.util.zip.ZipFile
+
+private const val TAG = "RemoteComponent"
+
+/** Release that hosts the native libraries which are not bundled in the APK */
+private const val REMOTE_COMPONENT_BASE = "https://github.com/KedaMC/RayLauncher/releases/download/libs-v1"
+
+/** SHA-1 of every release zip, a downloaded file that does not match is rejected */
+private val REMOTE_COMPONENT_SHA1 = mapOf(
+    "lwjgl-3.3.3-natives-arm64-v8a.zip" to "3214e75e7b2fa05aeb6ecad3d1b1feea7b92d0e5",
+    "lwjgl-3.3.3-natives-armeabi-v7a.zip" to "f99064359737700a4b5280e52de98d3ba845080e",
+    "lwjgl-3.4.1-natives-arm64-v8a.zip" to "75e828ae6cf77849385c7f6c099c17abbdc59069",
+    "lwjgl-3.4.1-natives-armeabi-v7a.zip" to "22db1a2f7d3e669cd8bf5fca0f6da31d29fa81d4",
+    "spirv-cross-natives-arm64-v8a.zip" to "6250bdbfbd868ecd69b722ca6317d99a8e04db96",
+    "spirv-cross-natives-armeabi-v7a.zip" to "4e453843fb789f1347e9c75c51c3cacb2423753d",
+)
+
+/** Directory of the downloaded SPIRV-Cross library for this device, added to the native library paths */
+fun spirvCrossLibraryDir(): File {
+    val abi = Architecture.archAsStringAndroid(Architecture.getDeviceArchitecture())
+    return File(PathManager.DIR_COMPONENTS, "spirv-cross/$abi")
+}
+
+/**
+ * Ray: installs a component that is downloaded once instead of being bundled in the APK.
+ * The zip of the device ABI is fetched, checked against its SHA-1, then installed through the same
+ * staging, verification and commit steps as the bundled components.
+ * A component that is already installed and verified is never downloaded again.
+ */
+class RemoteComponentTask(
+    context: Context,
+    private val component: Components
+) : UnpackSingleTask(
+    context = context,
+    rootDir = PathManager.DIR_COMPONENTS,
+    assetsDirName = component.assetsDir,
+    fileDirName = component.component
+) {
+    private val abi = Architecture.archAsStringAndroid(Architecture.getDeviceArchitecture())
+    private val zipName = when (component) {
+        Components.LWJGL333_NATIVES -> "lwjgl-3.3.3-natives-$abi.zip"
+        Components.LWJGL341_NATIVES -> "lwjgl-3.4.1-natives-$abi.zip"
+        Components.SPIRV_CROSS -> "spirv-cross-natives-$abi.zip"
+        else -> error("Not a remote component: ${component.component}")
+    }
+    private val workDir = File(PathManager.DIR_CACHE_GAME_DOWNLOADER, "remote/${component.component.replace('/', '_')}")
+    /** The manifest of the installed component, used to verify it later without downloading */
+    private val manifestStore = File(PathManager.DIR_COMPONENTS, ".remote/${component.component.replace('/', '_')}.json")
+    private val extractDir = File(workDir, "files")
+
+    override suspend fun checkState(): InstallableItem.State {
+        if (!File(rootDir, fileDirName).exists()) return InstallableItem.State.NOT_STARTED
+        if (!manifestStore.isFile) return InstallableItem.State.PENDING
+        return super.checkState()
+    }
+
+    override suspend fun run() {
+        val sha1 = REMOTE_COMPONENT_SHA1[zipName] ?: throw IOException("No release file for $abi: $zipName")
+        try {
+            updateMessage(null)
+            val zipFile = File(workDir, zipName)
+            Logger.info(TAG, "Downloading ${component.displayName} ($zipName)")
+            Fetcher.downloadFile(
+                urls = listOf("$REMOTE_COMPONENT_BASE/$zipName"),
+                targetFile = zipFile,
+                sha1 = sha1
+            )
+            withContext(Dispatchers.IO) { extract(zipFile) }
+            super.run()
+            withContext(Dispatchers.IO) {
+                manifestStore.parentFile?.mkdirs()
+                File(extractDir, ASSET_MANIFEST_FILE).copyTo(manifestStore, overwrite = true)
+            }
+        } finally {
+            runCatching { FileUtils.deleteDirectory(workDir) }
+        }
+    }
+
+    private fun extract(zipFile: File) {
+        FileUtils.deleteDirectory(extractDir)
+        extractDir.mkdirs()
+        ZipFile(zipFile).use { zip ->
+            zip.entries().asSequence().filterNot { it.isDirectory }.forEach { entry ->
+                validateComponentPath(entry.name)
+                zip.extractEntryToFile(entry, File(extractDir, entry.name))
+            }
+        }
+        if (!File(extractDir, ASSET_MANIFEST_FILE).isFile) {
+            throw IOException("Component archive has no manifest: $zipName")
+        }
+    }
+
+    override suspend fun readManifestJson(): String {
+        val extracted = File(extractDir, ASSET_MANIFEST_FILE)
+        return (if (extracted.isFile) extracted else manifestStore).readText()
+    }
+
+    override suspend fun copyPayload(componentFile: ComponentFile, output: File) {
+        withContext(Dispatchers.IO) {
+            File(extractDir, componentFile.assetPath).copyTo(output, overwrite = false)
+        }
+    }
+}
+
+/** Installs a remote component when it is missing or damaged, nothing is downloaded when it is already installed */
+suspend fun ensureRemoteComponent(context: Context, component: Components) {
+    val task = RemoteComponentTask(context, component)
+    if (task.checkState() == InstallableItem.State.FINISHED) return
+    task.run()
+    check(task.checkState() == InstallableItem.State.FINISHED) {
+        "${component.displayName} failed verification after installation"
+    }
+}
+
+/**
+ * Makes sure the LWJGL natives and SPIRV-Cross needed by the given game manifests are installed.
+ * Used after the game files were downloaded so the first launch does not have to wait for them.
+ */
+suspend fun ensureLaunchComponents(context: Context, manifests: List<GameManifest>) {
+    val lwjglDirs = manifests.mapTo(linkedSetOf()) { lwjglVersionDir(detectLwjglVersion(it)) }
+    lwjglDirs.ifEmpty { setOf(lwjglVersionDir(0)) }.forEach { dir ->
+        val component = Components.entries.first { it.component == "lwjgl-natives/$dir" }
+        ensureRemoteComponent(context, component)
+    }
+    ensureRemoteComponent(context, Components.SPIRV_CROSS)
+}

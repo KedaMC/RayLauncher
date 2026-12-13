@@ -32,7 +32,9 @@ import com.movtery.zalithlauncher.bridge.ZLBridge
 import com.movtery.zalithlauncher.bridge.ZLNativeInvoker
 import com.movtery.zalithlauncher.components.Components
 import com.movtery.zalithlauncher.components.InstallableItem
-import com.movtery.zalithlauncher.components.UnpackComponentsTask
+import com.movtery.zalithlauncher.components.RemoteComponentTask
+import com.movtery.zalithlauncher.components.ensureRemoteComponent
+import com.movtery.zalithlauncher.components.spirvCrossLibraryDir
 import com.movtery.zalithlauncher.context.GlobalContext
 import com.movtery.zalithlauncher.game.multirt.Runtime
 import com.movtery.zalithlauncher.game.multirt.RuntimesManager
@@ -86,17 +88,20 @@ abstract class Launcher(
         lwjglVersion = version
         lwjglNativesDir = File(
             PathManager.DIR_COMPONENTS,
-            "lwjgl/${lwjglVersionDir(version)}/natives/${Architecture.archAsStringAndroid(Architecture.getDeviceArchitecture())}"
+            "lwjgl-natives/${lwjglVersionDir(version)}/natives/${Architecture.archAsStringAndroid(Architecture.getDeviceArchitecture())}"
         ).absolutePath
         verifyLwjglNatives(context)
+        runCatching { ensureRemoteComponent(context, Components.SPIRV_CROSS) }.onFailure {
+            LoggerBridge.appendInfo("SPIRV-Cross: download failed, shader compilation may be unavailable: ${it.message}")
+        }
     }
 
     private suspend fun verifyLwjglNatives(context: Context) {
         val versionDir = lwjglVersionDir(lwjglVersion)
         val component = Components.entries.firstOrNull {
-            it.component == "lwjgl/$versionDir"
+            it.component == "lwjgl-natives/$versionDir"
         } ?: error("Unrecognized LWJGL component: lwjgl/$versionDir")
-        val task = UnpackComponentsTask(context, component)
+        val task = RemoteComponentTask(context, component)
 
         withContext(Dispatchers.IO) {
             if (task.checkState() == InstallableItem.State.FINISHED) {
@@ -413,6 +418,7 @@ abstract class Launcher(
             add(LibPath.JNA.absolutePath)
             PathManager.DIR_RUNTIME_MOD?.absolutePath?.let { add(it) }
             add(lwjglNativesDir)
+            add(spirvCrossLibraryDir().absolutePath)
             add(PathManager.DIR_NATIVE_LIB)
         }
         return paths.joinToString(":")
@@ -430,6 +436,7 @@ abstract class Launcher(
             "/system_ext/$libDirName",
             RendererPluginManager.selectedRendererPlugin?.path,
             PathManager.DIR_RUNTIME_MOD?.absolutePath,
+            spirvCrossLibraryDir().absolutePath,
             PathManager.DIR_NATIVE_LIB
         )
         return path.joinToString(":")

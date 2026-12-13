@@ -41,7 +41,8 @@ data class InstallFailure(
 /** Checks and extracts the components bundled with the launcher */
 class ComponentInstaller(context: Context) {
     private val items: List<InstallableItem> = buildList {
-        Components.entries.forEach { component ->
+        //Ray: remote components (LWJGL, SPIRV-Cross) are downloaded when the first game is installed
+        Components.entries.filterNot { it.remote }.forEach { component ->
             add(InstallableItem(component.displayName, null, UnpackComponentsTask(context, component)))
         }
         add(InstallableItem("JNA", null, UnpackJnaTask(context)))
