@@ -127,7 +127,7 @@ class MinecraftDownloader(
                 }
                 //Ray: LWJGL natives and SPIRV-Cross are not bundled, download them once here
                 try {
-                    ensureLaunchComponents(GlobalContext.applicationContext, jnaManifests)
+                    ensureLaunchComponents(GlobalContext.applicationContext, jnaManifests, task)
                 } catch (e: CancellationException) {
                     throw e
                 } catch (e: Exception) {

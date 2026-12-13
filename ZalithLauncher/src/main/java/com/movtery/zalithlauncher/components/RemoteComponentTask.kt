@@ -19,7 +19,12 @@
 package com.movtery.zalithlauncher.components
 
 import android.content.Context
-import com.movtery.zalithlauncher.game.download.engine.Fetcher
+import com.movtery.zalithlauncher.R
+import com.movtery.zalithlauncher.coroutine.Task
+import com.movtery.zalithlauncher.game.download.engine.DownloadEngine
+import com.movtery.zalithlauncher.game.download.engine.DownloadRequest
+import com.movtery.zalithlauncher.ui.androidText
+import com.movtery.zalithlauncher.utils.file.formatFileSize
 import com.movtery.zalithlauncher.game.launch.detectLwjglVersion
 import com.movtery.zalithlauncher.game.launch.lwjglVersionDir
 import com.movtery.zalithlauncher.game.versioninfo.models.GameManifest
@@ -36,17 +41,25 @@ import java.util.zip.ZipFile
 
 private const val TAG = "RemoteComponent"
 
-/** Release that hosts the native libraries which are not bundled in the APK */
-private const val REMOTE_COMPONENT_BASE = "https://github.com/KedaMC/RayLauncher/releases/download/libs-v1"
+/** A downloadable native library archive */
+private data class NativePackage(val sha1: String, val size: Long)
 
-/** SHA-1 of every release zip, a downloaded file that does not match is rejected */
-private val REMOTE_COMPONENT_SHA1 = mapOf(
-    "lwjgl-3.3.3-natives-arm64-v8a.zip" to "3214e75e7b2fa05aeb6ecad3d1b1feea7b92d0e5",
-    "lwjgl-3.3.3-natives-armeabi-v7a.zip" to "f99064359737700a4b5280e52de98d3ba845080e",
-    "lwjgl-3.4.1-natives-arm64-v8a.zip" to "75e828ae6cf77849385c7f6c099c17abbdc59069",
-    "lwjgl-3.4.1-natives-armeabi-v7a.zip" to "22db1a2f7d3e669cd8bf5fca0f6da31d29fa81d4",
-    "spirv-cross-natives-arm64-v8a.zip" to "6250bdbfbd868ecd69b722ca6317d99a8e04db96",
-    "spirv-cross-natives-armeabi-v7a.zip" to "4e453843fb789f1347e9c75c51c3cacb2423753d",
+/**
+ * Like the Java runtimes, these packages are not bundled in the APK: they are downloaded from the
+ * `native-libs` directory of the repository the first time they are needed.
+ * The URL is pinned to a commit so released APKs keep working when branches change.
+ * When updating a package, update the commit, hash and size together.
+ */
+private const val NATIVE_LIBS_BASE_URL =
+    "https://raw.githubusercontent.com/KedaMC/RayLauncher/70dbabd172a5d3a72d8572787ec97c08b30b6937/native-libs"
+
+private val NATIVE_PACKAGES = mapOf(
+    "lwjgl-3.3.3-natives-arm64-v8a.zip" to NativePackage("3214e75e7b2fa05aeb6ecad3d1b1feea7b92d0e5", 3929855L),
+    "lwjgl-3.3.3-natives-armeabi-v7a.zip" to NativePackage("f99064359737700a4b5280e52de98d3ba845080e", 3617343L),
+    "lwjgl-3.4.1-natives-arm64-v8a.zip" to NativePackage("75e828ae6cf77849385c7f6c099c17abbdc59069", 4135069L),
+    "lwjgl-3.4.1-natives-armeabi-v7a.zip" to NativePackage("22db1a2f7d3e669cd8bf5fca0f6da31d29fa81d4", 3811904L),
+    "spirv-cross-natives-arm64-v8a.zip" to NativePackage("6250bdbfbd868ecd69b722ca6317d99a8e04db96", 8146694L),
+    "spirv-cross-natives-armeabi-v7a.zip" to NativePackage("4e453843fb789f1347e9c75c51c3cacb2423753d", 7737218L),
 )
 
 /** Directory of the downloaded SPIRV-Cross library for this device, added to the native library paths */
@@ -82,6 +95,9 @@ class RemoteComponentTask(
     private val manifestStore = File(PathManager.DIR_COMPONENTS, ".remote/${component.component.replace('/', '_')}.json")
     private val extractDir = File(workDir, "files")
 
+    /** Game download task that shows the download progress, optional */
+    var gameTask: Task? = null
+
     override suspend fun checkState(): InstallableItem.State {
         if (!File(rootDir, fileDirName).exists()) return InstallableItem.State.NOT_STARTED
         if (!manifestStore.isFile) return InstallableItem.State.PENDING
@@ -89,16 +105,31 @@ class RemoteComponentTask(
     }
 
     override suspend fun run() {
-        val sha1 = REMOTE_COMPONENT_SHA1[zipName] ?: throw IOException("No release file for $abi: $zipName")
+        val pkg = NATIVE_PACKAGES[zipName] ?: throw IOException("No package for $abi: $zipName")
         try {
             updateMessage(null)
             val zipFile = File(workDir, zipName)
             Logger.info(TAG, "Downloading ${component.displayName} ($zipName)")
-            Fetcher.downloadFile(
-                urls = listOf("$REMOTE_COMPONENT_BASE/$zipName"),
-                targetFile = zipFile,
-                sha1 = sha1
+            var downloaded = 0L
+            DownloadEngine.download(
+                DownloadRequest(
+                    urls = listOf("$NATIVE_LIBS_BASE_URL/$zipName"),
+                    targetFile = zipFile,
+                    sha1 = pkg.sha1,
+                    expectedSize = pkg.size
+                ),
+                sizeCallback = { delta ->
+                    downloaded += delta
+                    gameTask?.updateProgress(downloaded.toFloat() / pkg.size)
+                    gameTask?.updateMessage(
+                        androidText(
+                            R.string.download_native_libs,
+                            component.displayName, formatFileSize(downloaded), formatFileSize(pkg.size)
+                        )
+                    )
+                }
             )
+            gameTask?.updateProgress(-1f)
             withContext(Dispatchers.IO) { extract(zipFile) }
             super.run()
             withContext(Dispatchers.IO) {
@@ -137,8 +168,8 @@ class RemoteComponentTask(
 }
 
 /** Installs a remote component when it is missing or damaged, nothing is downloaded when it is already installed */
-suspend fun ensureRemoteComponent(context: Context, component: Components) {
-    val task = RemoteComponentTask(context, component)
+suspend fun ensureRemoteComponent(context: Context, component: Components, gameTask: Task? = null) {
+    val task = RemoteComponentTask(context, component).also { it.gameTask = gameTask }
     if (task.checkState() == InstallableItem.State.FINISHED) return
     task.run()
     check(task.checkState() == InstallableItem.State.FINISHED) {
@@ -150,11 +181,11 @@ suspend fun ensureRemoteComponent(context: Context, component: Components) {
  * Makes sure the LWJGL natives and SPIRV-Cross needed by the given game manifests are installed.
  * Used after the game files were downloaded so the first launch does not have to wait for them.
  */
-suspend fun ensureLaunchComponents(context: Context, manifests: List<GameManifest>) {
+suspend fun ensureLaunchComponents(context: Context, manifests: List<GameManifest>, gameTask: Task? = null) {
     val lwjglDirs = manifests.mapTo(linkedSetOf()) { lwjglVersionDir(detectLwjglVersion(it)) }
     lwjglDirs.ifEmpty { setOf(lwjglVersionDir(0)) }.forEach { dir ->
         val component = Components.entries.first { it.component == "lwjgl-natives/$dir" }
-        ensureRemoteComponent(context, component)
+        ensureRemoteComponent(context, component, gameTask)
     }
-    ensureRemoteComponent(context, Components.SPIRV_CROSS)
+    ensureRemoteComponent(context, Components.SPIRV_CROSS, gameTask)
 }
