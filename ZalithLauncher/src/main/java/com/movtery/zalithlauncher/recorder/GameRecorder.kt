@@ -5,7 +5,9 @@
  */
 package com.movtery.zalithlauncher.recorder
 
+import android.app.Activity
 import android.content.ContentValues
+import android.content.ContextWrapper
 import android.content.Context
 import android.graphics.Bitmap
 import android.graphics.Color
@@ -34,6 +36,7 @@ import android.view.PixelCopy
 import android.view.Surface
 import android.view.SurfaceView
 import android.view.TextureView
+import android.view.Window
 import androidx.annotation.RequiresApi
 import java.io.IOException
 import java.nio.ByteBuffer
@@ -96,6 +99,9 @@ object GameRecorder {
     private var drainThread: Thread? = null
     private var reusableBitmap: Bitmap? = null
 
+    // When set, frames come from the whole activity window (controls + cursor included).
+    private var captureWindow: Window? = null
+
     // Output geometry and pacing, fixed for the lifetime of one recording.
     private var frameRate = 30
     private var frameIntervalMs = 33L
@@ -155,11 +161,18 @@ object GameRecorder {
 
         val appContext = activityContext.applicationContext
 
+        // "Show controls & cursor": capture the composited window instead of only the game view.
+        captureWindow = if (config.showControls && Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
+            findActivity(view.context)?.window
+        } else null
+        val sourceWidth = captureWindow?.decorView?.width?.takeIf { it >= 2 } ?: view.width
+        val sourceHeight = captureWindow?.decorView?.height?.takeIf { it >= 2 } ?: view.height
+
         try {
             val codec = MediaCodec.createEncoderByType(MIME).also { encoder = it }
             val caps = runCatching { codec.codecInfo.getCapabilitiesForType(MIME).videoCapabilities }.getOrNull()
 
-            val (width, height) = fitSize(view.width, view.height, config.resolution, caps)
+            val (width, height) = fitSize(sourceWidth, sourceHeight, config.resolution, caps)
             if (caps != null && !caps.isSizeSupported(width, height)) {
                 throw IOException("Encoder does not support ${width}x${height}")
             }
@@ -411,6 +424,15 @@ object GameRecorder {
         return size
     }
 
+    private fun findActivity(context: Context): Activity? {
+        var current: Context? = context
+        while (current is ContextWrapper) {
+            if (current is Activity) return current
+            current = current.baseContext
+        }
+        return null
+    }
+
     /** Schedules the next capture against a fixed deadline; never bursts to catch up. */
     private fun scheduleNextFrame(generation: Int) {
         if (generation != captureGeneration || !recording || paused || stopping) return
@@ -429,6 +451,20 @@ object GameRecorder {
         val bitmap = reusableBitmap
         if (view == null || surface == null || bitmap == null || bitmap.isRecycled) {
             scheduleNextFrame(generation)
+            return
+        }
+
+        val window = captureWindow
+        if (window != null && Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
+            try {
+                PixelCopy.request(window, null, bitmap, { result ->
+                    onFrameCopied(generation, result == PixelCopy.SUCCESS, bitmap, surface)
+                    if (result != PixelCopy.SUCCESS) Log.w(TAG, "Window PixelCopy failed: result=$result")
+                }, captureHandler!!)
+            } catch (error: Exception) {
+                Log.e(TAG, "Window PixelCopy request failed", error)
+                scheduleNextFrame(generation)
+            }
             return
         }
 
@@ -793,5 +829,6 @@ object GameRecorder {
         captureHandler = null
         reusableBitmap?.let { if (!it.isRecycled) it.recycle() }
         reusableBitmap = null
+        captureWindow = null
     }
 }

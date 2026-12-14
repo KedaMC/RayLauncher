@@ -723,6 +723,9 @@
     <string name="game_menu_recorder_status_paused">Perekaman dijeda</string>
     <string name="game_menu_recorder_start">Mulai Merekam</string>
     <string name="game_menu_recorder_pause">Jeda</string>
+    <string name="game_menu_recorder_resolution">Resolusi</string>
+    <string name="game_menu_recorder_fps">Frame Rate</string>
+    <string name="game_menu_recorder_show_controls">Tampilkan kontrol &amp; kursor</string>
     <string name="game_menu_recorder_resume">Lanjutkan</string>
     <string name="game_menu_recorder_stop">Hentikan dan Simpan</string>
     <string name="game_menu_recorder_started">Perekaman game dimulai</string>
