@@ -67,6 +67,8 @@ import com.movtery.zalithlauncher.R
 import com.movtery.zalithlauncher.fpsmeter.FpsMeterMenu
 import com.movtery.zalithlauncher.game.sdl.SdlBridge
 import com.movtery.zalithlauncher.recorder.RecorderController
+import com.movtery.zalithlauncher.recorder.RecorderFrameRate
+import com.movtery.zalithlauncher.recorder.RecorderResolution
 import com.movtery.zalithlauncher.recorder.RecorderService
 import com.movtery.zalithlauncher.setting.AllSettings
 import com.movtery.zalithlauncher.setting.enums.GestureActionType
@@ -831,6 +833,46 @@ private fun ControlRecorder(
                 },
                 color = color,
                 contentColor = contentColor,
+            )
+        }
+        //分辨率
+        item {
+            MenuListLayout(
+                modifier = Modifier.fillMaxWidth(),
+                title = stringResource(R.string.game_menu_recorder_resolution),
+                items = RecorderResolution.entries,
+                currentItem = AllSettings.recorderResolution.state,
+                onItemChange = { AllSettings.recorderResolution.save(it) },
+                getItemText = { it.label },
+                color = color,
+                contentColor = contentColor,
+                enabled = !isActive
+            )
+        }
+        //帧率
+        item {
+            MenuListLayout(
+                modifier = Modifier.fillMaxWidth(),
+                title = stringResource(R.string.game_menu_recorder_fps),
+                items = RecorderFrameRate.entries,
+                currentItem = AllSettings.recorderFrameRate.state,
+                onItemChange = { AllSettings.recorderFrameRate.save(it) },
+                getItemText = { it.label },
+                color = color,
+                contentColor = contentColor,
+                enabled = !isActive
+            )
+        }
+        //Show controls & cursor
+        item {
+            MenuSwitchButton(
+                modifier = Modifier.fillMaxWidth(),
+                text = stringResource(R.string.game_menu_recorder_show_controls),
+                switch = AllSettings.recorderShowControls.state,
+                onSwitch = { AllSettings.recorderShowControls.save(it) },
+                color = color,
+                contentColor = contentColor,
+                enabled = !isActive
             )
         }
         //说明

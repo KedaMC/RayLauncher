@@ -24,6 +24,8 @@ import com.movtery.zalithlauncher.game.download.addon.platform.Platform
 import com.movtery.zalithlauncher.game.path.GamePathManager
 import com.movtery.zalithlauncher.game.version.installed.GraphicsApi
 import com.movtery.zalithlauncher.fpsmeter.FpsMeterRamUnit
+import com.movtery.zalithlauncher.recorder.RecorderFrameRate
+import com.movtery.zalithlauncher.recorder.RecorderResolution
 import com.movtery.zalithlauncher.setting.enums.ActionMenuSide
 import com.movtery.zalithlauncher.setting.enums.AppLanguage
 import com.movtery.zalithlauncher.setting.enums.BackgroundBlur
@@ -348,6 +350,15 @@ object AllSettings : SettingsRegistry() {
      * is on, and never changes how the launcher UI itself looks.
      */
     val gameLiquidGlass = boolSetting("gameLiquidGlass", true)
+
+    /** Recorder output resolution (the longer side is fitted into this size, aspect ratio kept). */
+    val recorderResolution = enumSetting("recorderResolution", RecorderResolution.P720)
+
+    /** Recorder output frame rate, capped by what the encoder supports. */
+    val recorderFrameRate = enumSetting("recorderFrameRate", RecorderFrameRate.FPS_30)
+
+    /** Record the whole game window so touch controls and the virtual cursor are visible. */
+    val recorderShowControls = boolSetting("recorderShowControls", false)
 
     /**
      * Glass quality used while [launcherLiquidGlass] is on in the launcher (LITE or FULL).

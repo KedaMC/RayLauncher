@@ -6,6 +6,7 @@ package com.movtery.zalithlauncher.recorder
 
 import android.content.Context
 import android.media.projection.MediaProjection
+import com.movtery.zalithlauncher.setting.AllSettings
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
@@ -30,7 +31,15 @@ object RecorderController {
      */
     fun start(context: Context, projection: MediaProjection? = null): Boolean {
         if (isActive) return false
-        val started = GameRecorder.start(context, RecorderConfig(), projection)
+        val started = GameRecorder.start(
+            context,
+            RecorderConfig(
+                resolution = AllSettings.recorderResolution.getValue(),
+                frameRate = AllSettings.recorderFrameRate.getValue(),
+                showControls = AllSettings.recorderShowControls.getValue()
+            ),
+            projection
+        )
         isActive = started
         isPaused = false
         return started
