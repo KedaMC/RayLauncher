@@ -339,6 +339,22 @@ object AllSettings : SettingsRegistry() {
      */
     val launcherLiquidGlass = boolSetting("launcherLiquidGlass", false)
 
+    //Manual Liquid Glass tuning, applied to every glass card, panel and dialog (defaults = the old fixed look)
+    /** Tint laid over glass surfaces, percent. */
+    val glassTintAlpha = intSetting("glassTintAlpha", 30, 0..100)
+
+    /** Blur strength as a percent of each surface's own blur radius. */
+    val glassBlurScale = intSetting("glassBlurScale", 100, 10..250)
+
+    /** Refraction height at the glass edge, in px. */
+    val glassRefractionHeight = intSetting("glassRefractionHeight", 16, 0..48)
+
+    /** Refraction amount (how far the edge bends the backdrop), in px. */
+    val glassRefractionAmount = intSetting("glassRefractionAmount", 32, 0..80)
+
+    /** Chromatic aberration (color split at the glass edge), percent. */
+    val glassChromaticAberration = intSetting("glassChromaticAberration", 0, 0..100)
+
     /**
      * Manual fallback to the system Vulkan driver when a custom driver plugin (e.g. PanVk)
      * fails to load. Off by default: a failed plugin driver is not silently replaced.

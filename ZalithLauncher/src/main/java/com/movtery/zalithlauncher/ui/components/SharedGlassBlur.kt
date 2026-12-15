@@ -158,9 +158,11 @@ fun SharedGlassBlurRecorder() {
 
     val file = background.backgroundFile
     val candidate = background.isValid && background.isImage
+    val blurScale = glassBlurScale
 
-    LaunchedEffect(file, background.refreshTrigger, candidate, size, density) {
-        val radii = SHARED_BLUR_RADII_DP
+    LaunchedEffect(file, background.refreshTrigger, candidate, size, density, blurScale) {
+        //The slots follow the manual blur strength, so surfaces still match one by radius
+        val radii = SHARED_BLUR_RADII_DP.map { it * blurScale }
         shared.slots.forEachIndexed { i, slot -> slot.publish(null, radii[i]) }
         if (!candidate || size.width <= 0 || size.height <= 0) return@LaunchedEffect
         val images = withContext(Dispatchers.IO) {

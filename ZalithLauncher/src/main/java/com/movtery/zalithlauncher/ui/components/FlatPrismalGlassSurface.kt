@@ -35,6 +35,7 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.util.fastCoerceAtMost
 import androidx.compose.ui.util.lerp
 import com.styropyr0.prismal.PrismalBackdrop
+import com.movtery.zalithlauncher.setting.AllSettings
 import com.styropyr0.prismal.PrismalDefaultTintAlpha
 import com.styropyr0.prismal.drawPrismalGlass
 import com.styropyr0.prismal.drawPrismalGlassTint
@@ -83,12 +84,12 @@ fun FlatPrismalGlassSurface(
                         adaptiveLuminance = false,
                         luminance = 0.5f,
                         blurRadiusPx = with(density) { blurRadius.toPx() },
-                        refractionHeightPx = 16f,
-                        refractionAmountPx = 32f,
+                        refractionHeightPx = AllSettings.glassRefractionHeight.state.toFloat(),
+                        refractionAmountPx = AllSettings.glassRefractionAmount.state.toFloat(),
                         brightness = 0f,
                         saturation = 1.5f,
                         depthEffect = false,
-                        chromaticAberration = 0f,
+                        chromaticAberration = AllSettings.glassChromaticAberration.state / 100f,
                         useVibrancy = true,
                     )
                 },
