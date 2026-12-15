@@ -61,8 +61,10 @@ import androidx.compose.ui.unit.Density
 import androidx.compose.ui.unit.IntOffset
 import androidx.compose.ui.unit.dp
 import com.movtery.zalithlauncher.R
+import com.movtery.zalithlauncher.setting.AllSettings
 import com.movtery.zalithlauncher.ui.components.LiquidGlassSurface
 import com.movtery.zalithlauncher.ui.components.SharedGlassBlurPage
+import com.movtery.zalithlauncher.ui.components.glassBlurScale
 import com.movtery.zalithlauncher.ui.components.liquidGlassBackdrop
 import com.styropyr0.prismal.PrismalBackdrop
 import com.styropyr0.prismal.components.PrismalGlassBottomTab
@@ -175,6 +177,11 @@ private fun GlassNavigationBar(
                 backdrop = backdrop,
                 tabsCount = pages.size,
                 specular = null,
+                //Same manual glass tuning as every other surface (library defaults: 4dp, 16dp, 28dp, 0.45)
+                blurRadius = 4.dp * glassBlurScale,
+                refractionHeight = AllSettings.glassRefractionHeight.state.dp,
+                refractionAmount = (AllSettings.glassRefractionAmount.state * 28f / 32f).dp,
+                dropletChromaticAberration = 0.45f + AllSettings.glassChromaticAberration.state / 100f,
                 modifier = Modifier.width(NavItemWidth / GlassTabsScale * pages.size)
             ) {
                 pages.forEach { page ->

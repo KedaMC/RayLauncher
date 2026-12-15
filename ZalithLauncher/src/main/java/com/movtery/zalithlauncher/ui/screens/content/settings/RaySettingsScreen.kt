@@ -65,6 +65,7 @@ import com.movtery.zalithlauncher.ui.screens.NestedNavKey
 import com.movtery.zalithlauncher.ui.screens.NormalNavKey
 import com.movtery.zalithlauncher.ui.screens.TitledNavKey
 import com.movtery.zalithlauncher.ui.screens.content.settings.layouts.CardPosition
+import com.movtery.zalithlauncher.ui.screens.content.settings.layouts.IntSliderSettingsCard
 import com.movtery.zalithlauncher.ui.screens.content.settings.layouts.SettingsCard
 import com.movtery.zalithlauncher.ui.screens.content.settings.layouts.SettingsCardColumn
 import com.movtery.zalithlauncher.ui.screens.content.settings.layouts.SwitchSettingsCard
@@ -85,6 +86,7 @@ fun RaySettingsScreen(
         Triple(NormalNavKey.Settings.Ray, settingsScreenKey, false)
     ) { isVisible ->
         val listState = rememberLazyListState()
+        val glassOn = AllSettings.launcherLiquidGlass.state
 
         GlassLazyColumn(
             modifier = Modifier
@@ -114,6 +116,17 @@ fun RaySettingsScreen(
                         unit = AllSettings.launcherLiquidGlass,
                         title = stringResource(R.string.settings_launcher_liquid_glass_title),
                         summary = stringResource(R.string.settings_launcher_liquid_glass_summary)
+                    )
+                }
+            }
+
+            //Manual glass tuning, only while Liquid Glass is on
+            if (glassOn) {
+                animatedItem { ctx ->
+                    GlassTuningSettings(
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .animated(ctx)
                     )
                 }
             }
@@ -172,6 +185,74 @@ fun RaySettingsScreen(
                 )
             }
         }
+    }
+}
+
+/** Manual Liquid Glass tuning: one global value per slider, applied to every glass surface */
+@Composable
+private fun GlassTuningSettings(modifier: Modifier = Modifier) {
+    SettingsCardColumn(modifier = modifier) {
+        IntSliderSettingsCard(
+            modifier = Modifier.fillMaxWidth(),
+            position = CardPosition.Top,
+            unit = AllSettings.glassTintAlpha,
+            title = stringResource(R.string.settings_ray_glass_tint_title),
+            summary = stringResource(R.string.settings_ray_glass_tint_summary),
+            valueRange = AllSettings.glassTintAlpha.floatRange,
+            suffix = "%",
+            fineTuningControl = true
+        )
+        IntSliderSettingsCard(
+            modifier = Modifier.fillMaxWidth(),
+            position = CardPosition.Middle,
+            unit = AllSettings.glassBlurScale,
+            title = stringResource(R.string.settings_ray_glass_blur_title),
+            summary = stringResource(R.string.settings_ray_glass_blur_summary),
+            valueRange = AllSettings.glassBlurScale.floatRange,
+            suffix = "%",
+            fineTuningControl = true
+        )
+        IntSliderSettingsCard(
+            modifier = Modifier.fillMaxWidth(),
+            position = CardPosition.Middle,
+            unit = AllSettings.glassRefractionHeight,
+            title = stringResource(R.string.settings_ray_glass_refraction_height_title),
+            summary = stringResource(R.string.settings_ray_glass_refraction_height_summary),
+            valueRange = AllSettings.glassRefractionHeight.floatRange,
+            fineTuningControl = true
+        )
+        IntSliderSettingsCard(
+            modifier = Modifier.fillMaxWidth(),
+            position = CardPosition.Middle,
+            unit = AllSettings.glassRefractionAmount,
+            title = stringResource(R.string.settings_ray_glass_refraction_amount_title),
+            summary = stringResource(R.string.settings_ray_glass_refraction_amount_summary),
+            valueRange = AllSettings.glassRefractionAmount.floatRange,
+            fineTuningControl = true
+        )
+        IntSliderSettingsCard(
+            modifier = Modifier.fillMaxWidth(),
+            position = CardPosition.Middle,
+            unit = AllSettings.glassChromaticAberration,
+            title = stringResource(R.string.settings_ray_glass_chromatic_title),
+            summary = stringResource(R.string.settings_ray_glass_chromatic_summary),
+            valueRange = AllSettings.glassChromaticAberration.floatRange,
+            suffix = "%",
+            fineTuningControl = true
+        )
+        SettingsCard(
+            modifier = Modifier.fillMaxWidth(),
+            position = CardPosition.Bottom,
+            title = stringResource(R.string.settings_ray_glass_reset),
+            summary = stringResource(R.string.settings_ray_glass_reset_summary),
+            onClick = {
+                AllSettings.glassTintAlpha.reset()
+                AllSettings.glassBlurScale.reset()
+                AllSettings.glassRefractionHeight.reset()
+                AllSettings.glassRefractionAmount.reset()
+                AllSettings.glassChromaticAberration.reset()
+            }
+        )
     }
 }
 
