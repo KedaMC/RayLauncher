@@ -256,7 +256,7 @@ object AllSettings : SettingsRegistry() {
     /**
      * SDL 下是否允许自动唤起输入法
      */
-    val sdlAutoShowIme = boolSetting("sdlAutoShowIme", true)
+    val sdlAutoShowIme = boolSetting("sdlAutoShowIme", false)
 
     /**
      * 输入时是否默认弹出游戏画面放大镜
