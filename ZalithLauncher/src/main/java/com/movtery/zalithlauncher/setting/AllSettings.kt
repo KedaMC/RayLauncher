@@ -132,6 +132,9 @@ object AllSettings : SettingsRegistry() {
      */
     val jvmArgs = stringSetting("jvmArgs", "")
 
+    /** Server address joined automatically when launching without a quick play target */
+    val autoJoinServerIp = stringSetting("autoJoinServerIp", "")
+
     /**
      * 已禁用的原生库插件列表
      */

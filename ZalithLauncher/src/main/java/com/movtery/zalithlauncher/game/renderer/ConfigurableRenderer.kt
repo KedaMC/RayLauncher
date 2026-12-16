@@ -56,10 +56,8 @@ fun prepareRendererLaunchConfig(renderer: ConfigurableRenderer, version: Version
     val rendererId = renderer.getUniqueIdentifier()
     GlobalRendererConfigStore.migrateLegacy(rendererId, renderer.legacyConfigKeys)
     GlobalRendererConfigStore.removeStaleEntries(rendererId, renderer.configSpec)
-    val versionStore = if (version.getVersionConfig().renderer == rendererId) {
-        VersionRendererConfigStore(version.getVersionPath(), Renderers.getLegacyRendererIds())
-            .apply { removeStaleEntries(rendererId, renderer.configSpec) }
-    } else null
+    //Per-version renderer configuration is gone: the global configuration always applies
+    val versionStore: VersionRendererConfigStore? = null
     val config = resolveRendererConfig(rendererId, renderer.configSpec, versionStore)
     return RendererLaunchConfig(
         environment = renderer.getConfiguredEnv(config)

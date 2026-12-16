@@ -236,10 +236,19 @@ fun GameSettingsScreen(
             card("jvm_args", 1) {
                 TextInputSettingsCard(
                     modifier = Modifier.fillMaxWidth(),
-                    position = CardPosition.Bottom,
+                    position = CardPosition.Middle,
                     unit = AllSettings.jvmArgs,
                     title = stringResource(R.string.settings_game_jvm_args_title),
                     summary = stringResource(R.string.settings_game_jvm_args_summary)
+                )
+            }
+            card("auto_join_server", 1) {
+                TextInputSettingsCard(
+                    modifier = Modifier.fillMaxWidth(),
+                    position = CardPosition.Bottom,
+                    unit = AllSettings.autoJoinServerIp,
+                    title = stringResource(R.string.versions_config_auto_join_server_ip_title),
+                    summary = stringResource(R.string.versions_config_auto_join_server_ip_summary)
                 )
             }
             groupGap("gap_1")

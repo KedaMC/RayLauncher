@@ -184,7 +184,6 @@ fun VersionConfigScreen(
         }
 
         //State, dialogs and launchers of every group live out here; the lazy items below only draw cards
-        val versionItems = rememberVersionConfigItems(stateful)
         val gameItems = rememberGameConfigItems(stateful)
         val supportItems = rememberSupportConfigItems(
             stateful = stateful,
@@ -202,8 +201,6 @@ fun VersionConfigScreen(
             contentPadding = PaddingValues(all = 12.dp)
         ) {
             val items = ConfigItems(this)
-            items.versionItems()
-            items.gap("gap_0")
             items.gameItems()
             items.gap("gap_1")
             items.supportItems()
@@ -212,246 +209,19 @@ fun VersionConfigScreen(
 }
 
 @Composable
-private fun rememberVersionConfigItems(
-    stateful: StatefulVersionConfig
-): ConfigItems.() -> Unit {
-        val renderers = Renderers.getRenderers()
-        val renderersIdList = getIDList(renderers) { IDItem(it.getUniqueIdentifier(), it.getRendererName()) }
-        val configurableRenderer = remember(stateful.renderer) {
-            if (stateful.renderer.isNotEmpty()) {
-                renderers.filterIsInstance<ConfigurableRenderer>()
-                    .find { it.getUniqueIdentifier() == stateful.renderer }
-                    ?.takeIf { it.configSpec.entries.isNotEmpty() }
-            } else null
-        }
-        var showConfigDialog by remember { mutableStateOf(false) }
-
-        if (showConfigDialog && configurableRenderer != null) {
-            RendererConfigDialog(
-                renderer = configurableRenderer,
-                versionFolder = stateful.versionPath,
-                onDismissRequest = { showConfigDialog = false }
-            )
-        }
-
-        val drivers = DriverPluginManager.getDriverList()
-        val driversIdList = getIDList(drivers) { IDItem(it.id, it.name) }
-        val graphicsApis = GraphicsApi.entries
-        val defaultGraphicsTitle = stringResource(R.string.settings_game_graphics_api_default)
-        val defaultOpenGLTitle = stringResource(R.string.settings_game_graphics_api_default_opengl)
-        val graphicsApisList = getIDList(graphicsApis) {
-            val title = when (it) {
-                GraphicsApi.DEFAULT -> defaultGraphicsTitle
-                GraphicsApi.DEFAULT_OPENGL -> defaultOpenGLTitle
-                else -> it.displayName
-            }
-            IDItem(it.name, title)
-        }
-        val unspecifiedName = stringResource(R.string.generic_unspecified)
-        val controls by ControlManager.dataList.collectAsStateWithLifecycle()
-        val controlsIdList = getIDList(controls.filter { it.isSupport }) {
-            IDItem(
-                it.file.name,
-                it.controlLayout.info.name.translate()
-                    .takeIf { name -> name.isNotEmptyOrBlank() } ?: unspecifiedName
-            )
-        }
-
-    return {
-        groupTitle("version_title", 0, R.string.versions_config_version_settings)
-        card("isolation", 0) {
-            StatefulDropdownMenuFollowGlobal(
-                modifier = Modifier.fillMaxWidth(),
-                position = CardPosition.Top,
-                currentValue = stateful.isolationType,
-                onValueChange = { stateful.isolationType = it },
-                title = stringResource(R.string.versions_config_isolation_title),
-                summary = stringResource(R.string.versions_config_isolation_summary)
-            )
-        }
-
-        card("skip_integrity_check", 0) {
-            StatefulDropdownMenuFollowGlobal(
-                modifier = Modifier.fillMaxWidth(),
-                position = CardPosition.Middle,
-                currentValue = stateful.skipGameIntegrityCheck,
-                onValueChange = { stateful.skipGameIntegrityCheck = it },
-                title = stringResource(R.string.settings_game_skip_game_integrity_check_title),
-                summary = stringResource(R.string.settings_game_skip_game_integrity_check_summary)
-            )
-        }
-
-        card("renderer", 0) {
-            ListSettingsCard(
-                modifier = Modifier.fillMaxWidth(),
-                position = CardPosition.Middle,
-                items = renderersIdList,
-                currentId = stateful.renderer,
-                defaultId = "",
-                title = stringResource(R.string.versions_config_renderer),
-                getItemText = { it.title },
-                getItemId = { it.id },
-                getItemSummary = { item ->
-                    renderers.find { it.getUniqueIdentifier() == item.id }?.let { renderer ->
-                        RendererSummaryLayout(renderer)
-                    }
-                },
-                trailingIcon = {
-                    //Follow-global can't be configured per version
-                    if (configurableRenderer != null) {
-                        IconButton(onClick = { showConfigDialog = true }) {
-                            Icon(
-                                painter = painterResource(R.drawable.ic_settings_filled),
-                                contentDescription = stringResource(R.string.settings_renderer_config_title)
-                            )
-                        }
-                    }
-                },
-                onValueChange = { stateful.renderer = it.id }
-            )
-        }
-
-        card("vulkan_driver", 0) {
-            ListSettingsCard(
-                modifier = Modifier.fillMaxWidth(),
-                position = CardPosition.Middle,
-                items = driversIdList,
-                currentId = stateful.driver,
-                defaultId = "",
-                title = stringResource(R.string.versions_config_vulkan_driver),
-                getItemText = { it.title },
-                getItemId = { it.id },
-                getItemSummary = { item ->
-                    drivers.find { it.id == item.id }?.let { driver ->
-                        DriverSummaryLayout(driver)
-                    }
-                },
-                onValueChange = { stateful.driver = it.id }
-            )
-        }
-
-        card("graphics_api", 0) {
-            ListSettingsCard(
-                modifier = Modifier.fillMaxWidth(),
-                position = CardPosition.Middle,
-                items = graphicsApisList,
-                currentId = stateful.graphicsApi?.name ?: "",
-                defaultId = "",
-                title = stringResource(R.string.settings_game_graphics_api_title),
-                summary = stringResource(R.string.settings_game_graphics_api_summary),
-                getItemText = { it.title },
-                getItemId = { it.id },
-                onValueChange = { item ->
-                    stateful.graphicsApi = GraphicsApi.entries.find { it.name == item.id }
-                }
-            )
-        }
-
-        card("control", 0) {
-            ListSettingsCard(
-                modifier = Modifier.fillMaxWidth(),
-                position = CardPosition.Bottom,
-                items = controlsIdList,
-                currentId = stateful.control,
-                defaultId = "",
-                title = stringResource(R.string.versions_config_control),
-                getItemText = { it.title },
-                getItemId = { it.id },
-                onValueChange = { stateful.control = it.id }
-            )
-        }
-    }
-}
-
-@Composable
 private fun rememberGameConfigItems(
     stateful: StatefulVersionConfig
 ): ConfigItems.() -> Unit {
-    val javaRuntimes = getIDList(RuntimesManager.getRuntimes().filter { it.isCompatible() }) { IDItem(it.name, it.name) }
     return {
         groupTitle("game_title", 2, R.string.versions_config_game_settings)
-        card("java_runtime", 2) {
-            SimpleIDListCard(
-                modifier = Modifier.fillMaxWidth(),
-                position = CardPosition.Top,
-                items = javaRuntimes,
-                currentId = stateful.javaRuntime,
-                defaultId = "",
-                title = stringResource(R.string.settings_game_java_runtime_title),
-                summary = stringResource(R.string.versions_config_java_runtime_summary),
-                onValueChange = { stateful.javaRuntime = it.id }
-            )
-        }
-
-        card("java_memory", 2) {
-            ToggleableIntSliderSettingsCard(
-                modifier = Modifier.fillMaxWidth(),
-                position = CardPosition.Middle,
-                currentValue = stateful.ramAllocation,
-                valueRange = AllSettings.ramAllocation.floatRange.start..getMaxMemoryForSettings(LocalContext.current).toFloat(),
-                defaultValue = AllSettings.ramAllocation.getOrMin(),
-                title = stringResource(R.string.settings_game_java_memory_title),
-                summary = stringResource(R.string.settings_game_java_memory_summary),
-                suffix = "MB",
-                onValueChange = { stateful.ramAllocation = it },
-                previewContent = {
-                    AnimatedVisibility(
-                        modifier = Modifier.fillMaxWidth(),
-                        visible = stateful.ramAllocation >= 256
-                    ) {
-                        MemoryPreview(
-                            modifier = Modifier
-                                .fillMaxWidth()
-                                .padding(start = 2.dp, end = 8.dp),
-                            preview = stateful.ramAllocation.takeIf { it >= 256 }?.toDouble(),
-                            usedText = { usedMemory, totalMemory ->
-                                stringResource(R.string.settings_game_java_memory_used_text, usedMemory.toInt(), totalMemory.toInt())
-                            },
-                            previewText = { preview ->
-                                stringResource(R.string.settings_game_java_memory_allocation_text, preview.toInt())
-                            }
-                        )
-                    }
-                }
-            )
-        }
-
         card("game_args", 2) {
             TextInputSettingsCard(
                 modifier = Modifier.fillMaxWidth(),
-                position = CardPosition.Middle,
+                position = CardPosition.Single,
                 value = stateful.gameArgs,
                 title = stringResource(R.string.versions_config_game_args_title),
                 summary = stringResource(R.string.versions_config_game_args_summary),
                 onValueChange = { stateful.gameArgs = it },
-                label = {
-                    Text(text = stringResource(R.string.versions_config_disable_if_blank))
-                }
-            )
-        }
-
-        card("jvm_args", 2) {
-            TextInputSettingsCard(
-                modifier = Modifier.fillMaxWidth(),
-                position = CardPosition.Middle,
-                value = stateful.jvmArgs,
-                title = stringResource(R.string.settings_game_jvm_args_title),
-                summary = stringResource(R.string.settings_game_jvm_args_summary),
-                onValueChange = { stateful.jvmArgs = it },
-                label = {
-                    Text(text = stringResource(R.string.versions_config_follow_global_if_blank))
-                }
-            )
-        }
-
-        card("server_ip", 2) {
-            TextInputSettingsCard(
-                modifier = Modifier.fillMaxWidth(),
-                position = CardPosition.Bottom,
-                value = stateful.serverIp,
-                title = stringResource(R.string.versions_config_auto_join_server_ip_title),
-                summary = stringResource(R.string.versions_config_auto_join_server_ip_summary),
-                onValueChange = { stateful.serverIp = it },
                 label = {
                     Text(text = stringResource(R.string.versions_config_disable_if_blank))
                 }
