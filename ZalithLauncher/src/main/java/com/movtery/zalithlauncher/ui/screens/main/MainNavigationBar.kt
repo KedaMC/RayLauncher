@@ -71,7 +71,6 @@ import com.movtery.zalithlauncher.ui.components.RayGlassBottomTabs
 import com.movtery.zalithlauncher.ui.components.glassTint
 import com.movtery.zalithlauncher.ui.components.liquidGlassBackdrop
 import com.styropyr0.prismal.PrismalBackdrop
-import com.styropyr0.prismal.specular.PrismalSpecular
 import kotlinx.coroutines.coroutineScope
 import kotlinx.coroutines.launch
 import kotlin.math.roundToInt
@@ -154,8 +153,6 @@ private fun GlassNavigationBar(
     val surface = MaterialTheme.colorScheme.surface
     val lightTheme = surface.luminance() >= 0.5f
     val tintAlpha = AllSettings.glassTintAlpha.state / 100f
-    val specularAlpha = AllSettings.glassSpecularAlpha.state / 100f
-    val specularWidth = AllSettings.glassSpecularWidth.state / 10f
 
     //The tabs restart their effects when these lambdas change, so both stay the same instance
     val currentIndex by rememberUpdatedState(selectedIndex)
@@ -186,11 +183,6 @@ private fun GlassNavigationBar(
                 tabsCount = pages.size,
                 containerColor = glassTint(surface).copy(alpha = tintAlpha),
                 isLightTheme = lightTheme,
-                specular = if (specularAlpha > 0f) {
-                    { PrismalSpecular(width = specularWidth.dp, alpha = specularAlpha) }
-                } else {
-                    null
-                },
                 //Same manual glass tuning as every other surface (library defaults: 4dp, 16dp, 28dp, 0.45)
                 blurRadius = 4.dp * glassBlurScale,
                 refractionHeight = AllSettings.glassRefractionHeight.state.dp,
@@ -198,7 +190,6 @@ private fun GlassNavigationBar(
                 brightness = AllSettings.glassBrightness.state / 100f,
                 saturation = AllSettings.glassSaturation.state / 100f,
                 dropletChromaticAberration = 0.45f + AllSettings.glassChromaticAberration.state / 100f,
-                dropletSpecularWidth = specularWidth.dp,
                 modifier = Modifier.width(NavItemWidth / GlassTabsScale * pages.size)
             ) {
                 pages.forEach { page ->
