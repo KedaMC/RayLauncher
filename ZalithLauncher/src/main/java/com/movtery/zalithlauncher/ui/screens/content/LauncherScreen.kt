@@ -251,7 +251,8 @@ private fun PanelInnerCard(
             .then(background)
             .then(
                 if (onClick != null) Modifier.clickable(role = Role.Button, onClick = onClick) else Modifier
-            )
+            ),
+        contentAlignment = Alignment.CenterStart
     ) {
         content()
     }
@@ -281,7 +282,7 @@ private fun AccountCard(
     onClick: () -> Unit = {}
 ) {
     PanelInnerCard(
-        modifier = modifier.fillMaxWidth(),
+        modifier = modifier.fillMaxSize(),
         onClick = onClick
     ) {
         Row(
@@ -364,7 +365,7 @@ private fun InstanceCard(
     var versionManagerRow by remember { mutableStateOf<LayoutCoordinates?>(null) }
 
     Box(modifier = modifier.fillMaxWidth()) {
-        PanelInnerCard(modifier = Modifier.fillMaxWidth()) {
+        PanelInnerCard(modifier = Modifier.fillMaxSize()) {
             Row(
                 modifier = Modifier
                     .fillMaxWidth()
@@ -489,10 +490,12 @@ private fun LauncherPanel(
             verticalArrangement = Arrangement.spacedBy(PanelSpacing)
         ) {
             AccountCard(
+                modifier = Modifier.weight(1f),
                 account = account,
                 onClick = toAccountManageScreen
             )
             InstanceCard(
+                modifier = Modifier.weight(1f),
                 onLaunchGame = onLaunchGame,
                 toVersionManageScreen = toVersionManageScreen,
                 toVersionSettingsScreen = toVersionSettingsScreen

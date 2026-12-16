@@ -478,6 +478,7 @@ class CardGridState internal constructor(
      */
     fun resizeEdgeAt(position: Offset): Pair<GridCard, ResizeEdge>? {
         val card = adjustingCardId?.let { id -> cards.firstOrNull { it.id == id } } ?: return null
+        if (!card.type.resizable) return null
         val rect = renderRectOf(card)
         val hitRadiusPx = EDGE_HIT_RADIUS_DP * densityFactor
         return ResizeEdge.entries
