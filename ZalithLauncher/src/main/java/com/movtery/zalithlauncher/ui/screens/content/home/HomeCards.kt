@@ -81,8 +81,8 @@ object HomeCards {
     /** Size unit (dp) of the card spans and limits below */
     const val CARD_UNIT = 40
 
-    /** Minimum height (dp) of the launch card, cut to fit the compact panel without a gap */
-    const val LAUNCH_CARD_HEIGHT = 176
+    /** Minimum height (dp) of the launch card, room for the skin preview above the account and version cards */
+    const val LAUNCH_CARD_HEIGHT = 280
 
     private val versionCardType = CardType(
         typeId = VERSION_CARD_TYPE_ID,
