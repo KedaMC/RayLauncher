@@ -99,6 +99,7 @@ import com.movtery.zalithlauncher.ui.theme.cardColor
 import com.movtery.zalithlauncher.ui.theme.onCardColor
 import com.movtery.zalithlauncher.utils.canHandlePermission
 import com.movtery.zalithlauncher.utils.checkStoragePermissions
+import com.movtery.zalithlauncher.utils.device.VulkanCheckRequest
 import com.movtery.zalithlauncher.utils.file.InvalidFilenameException
 import com.movtery.zalithlauncher.utils.file.checkFilenameValidity
 import com.movtery.zalithlauncher.utils.hasStoragePermission
@@ -195,7 +196,7 @@ fun LaunchGameOperation(
     eventViewModel: EventViewModel,
     launchGameViewModel: LaunchGameViewModel,
     exitActivity: () -> Unit,
-    ensureVulkanSupported: suspend (Version) -> Boolean,
+    ensureVulkanSupported: suspend (String?, VulkanCheckRequest) -> Boolean,
     submitError: (ErrorViewModel.ThrowableMessage) -> Unit,
     toAccountManageScreen: (FirstLoginMenu) -> Unit = {},
     toVersionManageScreen: () -> Unit = {},
@@ -324,7 +325,11 @@ fun LaunchGameOperation(
                 val mcVer = version.getVersionInfo()!!.minecraftVersion
 
                 // 设备完全支持 Vulkan 时跳过渲染器的版本支持检查
-                if (!version.hasVulkanBackend() || !ensureVulkanSupported(version)) {
+                val vulkanRequest = VulkanCheckRequest(
+                    driverId = version.getDriver(),
+                    useCustomDriver = true
+                )
+                if (!version.hasVulkanBackend() || !ensureVulkanSupported(mcVer, vulkanRequest)) {
                     val supportedMin = currentRenderer.getMinMCVersion()?.let { verStr ->
                         mcVer.isLowerVer(verStr)
                     } ?: false
