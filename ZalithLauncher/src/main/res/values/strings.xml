@@ -2758,6 +2758,14 @@
     <string name="settings_ray_glass_refraction_amount_summary">How strongly the glass edge bends the background</string>
     <string name="settings_ray_glass_chromatic_title">Chromatic aberration</string>
     <string name="settings_ray_glass_chromatic_summary">Color split along the glass edge</string>
+    <string name="settings_ray_glass_brightness_title">Glass brightness</string>
+    <string name="settings_ray_glass_brightness_summary">Brightens or darkens the background seen through the glass</string>
+    <string name="settings_ray_glass_saturation_title">Glass saturation</string>
+    <string name="settings_ray_glass_saturation_summary">Color intensity of the background seen through the glass (100% = unchanged)</string>
+    <string name="settings_ray_glass_specular_alpha_title">Edge highlight opacity</string>
+    <string name="settings_ray_glass_specular_alpha_summary">Bright rim along the glass edge. 0% turns it off</string>
+    <string name="settings_ray_glass_specular_width_title">Edge highlight width</string>
+    <string name="settings_ray_glass_specular_width_summary">Thickness of the edge highlight, in tenths of a dp</string>
     <string name="settings_ray_glass_reset">Reset glass settings</string>
     <string name="settings_ray_glass_reset_summary">Back to the default look</string>
     <string name="settings_launcher_overlay_gif_unsupported">GIF is not supported. Pick a PNG/WebP/JPG image or a video</string>

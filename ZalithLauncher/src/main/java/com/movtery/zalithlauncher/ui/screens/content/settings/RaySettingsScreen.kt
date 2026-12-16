@@ -38,6 +38,7 @@ import androidx.compose.runtime.rememberCoroutineScope
 import com.movtery.zalithlauncher.ui.screens.content.home.overlay.OverlayCardManager
 import com.movtery.zalithlauncher.ui.screens.content.home.visualizer.VisualizerCardManager
 import androidx.activity.compose.rememberLauncherForActivityResult
+import androidx.annotation.StringRes
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -56,6 +57,7 @@ import com.movtery.zalithlauncher.contract.MediaPickerContract
 import com.movtery.zalithlauncher.coroutine.Task
 import com.movtery.zalithlauncher.coroutine.TaskSystem
 import com.movtery.zalithlauncher.setting.AllSettings
+import com.movtery.zalithlauncher.setting.unit.IntSettingUnit
 import com.movtery.zalithlauncher.setting.unit.floatRange
 import com.movtery.zalithlauncher.ui.androidText
 import com.movtery.zalithlauncher.ui.base.BaseScreen
@@ -105,31 +107,15 @@ fun RaySettingsScreen(
                 )
             }
 
+            //Liquid Glass switch and its tuning sliders live in one group; the sliders stay visible but
+            //greyed out while the effect is off
             animatedItem { ctx ->
-                SettingsCardColumn(
+                GlassTuningSettings(
+                    glassOn = glassOn,
                     modifier = Modifier
                         .fillMaxWidth()
                         .animated(ctx)
-                ) {
-                    SwitchSettingsCard(
-                        modifier = Modifier.fillMaxWidth(),
-                        position = CardPosition.Single,
-                        unit = AllSettings.launcherLiquidGlass,
-                        title = stringResource(R.string.settings_launcher_liquid_glass_title),
-                        summary = stringResource(R.string.settings_launcher_liquid_glass_summary)
-                    )
-                }
-            }
-
-            //Manual glass tuning, only while Liquid Glass is on
-            if (glassOn) {
-                animatedItem { ctx ->
-                    GlassTuningSettings(
-                        modifier = Modifier
-                            .fillMaxWidth()
-                            .animated(ctx)
-                    )
-                }
+                )
             }
 
             //Manual fallback to the system Vulkan driver when a driver plugin (PanVk) fails
@@ -189,72 +175,120 @@ fun RaySettingsScreen(
     }
 }
 
-/** Manual Liquid Glass tuning: one global value per slider, applied to every glass surface */
+/** Liquid Glass switch plus its manual tuning: one global value per slider, applied to every glass surface */
 @Composable
-private fun GlassTuningSettings(modifier: Modifier = Modifier) {
+private fun GlassTuningSettings(
+    glassOn: Boolean,
+    modifier: Modifier = Modifier
+) {
     SettingsCardColumn(modifier = modifier) {
-        IntSliderSettingsCard(
+        SwitchSettingsCard(
             modifier = Modifier.fillMaxWidth(),
             position = CardPosition.Top,
+            unit = AllSettings.launcherLiquidGlass,
+            title = stringResource(R.string.settings_launcher_liquid_glass_title),
+            summary = stringResource(R.string.settings_launcher_liquid_glass_summary)
+        )
+        GlassSlider(
             unit = AllSettings.glassTintAlpha,
-            title = stringResource(R.string.settings_ray_glass_tint_title),
-            summary = stringResource(R.string.settings_ray_glass_tint_summary),
-            valueRange = AllSettings.glassTintAlpha.floatRange,
-            suffix = "%",
-            fineTuningControl = true
+            title = R.string.settings_ray_glass_tint_title,
+            summary = R.string.settings_ray_glass_tint_summary,
+            enabled = glassOn,
+            suffix = "%"
         )
-        IntSliderSettingsCard(
-            modifier = Modifier.fillMaxWidth(),
-            position = CardPosition.Middle,
+        GlassSlider(
             unit = AllSettings.glassBlurScale,
-            title = stringResource(R.string.settings_ray_glass_blur_title),
-            summary = stringResource(R.string.settings_ray_glass_blur_summary),
-            valueRange = AllSettings.glassBlurScale.floatRange,
-            suffix = "%",
-            fineTuningControl = true
+            title = R.string.settings_ray_glass_blur_title,
+            summary = R.string.settings_ray_glass_blur_summary,
+            enabled = glassOn,
+            suffix = "%"
         )
-        IntSliderSettingsCard(
-            modifier = Modifier.fillMaxWidth(),
-            position = CardPosition.Middle,
+        GlassSlider(
             unit = AllSettings.glassRefractionHeight,
-            title = stringResource(R.string.settings_ray_glass_refraction_height_title),
-            summary = stringResource(R.string.settings_ray_glass_refraction_height_summary),
-            valueRange = AllSettings.glassRefractionHeight.floatRange,
-            fineTuningControl = true
+            title = R.string.settings_ray_glass_refraction_height_title,
+            summary = R.string.settings_ray_glass_refraction_height_summary,
+            enabled = glassOn
         )
-        IntSliderSettingsCard(
-            modifier = Modifier.fillMaxWidth(),
-            position = CardPosition.Middle,
+        GlassSlider(
             unit = AllSettings.glassRefractionAmount,
-            title = stringResource(R.string.settings_ray_glass_refraction_amount_title),
-            summary = stringResource(R.string.settings_ray_glass_refraction_amount_summary),
-            valueRange = AllSettings.glassRefractionAmount.floatRange,
-            fineTuningControl = true
+            title = R.string.settings_ray_glass_refraction_amount_title,
+            summary = R.string.settings_ray_glass_refraction_amount_summary,
+            enabled = glassOn
         )
-        IntSliderSettingsCard(
-            modifier = Modifier.fillMaxWidth(),
-            position = CardPosition.Middle,
+        GlassSlider(
             unit = AllSettings.glassChromaticAberration,
-            title = stringResource(R.string.settings_ray_glass_chromatic_title),
-            summary = stringResource(R.string.settings_ray_glass_chromatic_summary),
-            valueRange = AllSettings.glassChromaticAberration.floatRange,
-            suffix = "%",
-            fineTuningControl = true
+            title = R.string.settings_ray_glass_chromatic_title,
+            summary = R.string.settings_ray_glass_chromatic_summary,
+            enabled = glassOn,
+            suffix = "%"
+        )
+        GlassSlider(
+            unit = AllSettings.glassBrightness,
+            title = R.string.settings_ray_glass_brightness_title,
+            summary = R.string.settings_ray_glass_brightness_summary,
+            enabled = glassOn,
+            suffix = "%"
+        )
+        GlassSlider(
+            unit = AllSettings.glassSaturation,
+            title = R.string.settings_ray_glass_saturation_title,
+            summary = R.string.settings_ray_glass_saturation_summary,
+            enabled = glassOn,
+            suffix = "%"
+        )
+        GlassSlider(
+            unit = AllSettings.glassSpecularAlpha,
+            title = R.string.settings_ray_glass_specular_alpha_title,
+            summary = R.string.settings_ray_glass_specular_alpha_summary,
+            enabled = glassOn,
+            suffix = "%"
+        )
+        GlassSlider(
+            unit = AllSettings.glassSpecularWidth,
+            title = R.string.settings_ray_glass_specular_width_title,
+            summary = R.string.settings_ray_glass_specular_width_summary,
+            enabled = glassOn
         )
         SettingsCard(
             modifier = Modifier.fillMaxWidth(),
             position = CardPosition.Bottom,
             title = stringResource(R.string.settings_ray_glass_reset),
             summary = stringResource(R.string.settings_ray_glass_reset_summary),
+            enabled = glassOn,
             onClick = {
                 AllSettings.glassTintAlpha.reset()
                 AllSettings.glassBlurScale.reset()
                 AllSettings.glassRefractionHeight.reset()
                 AllSettings.glassRefractionAmount.reset()
                 AllSettings.glassChromaticAberration.reset()
+                AllSettings.glassBrightness.reset()
+                AllSettings.glassSaturation.reset()
+                AllSettings.glassSpecularAlpha.reset()
+                AllSettings.glassSpecularWidth.reset()
             }
         )
     }
+}
+
+@Composable
+private fun GlassSlider(
+    unit: IntSettingUnit,
+    @StringRes title: Int,
+    @StringRes summary: Int,
+    enabled: Boolean,
+    suffix: String? = null
+) {
+    IntSliderSettingsCard(
+        modifier = Modifier.fillMaxWidth(),
+        position = CardPosition.Middle,
+        unit = unit,
+        title = stringResource(title),
+        summary = stringResource(summary),
+        valueRange = unit.floatRange,
+        suffix = suffix,
+        enabled = enabled,
+        fineTuningControl = true
+    )
 }
 
 /** Shizuku permission, used by the FPS meter and the background music */
