@@ -83,12 +83,12 @@ import com.movtery.zalithlauncher.ui.theme.ZalithLauncherTheme
 import com.movtery.zalithlauncher.ui.theme.festivals.FestivalEffects
 import com.movtery.zalithlauncher.ui.theme.festivals.FestivalTapObserver
 import com.movtery.zalithlauncher.ui.toAndroidString
+import com.movtery.zalithlauncher.ui.vulkan_checker.VCOperation
 import com.movtery.zalithlauncher.ui.vulkan_checker.VulkanChecker
 import com.movtery.zalithlauncher.upgrade.TooFrequentOperationException
 import com.movtery.zalithlauncher.utils.animation.SwapTimeline
 import com.movtery.zalithlauncher.utils.compareLangTag
 import com.movtery.zalithlauncher.utils.copyText
-import com.movtery.zalithlauncher.utils.device.VulkanCheckRequest
 import com.movtery.zalithlauncher.utils.festival.getTodayFestivals
 import com.movtery.zalithlauncher.ui.components.LocalFileRevisions
 import com.movtery.zalithlauncher.utils.file.shareFile
@@ -275,7 +275,7 @@ class MainActivity : BaseAppCompatActivity() {
                         }
                     }
                     is EventViewModel.Event.VulkanCheck -> {
-                        checkVulkan(event.request)
+                        checkVulkan(event.version)
                     }
                     is EventViewModel.Event.ShowToast -> {
                         Toast.makeText(
@@ -499,9 +499,9 @@ class MainActivity : BaseAppCompatActivity() {
                         onChange = {
                             vulkanCheckerViewModel.changeOperation(it)
                         },
-                        startCheck = { request ->
+                        startCheck = { version ->
                             eventViewModel.sendEvent(
-                                EventViewModel.Event.VulkanCheck(request)
+                                EventViewModel.Event.VulkanCheck(version)
                             )
                         },
                         confirmResult = {
@@ -545,9 +545,10 @@ class MainActivity : BaseAppCompatActivity() {
     /**
      * 检查设备 Vulkan 支持情况
      */
-    private suspend fun checkVulkan(request: VulkanCheckRequest) {
+    private suspend fun checkVulkan(version: Version) {
         withContext(Dispatchers.Main) {
-            vulkanCheckerViewModel.changeOperation(vulkanCheckerViewModel.check(request))
+            val (result, useTurnip) = vulkanCheckerViewModel.check(version)
+            vulkanCheckerViewModel.changeOperation(VCOperation.Result(result, useTurnip))
         }
     }
 

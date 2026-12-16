@@ -48,8 +48,7 @@ struct PotatoBridge potatoBridge;
 // MC 最近一次请求的交换间隔；-1 表示尚未请求
 static int lastSwapInterval = -1;
 
-void* loadCustomVulkan(const char* driver_lib, const char* native_dir, const char* cache_dir, const char* gpu_family);
-const char* getCustomDriverError(void);
+void* loadCustomVulkan(const char* driver_lib, const char* driver_gpu, const char* native_dir, const char* cache_dir);
 void calculateFPS();
 
 extern void updateMonitorSize(int width, int height);
@@ -113,25 +112,34 @@ static void set_vulkan_ptr(void* ptr) {
 void load_vulkan() {
     const char* zinkPreferSystemDriver = getenv("POJAV_ZINK_PREFER_SYSTEM_DRIVER");
     int deviceApiLevel = android_get_device_api_level();
-    if ((zinkPreferSystemDriver == NULL || strcmp(zinkPreferSystemDriver, "1") != 0) && deviceApiLevel >= 28) {
-#ifdef CUSTOM_VKDRIVER_POSSIBLE
-        const char* driver_lib = getenv("DRIVER_LIB");
-        const char* driver_gpu = getenv("DRIVER_GPU");
+    // Ray: the "Fall back to system Vulkan" switch forces the built-in system Vulkan driver
+    const char* raySystemVulkan = getenv("RAY_VULKAN_FALLBACK");
+    int forceSystemVulkan = raySystemVulkan != NULL && strcmp(raySystemVulkan, "1") == 0;
+    if (forceSystemVulkan) printf("CustomDriver: system Vulkan forced by user setting\n");
+    if (zinkPreferSystemDriver == NULL && deviceApiLevel >= 28 && !forceSystemVulkan) {
+#ifdef ADRENO_POSSIBLE
         const char* native_dir = getenv("DRIVER_PATH");
         const char* cache_dir = getenv("TMPDIR");
 
-        void* result = loadCustomVulkan(driver_lib, native_dir, cache_dir, driver_gpu);
+        const char* driver_lib = getenv("DRIVER_LIB");
+        const char* driver_gpu = getenv("DRIVER_GPU");
+
+        void* result = loadCustomVulkan(driver_lib, driver_gpu, native_dir, cache_dir);
         if (result != NULL)
         {
-            printf("DriverSupp: Loaded custom driver (%s), loader address: %p\n",
-                   (driver_lib && *driver_lib) ? driver_lib : "libvulkan_freedreno.so", result);
+            printf("CustomDriver: Loaded %s, loader address: %p\n", (driver_lib && *driver_lib) ? driver_lib : "default driver", result);
             set_vulkan_ptr(result);
             return;
         }
 
-        const char* driverError = getCustomDriverError();
-        printf("DriverSupp: Custom driver was not used, falling back to the system loader: %s\n",
-               (driverError && *driverError) ? driverError : "unknown reason");
+        // Ray: a driver plugin (e.g. PanVk) was selected but could not be loaded.
+        // No silent fallback, the user can force the system driver with the switch in Settings -> Ray.
+        if (driver_lib && *driver_lib) {
+            printf("CustomDriver: %s could not be loaded, system Vulkan fallback is off\n", driver_lib);
+            set_vulkan_ptr(NULL);
+            return;
+        }
+        printf("CustomDriver: custom driver not used, falling back to the system Vulkan loader\n");
 #endif
     }
 

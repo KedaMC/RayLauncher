@@ -771,9 +771,7 @@
     <!-- Line in the Vulkan check result dialog; %s is the Vulkan version of the device -->
     <string name="game_vulkan_check_version">Vulkan version: %s</string>
     <!-- Line in the Vulkan check result dialog stating whether the Turnip driver is in use; %s is yes or no -->
-    <string name="game_vulkan_check_driver">Driver: %s</string>
-    <string name="game_vulkan_check_driver_system">System driver</string>
-    <string name="game_vulkan_check_driver_fallback">%s is not active</string>
+    <string name="game_vulkan_check_turnip">Using Turnip: %s</string>
     <!-- Header in the Vulkan check dialog, above the per Minecraft version support list -->
     <string name="game_vulkan_check_versions">Version support:</string>
     <!-- Label marking a Minecraft version range as supported in the Vulkan check dialog -->
@@ -2867,6 +2865,8 @@
     <string name="fps_meter_item_ram_used">RAM used</string>
     <string name="fps_meter_item_ram_available">RAM available</string>
     <string name="fps_meter_item_swap">Swap used</string>
+    <string name="settings_ray_vulkan_fallback_title">Fall back to system Vulkan</string>
+    <string name="settings_ray_vulkan_fallback_summary">Always use the built-in system Vulkan driver instead of the custom driver (PanVk, Turnip). When off, the custom driver is used and there is no automatic fallback.</string>
     <string name="settings_ray_shizuku_title">Shizuku</string>
     <string name="settings_ray_shizuku_summary">Enable Shizuku so FPS Meter stats and background music can work</string>
     <string name="settings_ray_shizuku_not_installed">Not installed. Tap to get it</string>
