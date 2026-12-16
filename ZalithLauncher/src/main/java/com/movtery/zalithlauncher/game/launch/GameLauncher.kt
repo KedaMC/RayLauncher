@@ -196,12 +196,11 @@ class GameLauncher(
     override fun initEnv(screenSize: IntSize): MutableMap<String, String> {
         val envMap = super.initEnv(screenSize)
 
-        DriverPluginManager.getDriver(version.getDriver()).let { driver ->
-            envMap["DRIVER_PATH"] = driver.path
-            driver.driverLib?.let { envMap["DRIVER_LIB"] = it }
-            envMap["DRIVER_GPU"] = driver.driverGpu
-            envMap["RAY_VULKAN_FALLBACK"] = if (AllSettings.vulkanSystemFallback.getValue()) "1" else "0"
-        }
+        val driver = DriverPluginManager.getDriver(version.getDriver())
+        envMap["DRIVER_PATH"] = driver.path
+        envMap["DRIVER_LIB"] = driver.lib
+        envMap["DRIVER_GPU"] = driver.gpu.id
+        envMap["POJAV_ZINK_PREFER_SYSTEM_DRIVER"] = "0"
 
         checkAndUsedJSPH(envMap, runtime)
         version.getVersionInfo()?.loaderInfos?.forEach { info ->
