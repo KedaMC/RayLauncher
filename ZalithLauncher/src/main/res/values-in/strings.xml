@@ -594,6 +594,14 @@
     <string name="settings_ray_glass_refraction_amount_summary">Seberapa kuat tepi kaca membelokkan latar belakang</string>
     <string name="settings_ray_glass_chromatic_title">Chromatic aberration</string>
     <string name="settings_ray_glass_chromatic_summary">Pemisahan warna di tepi kaca</string>
+    <string name="settings_ray_glass_brightness_title">Kecerahan kaca</string>
+    <string name="settings_ray_glass_brightness_summary">Menerangkan atau menggelapkan latar belakang yang terlihat lewat kaca</string>
+    <string name="settings_ray_glass_saturation_title">Saturasi kaca</string>
+    <string name="settings_ray_glass_saturation_summary">Intensitas warna latar belakang di balik kaca (100% = tanpa perubahan)</string>
+    <string name="settings_ray_glass_specular_alpha_title">Opasitas highlight tepi</string>
+    <string name="settings_ray_glass_specular_alpha_summary">Garis terang di tepi kaca. 0% untuk mematikan</string>
+    <string name="settings_ray_glass_specular_width_title">Lebar highlight tepi</string>
+    <string name="settings_ray_glass_specular_width_summary">Ketebalan highlight tepi, dalam persepuluh dp</string>
     <string name="settings_ray_glass_reset">Reset pengaturan glass</string>
     <string name="settings_ray_glass_reset_summary">Kembali ke tampilan bawaan</string>
     <string name="settings_launcher_animate_speed_title">Kecepatan animasi</string>

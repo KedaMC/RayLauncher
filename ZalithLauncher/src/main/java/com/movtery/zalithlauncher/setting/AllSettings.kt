@@ -355,6 +355,18 @@ object AllSettings : SettingsRegistry() {
     /** Chromatic aberration (color split at the glass edge), percent. */
     val glassChromaticAberration = intSetting("glassChromaticAberration", 0, 0..100)
 
+    /** Brightness offset of the backdrop seen through the glass, percent. */
+    val glassBrightness = intSetting("glassBrightness", 0, -50..50)
+
+    /** Backdrop saturation, percent (100 = unchanged). */
+    val glassSaturation = intSetting("glassSaturation", 150, 0..300)
+
+    /** Edge highlight opacity, percent. 0 = off. */
+    val glassSpecularAlpha = intSetting("glassSpecularAlpha", 0, 0..100)
+
+    /** Edge highlight width, in tenths of a dp. */
+    val glassSpecularWidth = intSetting("glassSpecularWidth", 5, 1..40)
+
     /**
      * Manual fallback to the system Vulkan driver when a custom driver plugin (e.g. PanVk)
      * fails to load. Off by default: a failed plugin driver is not silently replaced.

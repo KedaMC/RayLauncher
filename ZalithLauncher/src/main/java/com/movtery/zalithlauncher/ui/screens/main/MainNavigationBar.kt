@@ -50,6 +50,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.graphicsLayer
+import androidx.compose.ui.graphics.luminance
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.layout.layout
 import androidx.compose.ui.platform.LocalDensity
@@ -65,10 +66,12 @@ import com.movtery.zalithlauncher.setting.AllSettings
 import com.movtery.zalithlauncher.ui.components.LiquidGlassSurface
 import com.movtery.zalithlauncher.ui.components.SharedGlassBlurPage
 import com.movtery.zalithlauncher.ui.components.glassBlurScale
+import com.movtery.zalithlauncher.ui.components.RayGlassBottomTab
+import com.movtery.zalithlauncher.ui.components.RayGlassBottomTabs
+import com.movtery.zalithlauncher.ui.components.glassTint
 import com.movtery.zalithlauncher.ui.components.liquidGlassBackdrop
 import com.styropyr0.prismal.PrismalBackdrop
-import com.styropyr0.prismal.components.PrismalGlassBottomTab
-import com.styropyr0.prismal.components.PrismalGlassBottomTabs
+import com.styropyr0.prismal.specular.PrismalSpecular
 import kotlinx.coroutines.coroutineScope
 import kotlinx.coroutines.launch
 import kotlin.math.roundToInt
@@ -99,7 +102,7 @@ private val TrailingSpring = spring<Float>(dampingRatio = 0.5f, stiffness = 240f
 /**
  * Horizontal navigation group for the three main pages.
  *
- * On glass it is PrismalAGSL's [PrismalGlassBottomTabs]: a liquid droplet that marks the selected
+ * On glass it is a copy of PrismalAGSL's PrismalGlassBottomTabs ([RayGlassBottomTabs]): a liquid droplet that marks the selected
  * page and can be tapped or dragged across the pages. Without glass the classic bar is used: one shared indicator that travels to the target button and
  * stretches like a water drop while the page slides. Neither bar follows the component animation
  * setting: the droplet always keeps its look and motion.
@@ -148,6 +151,11 @@ private fun GlassNavigationBar(
     )
     val hiddenShiftPx = with(density) { 12.dp.toPx() }
     val pages = MainPage.entries
+    val surface = MaterialTheme.colorScheme.surface
+    val lightTheme = surface.luminance() >= 0.5f
+    val tintAlpha = AllSettings.glassTintAlpha.state / 100f
+    val specularAlpha = AllSettings.glassSpecularAlpha.state / 100f
+    val specularWidth = AllSettings.glassSpecularWidth.state / 10f
 
     //The tabs restart their effects when these lambdas change, so both stay the same instance
     val currentIndex by rememberUpdatedState(selectedIndex)
@@ -166,26 +174,35 @@ private fun GlassNavigationBar(
             translationY = -(1f - visibility) * hiddenShiftPx
         }
     ) {
-        //PrismalGlassBottomTabs has a fixed 64dp height, a smaller density fits it into the top bar
+        //RayGlassBottomTabs has a fixed 64dp height, a smaller density fits it into the top bar
         //while keeping all of its proportions
         CompositionLocalProvider(
             LocalDensity provides Density(density.density * GlassTabsScale, density.fontScale)
         ) {
-            PrismalGlassBottomTabs(
+            RayGlassBottomTabs(
                 selectedTabIndex = selectedProvider,
                 onTabSelected = onSelected,
                 backdrop = backdrop,
                 tabsCount = pages.size,
-                specular = null,
+                containerColor = glassTint(surface).copy(alpha = tintAlpha),
+                isLightTheme = lightTheme,
+                specular = if (specularAlpha > 0f) {
+                    { PrismalSpecular(width = specularWidth.dp, alpha = specularAlpha) }
+                } else {
+                    null
+                },
                 //Same manual glass tuning as every other surface (library defaults: 4dp, 16dp, 28dp, 0.45)
                 blurRadius = 4.dp * glassBlurScale,
                 refractionHeight = AllSettings.glassRefractionHeight.state.dp,
                 refractionAmount = (AllSettings.glassRefractionAmount.state * 28f / 32f).dp,
+                brightness = AllSettings.glassBrightness.state / 100f,
+                saturation = AllSettings.glassSaturation.state / 100f,
                 dropletChromaticAberration = 0.45f + AllSettings.glassChromaticAberration.state / 100f,
+                dropletSpecularWidth = specularWidth.dp,
                 modifier = Modifier.width(NavItemWidth / GlassTabsScale * pages.size)
             ) {
                 pages.forEach { page ->
-                    PrismalGlassBottomTab(onClick = { onSelected(page.index) }) {
+                    RayGlassBottomTab(onClick = { onSelected(page.index) }) {
                         Icon(
                             modifier = Modifier.size(22.dp / GlassTabsScale),
                             painter = painterResource(page.icon),
