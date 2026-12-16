@@ -66,7 +66,6 @@ import com.movtery.zalithlauncher.game.version.installed.Version
 import com.movtery.zalithlauncher.game.version.installed.VersionConfig
 import com.movtery.zalithlauncher.ui.screens.content.settings.RendererConfigDialog
 import com.movtery.zalithlauncher.ui.screens.content.versions.elements.StatefulVersionConfig
-import com.movtery.zalithlauncher.utils.device.VulkanCheckRequest
 import com.movtery.zalithlauncher.utils.string.isNotEmptyOrBlank
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
@@ -155,7 +154,7 @@ fun VersionConfigScreen(
     versionsScreenKey: TitledNavKey?,
     version: Version,
     backToMainScreen: () -> Unit,
-    onCheckVulkan: (VulkanCheckRequest) -> Unit,
+    onCheckVulkan: (Version) -> Unit,
     showToast: (AndroidStringText) -> Unit,
     submitError: (ErrorViewModel.ThrowableMessage) -> Unit
 ) {
@@ -189,14 +188,7 @@ fun VersionConfigScreen(
         val gameItems = rememberGameConfigItems(stateful)
         val supportItems = rememberSupportConfigItems(
             stateful = stateful,
-            onCheckVulkan = {
-                onCheckVulkan(
-                    VulkanCheckRequest(
-                        driverId = version.getDriver(),
-                        useCustomDriver = true
-                    )
-                )
-            },
+            onCheckVulkan = { onCheckVulkan(version) },
             showToast = showToast
         )
 

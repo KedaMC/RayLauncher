@@ -25,7 +25,6 @@ import com.movtery.zalithlauncher.game.plugin.ApkPlugin
 import com.movtery.zalithlauncher.game.plugin.ApkPluginManager
 import com.movtery.zalithlauncher.game.plugin.cacheAppIcon
 import com.movtery.zalithlauncher.setting.AllSettings
-import com.movtery.zalithlauncher.utils.string.isNotEmptyOrBlank
 
 /**
  * FCL 驱动器插件
@@ -69,18 +68,15 @@ object DriverPluginManager: ApkPluginManager() {
             val metaData = info.metaData ?: return
             if (metaData.getBoolean("fclPlugin", false)) {
                 val driver = metaData.getString("driver") ?: return
+                //FCL 1.3.4.1 起的可选声明：驱动库文件名与 GPU 家族（panvk 使用 libvulkan_panfrost.so + mali）
+                val driverLib = metaData.getString("driver_lib")?.takeIf { it.isNotBlank() }
+                val driverGpu = Driver.normalizeGpu(metaData.getString("driver_gpu"))
                 val nativeLibraryDir = info.nativeLibraryDir
 
                 val packageManager = context.packageManager
                 val packageName = info.packageName
                 val appName = info.loadLabel(packageManager).toString()
                 val appVersion = packageManager.getPackageInfo(packageName, 0).versionName ?: ""
-
-                val lib = metaData.getString("driver_lib")
-                    ?.trim()
-                    ?.takeIf { it.isNotEmptyOrBlank() }
-                    ?: DEFAULT_DRIVER_LIB
-                val gpu = DriverGpu.fromMeta(metaData.getString("driver_gpu"))
 
                 val plugin = Driver(
                     id = packageName,
@@ -90,8 +86,8 @@ object DriverPluginManager: ApkPluginManager() {
                     summary = context.getString(R.string.settings_renderer_from_plugins, appName),
                     path = nativeLibraryDir,
                     isLauncher = false,
-                    lib = lib,
-                    gpu = gpu,
+                    driverLib = driverLib,
+                    driverGpu = driverGpu
                 )
 
                 driverList.add(plugin)
