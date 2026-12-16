@@ -414,16 +414,6 @@ private fun AdjustingBar(
 
                 Spacer(Modifier.width(2.dp))
             }
-
-            IconButton(
-                modifier = Modifier.size(34.dp),
-                onClick = { state.exitAdjusting() }
-            ) {
-                Icon(
-                    painter = painterResource(R.drawable.ic_check),
-                    contentDescription = stringResource(R.string.generic_done)
-                )
-            }
         }
     }
 }
