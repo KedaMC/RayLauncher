@@ -144,16 +144,6 @@ class GamepadViewModel : ViewModel() {
     }
 
     /**
-     * 用户确认了模式选择，保存并关闭
-     */
-    fun confirmModePrompt(selected: GamepadInputMode) {
-        AllSettings.gamepadInputMode.save(selected)
-        AllSettings.gamepadInputModePrompted.save(true)
-        modePromptCompleted = true
-        modePromptVisible = false
-    }
-
-    /**
      * 检查并更新手柄是否活动中
      * @return 当前轮询频率等级
      */
@@ -308,20 +298,6 @@ class GamepadViewModel : ViewModel() {
             name = name,
             list = defaultMappings
         )
-    }
-
-    /**
-     * 删除一个手柄映射配置
-     */
-    fun deleteConfig(
-        name: String,
-        onFinished: () -> Unit = {}
-    ) {
-        mappingLists.removeIf { it.name == name }
-        listMMKV.remove(name)
-        refreshLists()
-
-        onFinished()
     }
 
     fun updateButton(code: Int, pressed: Boolean) {

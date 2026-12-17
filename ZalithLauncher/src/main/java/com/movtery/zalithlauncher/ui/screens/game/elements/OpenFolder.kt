@@ -427,20 +427,3 @@ private fun ImportFileOperation(
         is ImportFileOperation.None -> {}
     }
 }
-
-@Preview(showBackground = true)
-@Composable
-private fun OpenFolderLayerPreview() {
-    ZalithLauncherTheme {
-        Box(
-            modifier = Modifier.fillMaxSize()
-        ) {
-            OpenFolderLayer(
-                modifier = Modifier.fillMaxSize(),
-                operation = OpenFolderOperation.OpenFolder(File("")),
-                requestClose = {},
-                lifecycleScope = rememberCoroutineScope()
-            )
-        }
-    }
-}

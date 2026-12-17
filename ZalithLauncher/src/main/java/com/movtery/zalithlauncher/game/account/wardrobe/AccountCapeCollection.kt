@@ -161,28 +161,6 @@ object AccountCapeCollection {
         }
     }
 
-    @Synchronized
-    fun renameCape(accountUUID: String, capeId: String, newName: String) {
-        val manifest = loadManifest(accountUUID)
-        saveManifest(
-            accountUUID,
-            manifest.copy(
-                capes = manifest.capes.map { if (it.id == capeId) it.copy(name = newName) else it }
-            )
-        )
-    }
-
-    @Synchronized
-    fun toggleFavorite(accountUUID: String, capeId: String) {
-        val manifest = loadManifest(accountUUID)
-        saveManifest(
-            accountUUID,
-            manifest.copy(
-                capes = manifest.capes.map { if (it.id == capeId) it.copy(favorite = !it.favorite) else it }
-            )
-        )
-    }
-
     /**
      * @return the texture of the active cape, or null if there is none
      */

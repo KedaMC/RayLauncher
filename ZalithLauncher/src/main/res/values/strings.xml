@@ -1344,27 +1344,20 @@
     <!-- Button on the version overview page to share the running log; also the log screen title -->
     <string name="versions_overview_log">Running Log</string>
     <!-- Section header for version-specific settings on the version config page -->
-    <string name="versions_config_version_settings">Version-Specific Settings</string>
     <!-- Section header for game-specific settings on the version config page -->
     <string name="versions_config_game_settings">Game-Specific Settings</string>
     <!-- Section header for additional support settings on the version config page -->
     <string name="versions_config_support_settings">Additional Support Settings</string>
     <!-- Title of the version isolation setting on the version config page -->
-    <string name="versions_config_isolation_title">Version Isolation</string>
     <!-- Summary of the version isolation setting -->
-    <string name="versions_config_isolation_summary">Isolate the current version so that its data does not interfere with any other versions</string>
     <!-- Title of the renderer setting on the version config page -->
-    <string name="versions_config_renderer">Renderer</string>
     <!-- Menu item to reset this version's renderer setting to the global one -->
     <string name="versions_config_renderer_reset_global">Reset to Global</string>
     <!-- Confirmation text before resetting the renderer; %s is the renderer name -->
     <string name="versions_config_renderer_reset_global_message">The launcher will discard the configuration of this version for %s and reset to using the global configuration. This action cannot be undone.</string>
     <!-- Title of the Vulkan driver setting on the version config page -->
-    <string name="versions_config_vulkan_driver">Vulkan Driver</string>
     <!-- Title of the control layout setting on the version config page -->
-    <string name="versions_config_control">Control Layout</string>
     <!-- Summary of the setting choosing the Java runtime for this version -->
-    <string name="versions_config_java_runtime_summary">Specify the Java environment used by the current version</string>
     <!-- Title of the auto-join server setting on the version config page -->
     <string name="versions_config_auto_join_server_ip_title">Auto-Join Server</string>
     <!-- Summary of the auto-join server setting, asking for the server IP -->
@@ -1378,7 +1371,6 @@
     <!-- Summary of the vibration duration setting used by the Touch Controller mod -->
     <string name="versions_config_vibrate_duration_summary">Set the vibration duration required by the Touch Controller mod</string>
     <!-- Hint on per-version input fields: blank falls back to the global setting -->
-    <string name="versions_config_follow_global_if_blank">Leave blank to use global settings</string>
     <!-- Hint on per-version input fields: blank disables this feature -->
     <string name="versions_config_disable_if_blank">Leave blank to disable</string>
     <!-- Error title when saving a version configuration fails -->
@@ -1960,11 +1952,8 @@
     <!-- Description of the log retention days setting in Launcher settings -->
     <string name="settings_launcher_log_retention_days_summary">Set how many days launcher logs should be retained. Logs older than this will be automatically deleted</string>
     <!-- Title of the Launcher settings item that shares the log files -->
-    <string name="settings_launcher_log_share_title">Share Launcher Logs</string>
     <!-- Description of the share launcher logs setting -->
-    <string name="settings_launcher_log_share_summary">Tap to share the launcher log files, so developers can identify and fix issues with the launcher</string>
     <!-- Progress message while the launcher logs are being packed for sharing -->
-    <string name="settings_launcher_log_share_packing">Package launcher log files</string>
     <!-- Title of the launcher background setting in Launcher settings -->
     <string name="settings_launcher_background_title">Launcher Background</string>
     <!-- Description of the launcher background setting -->

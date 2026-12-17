@@ -151,15 +151,6 @@ fun PositionFilledTonalButton(
     content = content
 )
 
-@Composable
-fun PositionOutlinedButton(
-    onClick: () -> Unit,
-    modifier: Modifier = Modifier,
-    enabled: Boolean = true,
-    position: ButtonPosition = ButtonPosition.Single,
-    contentPadding: PaddingValues = PositionButtonDefaultsContentPadding,
-    content: @Composable RowScope.() -> Unit
-) = PositionButtonBase(
     onClick = onClick,
     modifier = modifier,
     enabled = enabled,
@@ -172,15 +163,6 @@ fun PositionOutlinedButton(
     content = content
 )
 
-@Composable
-fun PositionTextButton(
-    onClick: () -> Unit,
-    modifier: Modifier = Modifier,
-    enabled: Boolean = true,
-    position: ButtonPosition = ButtonPosition.Single,
-    contentPadding: PaddingValues = PositionButtonDefaultsContentPadding,
-    content: @Composable RowScope.() -> Unit
-) = PositionButtonBase(
     onClick = onClick,
     modifier = modifier,
     enabled = enabled,
@@ -193,15 +175,6 @@ fun PositionTextButton(
     content = content
 )
 
-@Composable
-fun PositionElevatedButton(
-    onClick: () -> Unit,
-    modifier: Modifier = Modifier,
-    enabled: Boolean = true,
-    position: ButtonPosition = ButtonPosition.Single,
-    contentPadding: PaddingValues = PositionButtonDefaultsContentPadding,
-    content: @Composable RowScope.() -> Unit
-) = PositionButtonBase(
     onClick = onClick,
     modifier = modifier,
     enabled = enabled,
