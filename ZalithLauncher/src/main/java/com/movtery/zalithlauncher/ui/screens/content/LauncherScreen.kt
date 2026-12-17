@@ -251,8 +251,7 @@ private fun PanelInnerCard(
             .then(background)
             .then(
                 if (onClick != null) Modifier.clickable(role = Role.Button, onClick = onClick) else Modifier
-            ),
-        contentAlignment = Alignment.CenterStart
+            )
     ) {
         content()
     }
@@ -282,7 +281,7 @@ private fun AccountCard(
     onClick: () -> Unit = {}
 ) {
     PanelInnerCard(
-        modifier = modifier.fillMaxSize(),
+        modifier = modifier.fillMaxWidth(),
         onClick = onClick
     ) {
         Row(
@@ -365,7 +364,7 @@ private fun InstanceCard(
     var versionManagerRow by remember { mutableStateOf<LayoutCoordinates?>(null) }
 
     Box(modifier = modifier.fillMaxWidth()) {
-        PanelInnerCard(modifier = Modifier.fillMaxSize()) {
+        PanelInnerCard(modifier = Modifier.fillMaxWidth()) {
             Row(
                 modifier = Modifier
                     .fillMaxWidth()
@@ -398,17 +397,6 @@ private fun InstanceCard(
                             contentDescription = stringResource(R.string.versions_manage_settings)
                         )
                     }
-                }
-                IconButton(
-                    modifier = Modifier.size(36.dp),
-                    onClick = { onLaunchGame(null) }
-                ) {
-                    Icon(
-                        modifier = Modifier.size(24.dp),
-                        painter = painterResource(R.drawable.ic_play_arrow_filled),
-                        contentDescription = stringResource(R.string.main_launch_game),
-                        tint = if (liquidGlassActive()) Color.White else MaterialTheme.colorScheme.primary
-                    )
                 }
             }
         }
@@ -466,6 +454,31 @@ private fun InstanceCard(
     }
 }
 
+@Composable
+private fun LaunchButton(
+    onLaunchGame: (Version?) -> Unit,
+    modifier: Modifier = Modifier
+) {
+    val launchGlass = liquidGlassBackdrop() != null
+    val textStyle = MaterialTheme.typography.titleSmall.copy(fontWeight = FontWeight.Bold)
+    ScalingActionButton(
+        modifier = modifier.fillMaxWidth(),
+        shape = PanelInnerShape,
+        elevation = ButtonDefaults.buttonElevation(defaultElevation = 0.dp, pressedElevation = 0.dp, focusedElevation = 0.dp, hoveredElevation = 0.dp),
+        contentPadding = PaddingValues(horizontal = 16.dp, vertical = 10.dp),
+        onClick = { onLaunchGame(null) },
+        content = {
+            if (launchGlass) {
+                Box(modifier = Modifier.fillMaxWidth(), contentAlignment = Alignment.Center) {
+                    MarqueeText(text = stringResource(R.string.main_launch_game), style = textStyle)
+                }
+            } else {
+                MarqueeText(text = stringResource(R.string.main_launch_game), style = textStyle)
+            }
+        }
+    )
+}
+
 /**
  * Compact launcher panel: account card, instance card and the launch button inside one rounded glass card.
  */
@@ -490,15 +503,18 @@ private fun LauncherPanel(
             verticalArrangement = Arrangement.spacedBy(PanelSpacing)
         ) {
             AccountCard(
-                modifier = Modifier.weight(1f),
                 account = account,
                 onClick = toAccountManageScreen
             )
             InstanceCard(
-                modifier = Modifier.weight(1f),
                 onLaunchGame = onLaunchGame,
                 toVersionManageScreen = toVersionManageScreen,
                 toVersionSettingsScreen = toVersionSettingsScreen
+            )
+            //The button takes the remaining height, so no gap is left above it
+            LaunchButton(
+                modifier = Modifier.weight(1f),
+                onLaunchGame = onLaunchGame
             )
         }
     }
