@@ -172,25 +172,3 @@ private fun InternalSurface(
         )
     }
 }
-
-@Preview(showBackground = true)
-@Composable
-private fun PreviewRadioCard() {
-    MaterialExpressiveTheme {
-        Column(
-            modifier = Modifier.padding(all = 12.dp),
-            verticalArrangement = Arrangement.spacedBy(12.dp)
-        ) {
-            RadioCard(
-                selected = true,
-                text = "Selected",
-                onClick = {}
-            )
-            RadioCard(
-                selected = false,
-                text = "Unselected",
-                onClick = {}
-            )
-        }
-    }
-}

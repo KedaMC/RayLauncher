@@ -1127,12 +1127,3 @@ private fun CreateNewLayoutDialog(
         }
     }
 }
-
-@Composable
-@Preview(showBackground = true)
-private fun PreviewCreateNewLayoutDialog() {
-    CreateNewLayoutDialog(
-        onDismissRequest = {},
-        onCreate = { _, _, _ -> }
-    )
-}

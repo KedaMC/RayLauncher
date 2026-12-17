@@ -119,66 +119,6 @@ enum class MenuState {
     abstract fun next(): MenuState
 }
 
-@Composable
-fun MenuSubscreen(
-    state: MenuState,
-    closeScreen: () -> Unit,
-    shape: Shape = RoundedCornerShape(21.0.dp),
-    backgroundColor: Color = Color.Black.copy(alpha = 0.25f),
-    content: @Composable ColumnScope.() -> Unit
-) {
-    val visible = state == MenuState.SHOW
-    val isRtl = LocalLayoutDirection.current == LayoutDirection.Rtl
-
-    Box(modifier = Modifier.fillMaxSize()) {
-        AnimatedVisibility(
-            visible = visible,
-            enter = fadeIn(),
-            exit = fadeOut()
-        ) {
-            //背景阴影层
-            Box(
-                modifier = Modifier
-                    .fillMaxSize()
-                    .background(color = backgroundColor)
-                    .clickable(
-                        indication = null, //禁用水波纹点击效果
-                        interactionSource = remember { MutableInteractionSource() },
-                        onClick = closeScreen
-                    )
-            )
-        }
-
-        //Menu
-        Box(
-            modifier = Modifier
-                .align(Alignment.CenterEnd)
-                .fillMaxWidth(fraction = 1f / 3f)
-                .fillMaxHeight()
-                .padding(top = 12.dp, end = 12.dp, bottom = 12.dp)
-        ) {
-            AnimatedVisibility(
-                visible = visible,
-                enter = fadeIn() + slideInHorizontally(
-                    animationSpec = getEnterTween()
-                ) {
-                    if (isRtl) -40 else 40
-                  },
-                exit = fadeOut() + slideOutHorizontally {
-                    if (isRtl) -40 else 40
-                }
-            ) {
-                BackgroundCard(
-                    shape = shape,
-                    influencedByBackground = false,
-                    modifier = Modifier.fillMaxSize(),
-                    content = content
-                )
-            }
-        }
-    }
-}
-
 /**
  * Panel tint shared by the dual menu panels and the in-game floating toolbar, so the game menu
  * looks the same as the control layout editor menu (themed tint over the glass).

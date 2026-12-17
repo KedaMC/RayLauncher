@@ -127,15 +127,6 @@ class FileManagerEventRegistrar(
         emitConnected()
     }
 
-    fun addOnConnectionState(listener: (Boolean) -> Unit) {
-        listeners += listener
-        listener(_connected)
-    }
-
-    fun removeOnConnectionState(listener: (Boolean) -> Unit) {
-        listeners -= listener
-    }
-
     private fun emitConnected() {
         listeners.forEach { runCatching { it(_connected) } }
     }

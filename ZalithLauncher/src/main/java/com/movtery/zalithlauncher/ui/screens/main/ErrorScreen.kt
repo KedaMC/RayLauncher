@@ -505,21 +505,3 @@ private fun ActionLayout(
         }
     }
 }
-
-@Preview
-@Composable
-private fun PreviewErrorScreen() {
-    MaterialExpressiveTheme {
-        ErrorScreen(
-            crashType = CrashType.LAUNCHER_CRASH,
-            shareLogs = true,
-            canUpload = true,
-            canRestart = true,
-            onShareLogsClick = {},
-            onUploadClick = {},
-            onRestartClick = {},
-            onExitClick = {},
-            body = {}
-        )
-    }
-}

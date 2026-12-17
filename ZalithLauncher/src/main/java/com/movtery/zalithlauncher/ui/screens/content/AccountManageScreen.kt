@@ -865,29 +865,3 @@ private fun AccountOperation(
         is AccountOperation.None -> {}
     }
 }
-
-@Preview(showBackground = true, widthDp = 800, heightDp = 480)
-@Composable
-private fun AccountManageContentPreview() {
-    CompositionLocalProvider(LocalBackgroundViewModel provides null) {
-        MaterialExpressiveTheme {
-            Surface {
-                AccountManageContent(
-                    isVisible = true,
-                    loginUiState = AccountManageViewModel.LoginUiState(),
-                    profileUiState = AccountManageViewModel.ProfileUiState(),
-                    operationUiState = AccountManageViewModel.OperationUiState(),
-                    actions = AccountActions(
-                        onIntent = {},
-                        openLink = {},
-                        backToMainScreen = {},
-                        navigateToWeb = {},
-                        checkIfInWebScreen = { false },
-                        formatError = { AndroidStringText.Text("") },
-                        submitError = {},
-                    )
-                )
-            }
-        }
-    }
-}
