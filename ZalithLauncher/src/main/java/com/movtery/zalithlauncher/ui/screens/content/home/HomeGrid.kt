@@ -318,8 +318,12 @@ fun HomeGrid(
         }
 
         //调整态底部操作栏
+        //Cards with nothing to offer (the launch card) get no bar, not even an empty pill
+        val adjustingType = state.cards.firstOrNull { it.id == state.adjustingCardId }?.type
+        val barHasActions = adjustingType != null &&
+                (adjustingType.removable || adjustingType.typeId == HomeCards.SERVER_CARD_TYPE_ID)
         AnimatedVisibility(
-            visible = state.isAdjusting,
+            visible = state.isAdjusting && barHasActions,
             enter = fadeIn() + slideInVertically { it / 2 },
             exit = fadeOut() + slideOutVertically { it / 2 },
             modifier = Modifier
