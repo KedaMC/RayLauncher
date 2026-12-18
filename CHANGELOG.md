@@ -9,16 +9,16 @@ release description and the in-app update notification. The release workflow fai
 ## 2.9.3 Ray Stable
 
 **HIGHLIGHTS:**
-- Upgraded the base to upstream 2.9.3
-- Added: A "Fall back to system Vulkan" switch in Settings -> Ray. When it is off, a failed PanVk driver is no longer replaced by the built-in Vulkan driver
+- Upgraded the base to upstream ZalithLauncher 2.9.3
+- Liquid Glass can now be tuned manually
+- Drastically reduced the launcher APK size
+- Improved screen recorder customization (resolution, FPS and more)
+- Removed 450+ lines of dead code
 
 **OTHER CHANGES:**
-- Fixed: SDL OpenGL ES context compatibility
-- Fixed: Offline account UUIDs being regenerated when the skin changes
-- Fixed: Compose BOM reverted to avoid issues with multiple launchers
-- Changed: Deleting items in Resource Packs, Shaders and Saves no longer reloads the whole list
-- Added: Minecraft 26.4 to the version list
-- Changed: LWJGL natives and SPIRV-Cross are no longer bundled in the APK. They are downloaded once from the repository, like the Java runtimes (only the files for the device ABI and the LWJGL version the game needs), with download progress, when the first game is installed, and are never downloaded again once verified
+- Fixed: Cards such as the visualizer or the launch card crashing the launcher when stacked
+- Cleaned up unnecessary UI
+- Various minor tweaks
 
 ## 2.9.2 Ray Stable
 
