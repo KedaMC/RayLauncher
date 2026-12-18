@@ -28,7 +28,6 @@ import com.movtery.zalithlauncher.recorder.RecorderFrameRate
 import com.movtery.zalithlauncher.recorder.RecorderResolution
 import com.movtery.zalithlauncher.setting.enums.ActionMenuSide
 import com.movtery.zalithlauncher.setting.enums.AppLanguage
-import com.movtery.zalithlauncher.setting.enums.BackgroundBlur
 import com.movtery.zalithlauncher.setting.enums.DarkMode
 import com.movtery.zalithlauncher.setting.enums.GamepadInputMode
 import com.movtery.zalithlauncher.setting.enums.GestureActionType
@@ -444,15 +443,6 @@ object AllSettings : SettingsRegistry() {
      */
     val videoBackgroundVolume = intSetting("videoBackgroundVolume", 0, 0..100)
 
-    /**
-     * 启动器背景模糊效果
-     */
-    val backgroundBlur = intSetting("backgroundBlur", 0, 0..40)
-
-    /**
-     * 启动器背景模糊效果类型
-     */
-    val backgroundBlurType = enumSetting("backgroundBlurType", BackgroundBlur.Background)
 
     /**
      * 启动器上次检查更新时，用户选择忽略的版本号
