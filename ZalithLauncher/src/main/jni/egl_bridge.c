@@ -53,6 +53,7 @@ void calculateFPS();
 
 extern void updateMonitorSize(int width, int height);
 extern jboolean ensureGlfwNativeBridgeInitialized(JNIEnv *env);
+extern bool sdlBridgeIsRenderActive(void);
 
 EXTERNAL_API void pojavTerminate() {
     printf("EGLBridge: Terminating\n");
@@ -98,6 +99,7 @@ EXTERNAL_API void* pojavGetCurrentContext() {
     if (pojav_environ->config_renderer == RENDERER_VIRGL)
         return virglGetCurrentContext();
 
+    if (br_get_current == NULL) return NULL;
     return br_get_current();
 }
 
@@ -125,6 +127,15 @@ void load_vulkan() {
             set_vulkan_ptr(result);
             return;
         }
+
+        // Ray: a driver plugin (e.g. PanVk) was selected but could not be loaded.
+        // No silent fallback to the system driver.
+        if (driver_lib && *driver_lib) {
+            printf("CustomDriver: %s could not be loaded\n", driver_lib);
+            set_vulkan_ptr(NULL);
+            return;
+        }
+        printf("CustomDriver: custom driver not used, falling back to the system Vulkan loader\n");
 #endif
     }
 
@@ -279,6 +290,9 @@ EXTERNAL_API void pojavSwapBuffers() {
 }
 
 EXTERNAL_API void pojavMakeCurrent(void* window) {
+    // SDL 渲染期间由 SDL 管理当前 context，GLFW 不得切换或解绑
+    if (sdlBridgeIsRenderActive()) return;
+
     if (pojav_environ->config_renderer == RENDERER_VK_ZINK
      || pojav_environ->config_renderer == RENDERER_GL4ES)
     {

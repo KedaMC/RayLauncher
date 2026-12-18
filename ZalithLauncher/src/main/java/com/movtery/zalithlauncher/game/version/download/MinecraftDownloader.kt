@@ -21,7 +21,9 @@ package com.movtery.zalithlauncher.game.version.download
 import com.movtery.zalithlauncher.components.jre.JreInstaller
 import android.content.Context
 import com.movtery.zalithlauncher.R
+import com.movtery.zalithlauncher.components.ensureLaunchComponents
 import com.movtery.zalithlauncher.components.jre.ensureJnaNative
+import com.movtery.zalithlauncher.context.GlobalContext
 import com.movtery.zalithlauncher.coroutine.Task
 import com.movtery.zalithlauncher.game.path.getGameHome
 import com.movtery.zalithlauncher.game.versioninfo.models.GameManifest
@@ -122,6 +124,14 @@ class MinecraftDownloader(
                     throw e
                 } catch (e: Exception) {
                     Logger.warning(TAG, "Failed to prepare JNA native, continuing without it", e)
+                }
+                //Ray: LWJGL natives and SPIRV-Cross are not bundled, download them once here
+                try {
+                    ensureLaunchComponents(GlobalContext.applicationContext, jnaManifests, task)
+                } catch (e: CancellationException) {
+                    throw e
+                } catch (e: Exception) {
+                    Logger.warning(TAG, "Failed to prepare launcher components, they will be retried at launch", e)
                 }
                 //清除任务信息
                 task.updateProgress(1f)

@@ -71,15 +71,6 @@ object Renderers {
     }
 
     /**
-     * 加入一些渲染器
-     */
-    fun addRenderers(vararg renderers: RendererInterface) {
-        renderers.forEach { renderer ->
-            addRenderer(renderer)
-        }
-    }
-
-    /**
      * 加入单个渲染器
      */
     fun addRenderer(renderer: RendererInterface): Boolean {

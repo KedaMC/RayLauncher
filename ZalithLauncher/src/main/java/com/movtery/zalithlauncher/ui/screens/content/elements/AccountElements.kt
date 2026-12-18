@@ -574,22 +574,6 @@ fun LoginMenuDialog(
     }
 }
 
-@Preview(showBackground = true, widthDp = 800, heightDp = 480)
-@Composable
-private fun PreviewLoginMenuDialog() {
-    MaterialExpressiveTheme {
-        LoginMenuDialog(
-            onDismissRequest = {},
-            onMicrosoftLogin = {},
-            onLocalLogin = {},
-            authServers = emptyList(),
-            onAuthServerLogin = {},
-            onAddAuthServer = {},
-            onDeleteAuthServer = {}
-        )
-    }
-}
-
 @Composable
 fun LoginItem(
     modifier: Modifier = Modifier,
@@ -609,22 +593,6 @@ fun LoginItem(
         icon = icon,
         onClick = onClick
     )
-}
-
-@Preview(showBackground = true, widthDp = 400, heightDp = 120)
-@Composable
-private fun PreviewLoginItem() {
-    MaterialExpressiveTheme {
-        Surface(modifier = Modifier.fillMaxSize()) {
-            LoginItem(
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .padding(all = 32.dp),
-                title = stringResource(R.string.account_type_microsoft),
-                onClick = {}
-            )
-        }
-    }
 }
 
 @Composable

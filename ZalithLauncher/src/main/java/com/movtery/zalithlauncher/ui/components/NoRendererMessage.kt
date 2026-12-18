@@ -32,7 +32,7 @@ import androidx.compose.ui.text.style.TextDecoration
 import androidx.compose.ui.text.withLink
 import com.movtery.zalithlauncher.R
 
-private const val URL_MOBILE_GLUES = "https://github.com/MobileGL-Dev/MobileGlues-release/releases/tag/V2.0.0"
+private const val URL_MOBILE_GLUES = "https://github.com/MobileGL-Dev/MobileGlues-release"
 
 /** Tells the user that no renderer is installed, with a clickable download link. */
 @Composable

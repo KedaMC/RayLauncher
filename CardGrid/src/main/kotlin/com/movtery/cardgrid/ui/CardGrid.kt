@@ -304,7 +304,8 @@ private fun CardSlot(
                 containerColor = if (card.type.transparent) Color.Transparent else containerColor,
                 contentColor = contentColor,
                 cardBackground = if (card.type.transparent) null else cardBackground,
-                selected = adjusting
+                selected = adjusting,
+                resizable = card.type.resizable
             ) {
                 CompositionLocalProvider(LocalLayoutDirection provides contentDirection) {
                     card.type.content(state.cardStateOf(card), card.id)
@@ -354,6 +355,7 @@ private fun CardSurface(
     contentColor: Color,
     cardBackground: (@Composable (Modifier) -> Modifier)?,
     selected: Boolean,
+    resizable: Boolean,
     content: @Composable ColumnScope.() -> Unit
 ) {
     val activated = interaction != CardInteraction.Idle
@@ -362,7 +364,7 @@ private fun CardSurface(
         animationSpec = spring(stiffness = Spring.StiffnessMediumLow),
         label = "cardGridSurfaceElevation"
     )
-    val handles = if (selected) {
+    val handles = if (selected && resizable) {
         Modifier.selectionHandles(color = MaterialTheme.colorScheme.primary)
     } else {
         Modifier

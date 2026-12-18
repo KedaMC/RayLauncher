@@ -41,14 +41,9 @@ fun launcherGlassOn(): Boolean = AllSettings.launcherLiquidGlass.state
  */
 fun liquidGlassOverridesBackground(): Boolean = launcherGlassOn()
 
-/**
- * Effective background blur. Liquid Glass does its own blur/refraction, so the global
- * background blur is forced to 0 while it is on. The stored setting is never modified.
- */
-@Composable
-@ReadOnlyComposable
-fun effectiveBackgroundBlur(): Int =
-    if (liquidGlassEnabled()) 0 else AllSettings.backgroundBlur.state
+/** The background blur option was removed: kept as a constant so every surface renders without it. */
+@Suppress("FunctionOnlyReturningConstant")
+fun effectiveBackgroundBlur(): Int = 0
 
 /**
  * Effective background (element) opacity. While Liquid Glass is on it is capped to
@@ -62,8 +57,7 @@ fun effectiveBackgroundOpacity(): Int {
 }
 
 /** Non-composable variant of [effectiveBackgroundBlur]. */
-fun effectiveBackgroundBlurNow(): Int =
-    if (liquidGlassOverridesBackground()) 0 else AllSettings.backgroundBlur.state
+fun effectiveBackgroundBlurNow(): Int = 0
 
 /** Non-composable variant of [effectiveBackgroundOpacity]. */
 fun effectiveBackgroundOpacityNow(): Int {

@@ -452,7 +452,11 @@ fun GlassDialog(
 }
 
 /** 容器色叠加在玻璃上的不透明度，保证文字可读 */
-private const val GLASS_SURFACE_ALPHA = 0.3f
+/** Tint opacity over glass surfaces, from the manual Liquid Glass setting. */
+private val glassSurfaceAlpha: Float get() = AllSettings.glassTintAlpha.state / 100f
+
+/** Multiplier for every glass blur radius, from the manual Liquid Glass setting. */
+internal val glassBlurScale: Float get() = AllSettings.glassBlurScale.state / 100f
 
 /** Share of the original color kept when a light tint is darkened for glass in light theme. */
 private const val LIGHT_THEME_TINT_KEEP = 0.2f
@@ -482,7 +486,7 @@ internal fun glassTint(color: Color): Color {
 internal fun Modifier.flatGlass(shape: Shape, containerColor: Color): Modifier =
     this
         .clip(shape)
-        .background(containerColor.copy(alpha = GLASS_SURFACE_ALPHA), shape)
+        .background(containerColor.copy(alpha = glassSurfaceAlpha), shape)
 
 /**
  * 当前可用的 Liquid Glass 背景图层；为 null 表示应使用普通样式
@@ -539,7 +543,8 @@ fun LiquidGlassSurface(
     val shapeProvider: () -> Shape = remember(shape) { { shape } }
 
     //On opted-in pages a still wallpaper is blurred once for everybody: sample that and skip the live blur
-    val sharedLayer = sharedGlassLayerFor(backdrop, blurRadius.value)
+    val scaledBlur = blurRadius * glassBlurScale
+    val sharedLayer = sharedGlassLayerFor(backdrop, scaledBlur.value)
 
     //PrismalGlassSurface always draws its built-in drop shadow, so use the shadowless copy
     FlatPrismalGlassSurface(
@@ -547,9 +552,9 @@ fun LiquidGlassSurface(
         modifier = modifier,
         shape = shapeProvider,
         onClick = stableOnClick,
-        blurRadius = if (sharedLayer != null) 0.dp else blurRadius,
+        blurRadius = if (sharedLayer != null) 0.dp else scaledBlur,
         surfaceColor = if (containerColor.isSpecified) {
-            glassTint(containerColor).copy(alpha = GLASS_SURFACE_ALPHA)
+            glassTint(containerColor).copy(alpha = glassSurfaceAlpha)
         } else {
             Color.Unspecified
         }

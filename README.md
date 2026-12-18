@@ -1,5 +1,5 @@
 <div align="center">
-  <img width="120" height="120" alt="Ray" src="https://github.com/user-attachments/assets/c32ef0e8-28dc-4e2f-af0f-d5ad04c22071" />
+  <img width="120" alt="Ray" src=".github/assets/ray-readme.jpg" />
   <h1>RayLauncher</h1>
 
   <p>
@@ -17,6 +17,7 @@
 - **Screen Recorder** — Integrated screen recording functionality for Minecraft gameplay.
 - **Cape System** — Additional cape functionality for offline accounts.
 - **PanVk Execution Support** — PanVk driver execution for MediaTek.
+- **Advanced Performance Monitor** — Real time FPS, CPU, GPU, and battery telemetry in a customizable overlay.
 - **Custom Music Player** — Dedicated music player card supporting local files and external sources.
 - **Custom Startup Animation** — Additional startup animation customization.
 - **Customizable Card Grid** — flexible and stackable card layout.
@@ -32,8 +33,9 @@ RayLauncher uses components from the following projects:
 | [Zalith Launcher 2](https://github.com/ZalithLauncher/ZalithLauncher2) | Original launcher and upstream project | GPL-3.0 |
 | [ZalithLauncher2Plus](https://github.com/Star1xr/ZalithLauncher2Plus) | Cape system and screen recorder | GPL-3.0 |
 | [PrismalAGSL](https://github.com/styropyr0/PrismalAGSL) | Liquid Glass UI components | MIT |
+| [FPS Meter Android](https://github.com/rdevz-ph/FPS-Meter-Android) | FPS monitoring overlay implementation | MIT |
 
-Thanks to the developers for their excellent work.
+Thanks to the developers for their excellent work!
 
 ## 📜 License
 

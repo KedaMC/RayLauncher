@@ -43,11 +43,24 @@ abstract class UnpackSingleTask(
         return manifest.files.map { it.toComponentFile() }
     }
 
-    private fun loadComponentFiles(): List<ComponentFile> {
-        val manifest = context.assets.open("$assetsDirName/$ASSET_MANIFEST_FILE").use { input ->
-            val json = input.bufferedReader().use { it.readText() }
-            parseAssetManifest(json, assetsDirName)
+    /** Ray: the manifest text of the component, bundled assets by default */
+    protected open suspend fun readManifestJson(): String {
+        return context.assets.open("$assetsDirName/$ASSET_MANIFEST_FILE").use { input ->
+            input.bufferedReader().use { it.readText() }
         }
+    }
+
+    /** Ray: puts one payload file in the staging directory, copied from the bundled assets by default */
+    protected open suspend fun copyPayload(componentFile: ComponentFile, output: File) {
+        context.copyAssetFile(
+            fileName = "$assetsDirName/${componentFile.assetPath}",
+            output = output,
+            overwrite = false
+        )
+    }
+
+    private suspend fun loadComponentFiles(): List<ComponentFile> {
+        val manifest = parseAssetManifest(readManifestJson(), assetsDirName)
         return selectFiles(manifest).also { validateComponentFiles(it) }
     }
 
@@ -116,11 +129,7 @@ abstract class UnpackSingleTask(
             if (!staging.mkdir()) throw IOException("Failed to create staging directory: $staging")
             files.forEach { componentFile ->
                 val output = File(staging, componentFile.outputPath)
-                context.copyAssetFile(
-                    fileName = "$assetsDirName/${componentFile.assetPath}",
-                    output = output,
-                    overwrite = false
-                )
+                copyPayload(componentFile, output)
                 moreProgress(output)
             }
 

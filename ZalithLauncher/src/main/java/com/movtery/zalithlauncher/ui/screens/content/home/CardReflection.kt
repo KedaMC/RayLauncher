@@ -76,7 +76,10 @@ fun rememberCardReflection(excludedIds: Set<String>): CardDecorator {
                         }
                 }
 
+                //The merged source casts all its sources to one type and crashes while drawing on a
+                //mix, so cards only merge sources of the same class and otherwise sample the wallpaper
                 val under = underIds.mapNotNull { layers[it] }
+                    .filter { it.javaClass == base.javaClass }
                 if (under.isNotEmpty()) {
                     sampler = rememberPrismalMergedSource(*(listOf(base) + under).toTypedArray())
                 }

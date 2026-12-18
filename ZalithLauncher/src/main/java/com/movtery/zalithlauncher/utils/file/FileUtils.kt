@@ -51,8 +51,6 @@ import org.apache.commons.compress.archivers.zip.ZipFile as CompressZipFile
 
 private const val TAG = "FileUtils"
 
-fun File.ifExists() = this.takeIf { it.exists() }
-
 fun compareSHA1(file: File, sourceSHA: String?, default: Boolean = false): Boolean {
     if (!file.exists()) return false //文件不存在
 

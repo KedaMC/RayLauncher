@@ -32,9 +32,7 @@ enum class RecorderResolution(
  */
 enum class RecorderFrameRate(val fps: Int) {
     FPS_30(30),
-    FPS_60(60),
-    FPS_90(90),
-    FPS_120(120);
+    FPS_60(60);
 
     val label: String
         get() = "${fps} FPS"
@@ -58,5 +56,7 @@ enum class RecorderAudioMode {
 data class RecorderConfig(
     val resolution: RecorderResolution = RecorderResolution.P720,
     val frameRate: RecorderFrameRate = RecorderFrameRate.FPS_30,
+    /** Capture the whole game window so on-screen controls and the virtual cursor are in the video. */
+    val showControls: Boolean = false,
     val audioMode: RecorderAudioMode = RecorderAudioMode.INTERNAL_AUDIO
 )

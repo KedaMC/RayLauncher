@@ -43,7 +43,6 @@ import androidx.lifecycle.viewModelScope
 import com.movtery.zalithlauncher.context.copyLocalFile
 import com.movtery.zalithlauncher.path.PathManager
 import com.movtery.zalithlauncher.setting.AllSettings
-import com.movtery.zalithlauncher.setting.enums.BackgroundBlur
 import com.movtery.zalithlauncher.ui.components.LocalFileRevisions
 import com.movtery.zalithlauncher.utils.image.isImageFile
 import com.movtery.zalithlauncher.utils.video.isVideoFile
@@ -152,7 +151,6 @@ class BackgroundViewModel: ViewModel() {
             snapshotFlow {
                 BlurConfig(
                     blur = effectiveBackgroundBlurNow(),
-                    blurType = AllSettings.backgroundBlurType.state,
                     opacity = effectiveBackgroundOpacityNow(),
                     valid = isValid,
                     isImage = isImage,
@@ -163,7 +161,7 @@ class BackgroundViewModel: ViewModel() {
                     Build.VERSION.SDK_INT >= 31 || !config.valid ||
                         config.blur <= 0 || config.opacity >= 100 ->
                         glassBlur.clearBlurredBackground()
-                    config.isImage && config.blurType == BackgroundBlur.Background ->
+                    config.isImage ->
                         glassBlur.refreshStaticDisplayBitmap(config.blur)
                 }
             }
@@ -198,7 +196,6 @@ class BackgroundViewModel: ViewModel() {
  */
 private data class BlurConfig(
     val blur: Int,
-    val blurType: BackgroundBlur,
     val opacity: Int,
     val valid: Boolean,
     val isImage: Boolean,

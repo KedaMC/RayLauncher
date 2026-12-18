@@ -763,19 +763,6 @@ private fun GameInfoBox(
     }
 }
 
-@Preview(showBackground = false)
-@Composable
-private fun PreviewGameInfoBox() {
-    MaterialExpressiveTheme {
-        GameInfoBox(
-            versionName = "1.21.11",
-            versionInfo = "1.21.11",
-            visible = true,
-            onClose = {}
-        )
-    }
-}
-
 /**
  * 鼠标控制层
  * @param isTouchProxyEnabled 是否启用控制代理（TouchController模组支持）
