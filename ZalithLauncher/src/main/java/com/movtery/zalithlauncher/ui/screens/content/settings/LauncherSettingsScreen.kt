@@ -290,24 +290,6 @@ fun LauncherSettingsScreen(
                     )
                 }
             }
-
-            animatedItem { ctx ->
-                SettingsCardColumn(
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .animated(ctx)
-                ) {
-                    IntSliderSettingsCard(
-                        modifier = Modifier.fillMaxWidth(),
-                        position = CardPosition.Single,
-                        unit = AllSettings.launcherLogRetentionDays,
-                        title = stringResource(R.string.settings_launcher_log_retention_days_title),
-                        summary = stringResource(R.string.settings_launcher_log_retention_days_summary),
-                        valueRange = AllSettings.launcherLogRetentionDays.floatRange,
-                        suffix = stringResource(R.string.unit_day)
-                    )
-                }
-            }
         }
     }
 }

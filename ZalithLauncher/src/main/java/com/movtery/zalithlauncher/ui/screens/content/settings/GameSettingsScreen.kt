@@ -236,19 +236,10 @@ fun GameSettingsScreen(
             card("jvm_args", 1) {
                 TextInputSettingsCard(
                     modifier = Modifier.fillMaxWidth(),
-                    position = CardPosition.Middle,
+                    position = CardPosition.Bottom,
                     unit = AllSettings.jvmArgs,
                     title = stringResource(R.string.settings_game_jvm_args_title),
                     summary = stringResource(R.string.settings_game_jvm_args_summary)
-                )
-            }
-            card("auto_join_server", 1) {
-                TextInputSettingsCard(
-                    modifier = Modifier.fillMaxWidth(),
-                    position = CardPosition.Bottom,
-                    unit = AllSettings.autoJoinServerIp,
-                    title = stringResource(R.string.versions_config_auto_join_server_ip_title),
-                    summary = stringResource(R.string.versions_config_auto_join_server_ip_summary)
                 )
             }
             groupGap("gap_1")
@@ -278,13 +269,24 @@ fun GameSettingsScreen(
             card("log_buffer_flush_interval", 2) {
                 IntSliderSettingsCard(
                     modifier = Modifier.fillMaxWidth(),
-                    position = CardPosition.Bottom,
+                    position = CardPosition.Middle,
                     unit = AllSettings.logBufferFlushInterval,
                     title = stringResource(R.string.settings_game_log_buffer_flush_interval_title),
                     summary = stringResource(R.string.settings_game_log_buffer_flush_interval_summary),
                     valueRange = AllSettings.logBufferFlushInterval.floatRange,
                     suffix = "ms",
                     fineTuningControl = true
+                )
+            }
+            card("launcher_log_retention_days", 2) {
+                IntSliderSettingsCard(
+                    modifier = Modifier.fillMaxWidth(),
+                    position = CardPosition.Bottom,
+                    unit = AllSettings.launcherLogRetentionDays,
+                    title = stringResource(R.string.settings_launcher_log_retention_days_title),
+                    summary = stringResource(R.string.settings_launcher_log_retention_days_summary),
+                    valueRange = AllSettings.launcherLogRetentionDays.floatRange,
+                    suffix = stringResource(R.string.unit_day)
                 )
             }
         }

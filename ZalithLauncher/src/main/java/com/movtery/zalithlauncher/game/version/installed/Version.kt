@@ -220,7 +220,6 @@ class Version(
 
     fun getGameArgs(): String = versionConfig.gameArgs
 
-    fun getServerIp(): String? = AllSettings.autoJoinServerIp.getValue().takeIf { it.isNotEmptyOrBlank() }
 
     fun getRamAllocation(context: Context = GlobalContext): Int = AllSettings.ramAllocation.getOrMin()
 
