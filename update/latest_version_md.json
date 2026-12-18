@@ -1,26 +1,26 @@
 {
-  "code": 200056,
-  "version": "2.9.2 Ray Stable",
-  "created_at": "2026-12-09T13:57:33Z",
+  "code": 200057,
+  "version": "2.9.3 Ray Stable",
+  "created_at": "2026-12-18T11:34:48Z",
   "default_cloud_drive": null,
   "cloud_drives": [],
   "files": [
     {
-      "file_name": "RayLauncher-2.9.2-ca6b65a-20261209-arm64-v8a.apk",
-      "uri": "https://github.com/KedaMC/RayLauncher/releases/download/v1.0-stable/RayLauncher-2.9.2-ca6b65a-20261209-arm64-v8a.apk",
-      "size": 50267868,
+      "file_name": "RayLauncher-2.9.3-1c6f56e-20261218-arm64-v8a.apk",
+      "uri": "https://github.com/KedaMC/RayLauncher/releases/download/v1.0-stable1/RayLauncher-2.9.3-1c6f56e-20261218-arm64-v8a.apk",
+      "size": 40909527,
       "arch": "arm64"
     },
     {
-      "file_name": "RayLauncher-2.9.2-ca6b65a-20261209-armeabi-v7a.apk",
-      "uri": "https://github.com/KedaMC/RayLauncher/releases/download/v1.0-stable/RayLauncher-2.9.2-ca6b65a-20261209-armeabi-v7a.apk",
-      "size": 48542912,
+      "file_name": "RayLauncher-2.9.3-1c6f56e-20261218-armeabi-v7a.apk",
+      "uri": "https://github.com/KedaMC/RayLauncher/releases/download/v1.0-stable1/RayLauncher-2.9.3-1c6f56e-20261218-armeabi-v7a.apk",
+      "size": 39962699,
       "arch": "arm"
     }
   ],
   "default_body": {
     "language": "NULL",
-    "markdown": "**HIGHLIGHTS:**\n- Upgraded the base to upstream 2.9.2\n- LWJGL tuning\n- Added: FPS monitor\n- Cleaned up the codebase (removed 1,800+ lines)\n\n**OTHER CHANGES:**\n- Fixed: The three navigation bars glitching when animations are turned off while using Liquid Glass\n- Fixed: The startup video playing again after the game exits or crashes\n- Changed: The Minecraft version card, photo overlay and video overlay can now be stacked and placed freely\n- Added: Java runtimes can now be removed\n- Removed: The Kopper Zink renderer\n- Removed: The Liquid Glass outline\n- Removed: The zoom-out feature on the home screen\n- Slightly reduced the launcher size\n"
+    "markdown": "**HIGHLIGHTS:**\n- Upgraded the base to upstream ZalithLauncher 2.9.3\n- Liquid Glass can now be tuned manually\n- Drastically reduced the launcher APK size\n- Improved screen recorder customization (resolution, FPS and more)\n- Removed 450+ lines of dead code\n\n**OTHER CHANGES:**\n- Fixed: Cards such as the visualizer or the launch card crashing the launcher when stacked\n- Cleaned up unnecessary UI\n- Various minor tweaks\n"
   },
   "bodies": []
 }
