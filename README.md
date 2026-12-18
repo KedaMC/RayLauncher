@@ -1,5 +1,5 @@
 <div align="center">
-  <img width="120" height="120" alt="Ray" src="https://github.com/user-attachments/assets/c32ef0e8-28dc-4e2f-af0f-d5ad04c22071" />
+  <img width="120" alt="Ray" src=".github/assets/ray-readme.jpg" />
   <h1>RayLauncher</h1>
 
   <p>
