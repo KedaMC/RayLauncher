@@ -17,7 +17,7 @@
 - **Screen Recorder** — Integrated screen recording functionality for Minecraft gameplay.
 - **Cape System** — Additional cape functionality for offline accounts.
 - **PanVk Execution Support** — PanVk driver execution for MediaTek.
-- **Advanced Performance Monitor** — Real time FPS, CPU, GPU,and battery telemetry in a customizable overlay.
+- **Advanced Performance Monitor** — Real time FPS, CPU, GPU, and battery telemetry in a customizable overlay.
 - **Custom Music Player** — Dedicated music player card supporting local files and external sources.
 - **Custom Startup Animation** — Additional startup animation customization.
 - **Customizable Card Grid** — flexible and stackable card layout.
@@ -35,7 +35,7 @@ RayLauncher uses components from the following projects:
 | [PrismalAGSL](https://github.com/styropyr0/PrismalAGSL) | Liquid Glass UI components | MIT |
 | [FPS Meter Android](https://github.com/rdevz-ph/FPS-Meter-Android) | FPS monitoring overlay implementation | MIT |
 
-Thanks to the developers for their excellent work.
+Thanks to the developers for their excellent work!
 
 ## 📜 License
 
