@@ -151,38 +151,3 @@ fun PositionFilledTonalButton(
     content = content
 )
 
-    onClick = onClick,
-    modifier = modifier,
-    enabled = enabled,
-    position = position,
-    containerColor = MaterialTheme.colorScheme.surface,
-    contentColor = MaterialTheme.colorScheme.onSurface,
-    border = BorderStroke(1.dp, MaterialTheme.colorScheme.outline),
-    shadowElevation = 0.dp,
-    contentPadding = contentPadding,
-    content = content
-)
-
-    onClick = onClick,
-    modifier = modifier,
-    enabled = enabled,
-    position = position,
-    containerColor = Color.Transparent,
-    contentColor = MaterialTheme.colorScheme.primary,
-    border = null,
-    shadowElevation = 0.dp,
-    contentPadding = contentPadding,
-    content = content
-)
-
-    onClick = onClick,
-    modifier = modifier,
-    enabled = enabled,
-    position = position,
-    containerColor = MaterialTheme.colorScheme.surfaceContainerLow,
-    contentColor = MaterialTheme.colorScheme.primary,
-    border = null,
-    shadowElevation = 0.dp,
-    contentPadding = contentPadding,
-    content = content
-)
