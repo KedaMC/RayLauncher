@@ -1359,9 +1359,7 @@
     <!-- Title of the control layout setting on the version config page -->
     <!-- Summary of the setting choosing the Java runtime for this version -->
     <!-- Title of the auto-join server setting on the version config page -->
-    <string name="versions_config_auto_join_server_ip_title">Auto-Join Server</string>
     <!-- Summary of the auto-join server setting, asking for the server IP -->
-    <string name="versions_config_auto_join_server_ip_summary">Enter the server IP here to auto-join after launching the game (e.g., 114.514.114.514:114514)</string>
     <!-- Title of the vibration type setting used by the Touch Controller mod -->
     <string name="versions_config_vibrate_kind_title">Vibration Type</string>
     <!-- Summary of the vibration type setting used by the Touch Controller mod -->

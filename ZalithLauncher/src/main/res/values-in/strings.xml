@@ -431,8 +431,6 @@
     <string name="versions_overview_crash_report_folder">Folder Laporan Crash</string>
     <string name="versions_config_game_settings">Pengaturan Khusus Game</string>
     <string name="versions_config_support_settings">Pengaturan Dukungan Tambahan</string>
-    <string name="versions_config_auto_join_server_ip_title">Gabung Otomatis ke Server</string>
-    <string name="versions_config_auto_join_server_ip_summary">Masukkan IP server di sini untuk bergabung otomatis setelah meluncurkan game (misalnya, 114.514.114.514:114514)</string>
     <string name="versions_config_vibrate_duration_title">Durasi Getaran</string>
     <string name="versions_config_vibrate_duration_summary">Atur durasi getaran yang dibutuhkan oleh mod Touch Controller</string>
     <string name="versions_config_disable_if_blank">Biarkan kosong untuk menonaktifkan</string>
