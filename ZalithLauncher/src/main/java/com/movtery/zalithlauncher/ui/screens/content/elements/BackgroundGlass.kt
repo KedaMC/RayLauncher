@@ -53,7 +53,6 @@ import androidx.compose.ui.unit.IntSize
 import androidx.compose.ui.util.lerp
 import androidx.core.graphics.withSave
 import com.movtery.zalithlauncher.setting.AllSettings
-import com.movtery.zalithlauncher.setting.enums.BackgroundBlur
 import com.movtery.zalithlauncher.viewmodel.BackgroundViewModel
 import com.movtery.zalithlauncher.viewmodel.LocalBackgroundViewModel
 import kotlinx.coroutines.Job
@@ -76,7 +75,6 @@ fun Modifier.backgroundGlass(
     color: Color,
     enabled: Boolean = true,
 ): Modifier {
-    if (AllSettings.backgroundBlurType.state == BackgroundBlur.Background) return this
     if (!enabled) return this
     val background = LocalBackgroundViewModel.current?.takeIf { it.isValid } ?: return this
     if (blur <= 0 || effectiveBackgroundOpacity() >= 100) return this

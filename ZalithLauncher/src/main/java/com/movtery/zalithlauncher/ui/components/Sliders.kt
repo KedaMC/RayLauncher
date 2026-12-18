@@ -272,6 +272,10 @@ fun IndicatorSlider(
                 steps = steps,
                 trackRange = valueRange,
             )
+            //The state only reads its initial value, so follow external changes (e.g. a reset to default)
+            LaunchedEffect(value) {
+                if (state.value != value) state.value = value
+            }
             Slider(
                 state = state,
                 onValueChange = { value ->

@@ -1103,8 +1103,6 @@
     <string name="game_vulkan_check_supp">Perangkat kamu bisa menjalankan Minecraft %s dan yang lebih baru dengan Vulkan</string>
     <string name="cape_name_builder">Builder</string>
     <string name="cape_name_crafter">Crafter</string>
-    <string name="settings_title_blur">Efek Blur</string>
-    <string name="settings_launcher_background_blur_summary">Atur efek blur latar belakang. Opsi ini dapat mengurangi performa perangkat.</string>
     <string name="error_bad_request">(%s) Server tidak dapat memahami permintaan tersebut</string>
     <string name="error_forbidden">(%s) Anda tidak memiliki izin untuk mengakses sumber daya ini</string>
     <string name="error_not_acceptable">(%s) Permintaan tidak dapat diterima</string>

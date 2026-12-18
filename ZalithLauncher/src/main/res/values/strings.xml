@@ -1675,8 +1675,6 @@
     <string name="minecraft_download_failed">An error occurred while downloading Minecraft</string>
     <!-- Error message when game dependency files cannot be downloaded, suggesting the game be reinstalled -->
     <string name="minecraft_download_failed_notfound">Some dependency files could not be downloaded. If the issue persists after multiple attempts, the game may be missing required libraries. We recommend reinstalling the game.</string>
-    <!-- Slider title in the Launcher settings tab for the background blur radius -->
-    <string name="settings_title_blur">Blur Effect</string>
     <!-- Text under list-type settings items showing the current choice; %s is the selected item name -->
     <string name="settings_element_selected">Selected: %s</string>
     <!-- Default label of optional text fields in settings; an empty value is simply ignored -->
@@ -1968,8 +1966,6 @@
     <string name="settings_launcher_background_video_volume_title">Background Video Volume</string>
     <!-- Description of the background video volume setting -->
     <string name="settings_launcher_background_video_volume_summary">When the background is a video, you can adjust the volume using this option.</string>
-    <!-- Description of the background blur slider in Launcher settings -->
-    <string name="settings_launcher_background_blur_summary">Adjust the background blur effect. This option consumes significant performance.</string>
     <!-- Title of the festival easter eggs switch in Launcher settings -->
     <string name="settings_launcher_festivals_effects_title">Festival Easter Eggs</string>
     <!-- Description of the festival easter eggs setting -->
