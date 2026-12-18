@@ -124,6 +124,7 @@ import com.movtery.zalithlauncher.ui.screens.content.versions.elements.SavesFilt
 import com.movtery.zalithlauncher.ui.screens.content.versions.elements.SavesOperation
 import com.movtery.zalithlauncher.ui.screens.content.versions.elements.filterSaves
 import com.movtery.zalithlauncher.ui.screens.content.versions.layouts.VersionChunkBackground
+import com.movtery.zalithlauncher.ui.screens.content.versions.manager.syncDeletedItems
 import com.movtery.zalithlauncher.ui.theme.itemColor
 import com.movtery.zalithlauncher.ui.theme.onItemColor
 import com.movtery.zalithlauncher.utils.animation.getAnimateTween
@@ -238,6 +239,19 @@ private class SavesManageViewModel(
 
             savesState = LoadingState.None
         }
+    }
+
+    /**
+     * Update the list after a finished operation, a refresh only happens when more than deletions happened
+     */
+    fun syncAfterOperation() {
+        val synced = syncDeletedItems(savesDir, allSaves) { it.saveFile }
+        if (synced == null) {
+            refresh()
+            return
+        }
+        allSaves = synced
+        filterSaves()
     }
 
     init {
@@ -364,7 +378,7 @@ fun SavesManagerScreen(
                                 savesOperation = SavesOperation.Progress
                                 task()
                                 savesOperation = SavesOperation.None
-                                viewModel.refresh()
+                                viewModel.syncAfterOperation()
                             }
                         }
                         SaveOperation(

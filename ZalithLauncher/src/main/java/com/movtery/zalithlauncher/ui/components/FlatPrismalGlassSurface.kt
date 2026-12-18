@@ -35,11 +35,13 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.util.fastCoerceAtMost
 import androidx.compose.ui.util.lerp
 import com.styropyr0.prismal.PrismalBackdrop
+import com.movtery.zalithlauncher.setting.AllSettings
 import com.styropyr0.prismal.PrismalDefaultTintAlpha
 import com.styropyr0.prismal.drawPrismalGlass
 import com.styropyr0.prismal.drawPrismalGlassTint
 import com.styropyr0.prismal.effects.applyPrismalGlassEffects
 import com.styropyr0.prismal.interactive.PrismalPressRipple
+import com.styropyr0.prismal.specular.PrismalSpecular
 import kotlin.math.abs
 import kotlin.math.atan2
 import kotlin.math.cos
@@ -67,6 +69,14 @@ fun FlatPrismalGlassSurface(
 ) {
     val density = LocalDensity.current
     val pressLiftPx = with(density) { 4.dp.toPx() }
+    //Read here, in composition, so a slider change recomposes the surface and rebuilds its effects
+    val refractionHeightPx = AllSettings.glassRefractionHeight.state.toFloat()
+    val refractionAmountPx = AllSettings.glassRefractionAmount.state.toFloat()
+    val chromaticAberration = AllSettings.glassChromaticAberration.state / 100f
+    val brightness = AllSettings.glassBrightness.state / 100f
+    val saturation = AllSettings.glassSaturation.state / 100f
+    val specularAlpha = AllSettings.glassSpecularAlpha.state / 100f
+    val specularWidth = AllSettings.glassSpecularWidth.state / 10f
     val animationScope = rememberCoroutineScope()
     val interactivePrismalSpecular = remember(onClick, animationScope) {
         if (onClick != null) PrismalPressRipple(animationScope = animationScope) else null
@@ -83,17 +93,21 @@ fun FlatPrismalGlassSurface(
                         adaptiveLuminance = false,
                         luminance = 0.5f,
                         blurRadiusPx = with(density) { blurRadius.toPx() },
-                        refractionHeightPx = 16f,
-                        refractionAmountPx = 32f,
-                        brightness = 0f,
-                        saturation = 1.5f,
+                        refractionHeightPx = refractionHeightPx,
+                        refractionAmountPx = refractionAmountPx,
+                        brightness = brightness,
+                        saturation = saturation,
                         depthEffect = false,
-                        chromaticAberration = 0f,
+                        chromaticAberration = chromaticAberration,
                         useVibrancy = true,
                     )
                 },
-                //No edge highlight: it reads as a white outline around every panel
-                specular = null,
+                //Edge highlight is off by default (it reads as a white outline); the user can raise it
+                specular = if (specularAlpha > 0f) {
+                    { PrismalSpecular(width = specularWidth.dp, alpha = specularAlpha) }
+                } else {
+                    null
+                },
                 depthShadow = null,
                 layerBlock = if (interactivePrismalSpecular != null) {
                     {

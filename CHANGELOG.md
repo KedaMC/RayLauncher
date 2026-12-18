@@ -6,6 +6,20 @@ launcher_version_name from ZalithLauncher/gradle.properties. The section becomes
 release description and the in-app update notification. The release workflow fails if it is empty.
 -->
 
+## 2.9.3 Ray Stable
+
+**HIGHLIGHTS:**
+- Upgraded the base to upstream ZalithLauncher 2.9.3
+- Liquid Glass can now be tuned manually
+- Drastically reduced the launcher APK size
+- Improved screen recorder customization (resolution, FPS and more)
+- Removed 450+ lines of dead code
+
+**OTHER CHANGES:**
+- Fixed: Cards such as the visualizer or the launch card crashing the launcher when stacked
+- Cleaned up unnecessary UI
+- Various minor tweaks
+
 ## 2.9.2 Ray Stable
 
 **HIGHLIGHTS:**

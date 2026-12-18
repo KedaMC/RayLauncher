@@ -53,7 +53,7 @@ appcompat = "1.8.0"
 dagger = "2.60.1"
 hilt = "1.4.0"
 webkit = "1.18.0"
-prismal = "v1.0.7"
+prismal = "v1.0.8"
 shizuku = "13.1.5"
 hiddenApiBypass = "4.3"
 
@@ -133,7 +133,7 @@ documentfile = { module = "androidx.documentfile:documentfile", version.ref = "d
 zip4j = { module = "net.lingala.zip4j:zip4j", version.ref = "zip4j" }
 androidx-appcompat = { group = "androidx.appcompat", name = "appcompat", version.ref = "appcompat" }
 androidx-hilt-navigation-compose = { group = "androidx.hilt", name = "hilt-navigation-compose", version.ref = "hilt" }
-prismal = { module = "com.github.styropyr0:PrismalAGSL", version.ref = "prismal" }
+prismal = { module = "com.github.styropyr0.PrismalAGSL:Prismal", version.ref = "prismal" }
 shizuku-api = { module = "dev.rikka.shizuku:api", version.ref = "shizuku" }
 shizuku-provider = { module = "dev.rikka.shizuku:provider", version.ref = "shizuku" }
 hiddenapibypass = { module = "org.lsposed.hiddenapibypass:hiddenapibypass", version.ref = "hiddenApiBypass" }

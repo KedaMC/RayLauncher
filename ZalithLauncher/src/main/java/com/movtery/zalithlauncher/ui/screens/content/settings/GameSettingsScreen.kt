@@ -269,13 +269,24 @@ fun GameSettingsScreen(
             card("log_buffer_flush_interval", 2) {
                 IntSliderSettingsCard(
                     modifier = Modifier.fillMaxWidth(),
-                    position = CardPosition.Bottom,
+                    position = CardPosition.Middle,
                     unit = AllSettings.logBufferFlushInterval,
                     title = stringResource(R.string.settings_game_log_buffer_flush_interval_title),
                     summary = stringResource(R.string.settings_game_log_buffer_flush_interval_summary),
                     valueRange = AllSettings.logBufferFlushInterval.floatRange,
                     suffix = "ms",
                     fineTuningControl = true
+                )
+            }
+            card("launcher_log_retention_days", 2) {
+                IntSliderSettingsCard(
+                    modifier = Modifier.fillMaxWidth(),
+                    position = CardPosition.Bottom,
+                    unit = AllSettings.launcherLogRetentionDays,
+                    title = stringResource(R.string.settings_launcher_log_retention_days_title),
+                    summary = stringResource(R.string.settings_launcher_log_retention_days_summary),
+                    valueRange = AllSettings.launcherLogRetentionDays.floatRange,
+                    suffix = stringResource(R.string.unit_day)
                 )
             }
         }

@@ -41,21 +41,6 @@ fun rememberMaxHeight(fraction: Float = 3f / 5f): Dp {
     }
 }
 
-/**
- * 根据屏幕宽度，以特定比例计算最大宽度
- */
-@Composable
-fun rememberMaxWidth(fraction: Float = 3f / 4f): Dp {
-    val windowInfo = LocalWindowInfo.current
-    val density = LocalDensity.current
-    val widthPx = windowInfo.containerSize.width
-    return remember(widthPx, density, fraction) {
-        with(density) {
-            (widthPx * fraction).toDp()
-        }
-    }
-}
-
 @Composable
 fun BoxWithConstraintsScope.rememberBoxSize(): IntSize {
     val density = LocalDensity.current

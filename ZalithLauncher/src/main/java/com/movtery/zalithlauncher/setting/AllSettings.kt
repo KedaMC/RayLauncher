@@ -24,9 +24,10 @@ import com.movtery.zalithlauncher.game.download.addon.platform.Platform
 import com.movtery.zalithlauncher.game.path.GamePathManager
 import com.movtery.zalithlauncher.game.version.installed.GraphicsApi
 import com.movtery.zalithlauncher.fpsmeter.FpsMeterRamUnit
+import com.movtery.zalithlauncher.recorder.RecorderFrameRate
+import com.movtery.zalithlauncher.recorder.RecorderResolution
 import com.movtery.zalithlauncher.setting.enums.ActionMenuSide
 import com.movtery.zalithlauncher.setting.enums.AppLanguage
-import com.movtery.zalithlauncher.setting.enums.BackgroundBlur
 import com.movtery.zalithlauncher.setting.enums.DarkMode
 import com.movtery.zalithlauncher.setting.enums.GamepadInputMode
 import com.movtery.zalithlauncher.setting.enums.GestureActionType
@@ -254,7 +255,7 @@ object AllSettings : SettingsRegistry() {
     /**
      * SDL 下是否允许自动唤起输入法
      */
-    val sdlAutoShowIme = boolSetting("sdlAutoShowIme", true)
+    val sdlAutoShowIme = boolSetting("sdlAutoShowIme", false)
 
     /**
      * 输入时是否默认弹出游戏画面放大镜
@@ -337,11 +338,48 @@ object AllSettings : SettingsRegistry() {
      */
     val launcherLiquidGlass = boolSetting("launcherLiquidGlass", false)
 
+    //Manual Liquid Glass tuning, applied to every glass card, panel and dialog (defaults = the old fixed look)
+    /** Tint laid over glass surfaces, percent. */
+    val glassTintAlpha = intSetting("glassTintAlpha", 30, 0..100)
+
+    /** Blur strength as a percent of each surface's own blur radius. */
+    val glassBlurScale = intSetting("glassBlurScale", 100, 10..250)
+
+    /** Refraction height at the glass edge, in px. */
+    val glassRefractionHeight = intSetting("glassRefractionHeight", 16, 0..48)
+
+    /** Refraction amount (how far the edge bends the backdrop), in px. */
+    val glassRefractionAmount = intSetting("glassRefractionAmount", 32, 0..80)
+
+    /** Chromatic aberration (color split at the glass edge), percent. */
+    val glassChromaticAberration = intSetting("glassChromaticAberration", 0, 0..100)
+
+    /** Brightness offset of the backdrop seen through the glass, percent. */
+    val glassBrightness = intSetting("glassBrightness", 0, -50..50)
+
+    /** Backdrop saturation, percent (100 = unchanged). */
+    val glassSaturation = intSetting("glassSaturation", 150, 0..300)
+
+    /** Edge highlight opacity, percent. 0 = off. */
+    val glassSpecularAlpha = intSetting("glassSpecularAlpha", 0, 0..100)
+
+    /** Edge highlight width, in tenths of a dp. */
+    val glassSpecularWidth = intSetting("glassSpecularWidth", 5, 1..40)
+
     /**
      * In-game Liquid Glass switch (game menu panels). Only takes effect while [launcherLiquidGlass]
      * is on, and never changes how the launcher UI itself looks.
      */
     val gameLiquidGlass = boolSetting("gameLiquidGlass", true)
+
+    /** Recorder output resolution (the longer side is fitted into this size, aspect ratio kept). */
+    val recorderResolution = enumSetting("recorderResolution", RecorderResolution.P720)
+
+    /** Recorder output frame rate, capped by what the encoder supports. */
+    val recorderFrameRate = enumSetting("recorderFrameRate", RecorderFrameRate.FPS_30)
+
+    /** Record the whole game window so touch controls and the virtual cursor are visible. */
+    val recorderShowControls = boolSetting("recorderShowControls", false)
 
     /**
      * Glass quality used while [launcherLiquidGlass] is on in the launcher (LITE or FULL).
@@ -405,15 +443,6 @@ object AllSettings : SettingsRegistry() {
      */
     val videoBackgroundVolume = intSetting("videoBackgroundVolume", 0, 0..100)
 
-    /**
-     * 启动器背景模糊效果
-     */
-    val backgroundBlur = intSetting("backgroundBlur", 0, 0..40)
-
-    /**
-     * 启动器背景模糊效果类型
-     */
-    val backgroundBlurType = enumSetting("backgroundBlurType", BackgroundBlur.Background)
 
     /**
      * 启动器上次检查更新时，用户选择忽略的版本号

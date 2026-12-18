@@ -113,13 +113,6 @@ fun String.isBiggerTo(otherVer: String): Boolean {
 }
 
 /**
- * 是否小于等于另一个版本
- */
-fun String.isLowerOrEqualTo(otherVer: String): Boolean {
-    return ComparableVersion(this) <= ComparableVersion(otherVer)
-}
-
-/**
  * 是否小于另一个版本
  */
 fun String.isLowerTo(otherVer: String): Boolean {

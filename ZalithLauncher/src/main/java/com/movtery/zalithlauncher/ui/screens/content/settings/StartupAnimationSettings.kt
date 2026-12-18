@@ -54,6 +54,8 @@ internal fun StartupAnimationSettings(
 ) {
     val context = LocalContext.current
     val hasVideo = StartupAnimation.video != null
+    //Everything below the switch is greyed out while the startup animation is off
+    val enabled = AllSettings.startupAnimationEnabled.state
 
     val filePicker = rememberLauncherForActivityResult(
         contract = MediaPickerContract(
@@ -98,12 +100,14 @@ internal fun StartupAnimationSettings(
 
         FadeDurationCard(
             unit = AllSettings.startupFadeInDuration,
-            title = stringResource(R.string.settings_ray_startup_fade_in)
+            title = stringResource(R.string.settings_ray_startup_fade_in),
+            enabled = enabled
         )
 
         FadeDurationCard(
             unit = AllSettings.startupFadeOutDuration,
-            title = stringResource(R.string.settings_ray_startup_fade_out)
+            title = stringResource(R.string.settings_ray_startup_fade_out),
+            enabled = enabled
         )
 
         SettingsCard(
@@ -114,6 +118,7 @@ internal fun StartupAnimationSettings(
                 if (hasVideo) R.string.settings_ray_startup_imported
                 else R.string.settings_ray_startup_import_summary
             ),
+            enabled = enabled,
             onClick = { filePicker.launch(Unit) }
         )
 
@@ -122,7 +127,7 @@ internal fun StartupAnimationSettings(
             position = CardPosition.Middle,
             title = stringResource(R.string.settings_ray_startup_edit),
             summary = stringResource(R.string.settings_ray_startup_edit_summary),
-            enabled = hasVideo,
+            enabled = enabled && hasVideo,
             onClick = {
                 context.startActivity(Intent(context, StartupVideoEditorActivity::class.java))
             }
@@ -132,7 +137,7 @@ internal fun StartupAnimationSettings(
             modifier = Modifier.fillMaxWidth(),
             position = CardPosition.Bottom,
             title = stringResource(R.string.settings_ray_startup_remove),
-            enabled = hasVideo,
+            enabled = enabled && hasVideo,
             onClick = { StartupAnimation.remove() }
         )
     }
@@ -141,7 +146,8 @@ internal fun StartupAnimationSettings(
 @Composable
 private fun FadeDurationCard(
     unit: IntSettingUnit,
-    title: String
+    title: String,
+    enabled: Boolean
 ) {
     IntSliderSettingsCard(
         modifier = Modifier.fillMaxWidth(),
@@ -149,6 +155,7 @@ private fun FadeDurationCard(
         unit = unit,
         title = title,
         valueRange = unit.floatRange,
-        valueText = { value -> "${value.toInt() / 10f} s" }
+        valueText = { value -> "${value.toInt() / 10f} s" },
+        enabled = enabled
     )
 }

@@ -183,18 +183,18 @@ class Version(
     /**
      * @return 是否开启了版本隔离
      */
-    fun isIsolation() = versionConfig.isIsolation()
+    fun isIsolation() = AllSettings.versionIsolation.getValue()
 
     /**
      * @return 是否跳过游戏完整性检查
      */
-    fun skipGameIntegrityCheck() = versionConfig.skipGameIntegrityCheck()
+    fun skipGameIntegrityCheck() = AllSettings.skipGameIntegrityCheck.getValue()
 
     /**
      * @return 获取版本的游戏文件夹路径（若开启了版本隔离，则路径为版本文件夹）
      */
     fun getGameDir(): File {
-        return if (versionConfig.isIsolation()) getVersionPath()
+        return if (isIsolation()) getVersionPath()
         //未开启版本隔离可以使用自定义路径，如果自定义路径为空（则为未设置），那么返回默认游戏路径（.minecraft/）
         else if (versionConfig.customPath.isNotEmpty()) File(versionConfig.customPath)
         else File(gameHome)
@@ -202,28 +202,26 @@ class Version(
 
     private fun String.getValueOrDefault(default: String): String = this.takeIf { it.isNotEmpty() } ?: default
 
-    fun getRenderer(): String = versionConfig.renderer.getValueOrDefault(AllSettings.renderer.getValue())
+    fun getRenderer(): String = AllSettings.renderer.getValue()
 
-    fun getDriver(): String = versionConfig.driver.getValueOrDefault(AllSettings.vulkanDriver.getValue())
+    fun getDriver(): String = AllSettings.vulkanDriver.getValue()
 
-    fun getGraphicsApi(): GraphicsApi = versionConfig.graphicsApi ?: AllSettings.graphicsApi.getValue()
+    fun getGraphicsApi(): GraphicsApi = AllSettings.graphicsApi.getValue()
 
-    fun getControlPath(): File? = versionConfig.control
-        .getValueOrDefault(AllSettings.controlLayout.getValue())
+    fun getControlPath(): File? = AllSettings.controlLayout.getValue()
         .takeIf { it.isNotEmpty() }
         ?.let { fileName -> File(PathManager.DIR_CONTROL_LAYOUTS, fileName) }
 
-    fun getJavaRuntime(): String = versionConfig.javaRuntime
+    /** Java runtime always follows the global setting */
+    fun getJavaRuntime(): String = ""
 
-    fun getJvmArgs(): String = versionConfig.jvmArgs
+    /** JVM arguments always follow the global setting */
+    fun getJvmArgs(): String = ""
 
     fun getGameArgs(): String = versionConfig.gameArgs
 
-    fun getServerIp(): String? = versionConfig.serverIp.takeIf { it.isNotEmptyOrBlank() }
 
-    fun getRamAllocation(context: Context = GlobalContext): Int = versionConfig.ramAllocation.takeIf { it >= 256 }?.let {
-        min(it, getMaxMemoryForSettings(context))
-    } ?: AllSettings.ramAllocation.getOrMin()
+    fun getRamAllocation(context: Context = GlobalContext): Int = AllSettings.ramAllocation.getOrMin()
 
     fun getTouchVibrateDuration(): Int? = versionConfig.touchVibrateDuration.takeIf { it >= 80 }
 

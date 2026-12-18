@@ -1344,31 +1344,22 @@
     <!-- Button on the version overview page to share the running log; also the log screen title -->
     <string name="versions_overview_log">Running Log</string>
     <!-- Section header for version-specific settings on the version config page -->
-    <string name="versions_config_version_settings">Version-Specific Settings</string>
     <!-- Section header for game-specific settings on the version config page -->
     <string name="versions_config_game_settings">Game-Specific Settings</string>
     <!-- Section header for additional support settings on the version config page -->
     <string name="versions_config_support_settings">Additional Support Settings</string>
     <!-- Title of the version isolation setting on the version config page -->
-    <string name="versions_config_isolation_title">Version Isolation</string>
     <!-- Summary of the version isolation setting -->
-    <string name="versions_config_isolation_summary">Isolate the current version so that its data does not interfere with any other versions</string>
     <!-- Title of the renderer setting on the version config page -->
-    <string name="versions_config_renderer">Renderer</string>
     <!-- Menu item to reset this version's renderer setting to the global one -->
     <string name="versions_config_renderer_reset_global">Reset to Global</string>
     <!-- Confirmation text before resetting the renderer; %s is the renderer name -->
     <string name="versions_config_renderer_reset_global_message">The launcher will discard the configuration of this version for %s and reset to using the global configuration. This action cannot be undone.</string>
     <!-- Title of the Vulkan driver setting on the version config page -->
-    <string name="versions_config_vulkan_driver">Vulkan Driver</string>
     <!-- Title of the control layout setting on the version config page -->
-    <string name="versions_config_control">Control Layout</string>
     <!-- Summary of the setting choosing the Java runtime for this version -->
-    <string name="versions_config_java_runtime_summary">Specify the Java environment used by the current version</string>
     <!-- Title of the auto-join server setting on the version config page -->
-    <string name="versions_config_auto_join_server_ip_title">Auto-Join Server</string>
     <!-- Summary of the auto-join server setting, asking for the server IP -->
-    <string name="versions_config_auto_join_server_ip_summary">Enter the server IP here to auto-join after launching the game (e.g., 114.514.114.514:114514)</string>
     <!-- Title of the vibration type setting used by the Touch Controller mod -->
     <string name="versions_config_vibrate_kind_title">Vibration Type</string>
     <!-- Summary of the vibration type setting used by the Touch Controller mod -->
@@ -1378,7 +1369,6 @@
     <!-- Summary of the vibration duration setting used by the Touch Controller mod -->
     <string name="versions_config_vibrate_duration_summary">Set the vibration duration required by the Touch Controller mod</string>
     <!-- Hint on per-version input fields: blank falls back to the global setting -->
-    <string name="versions_config_follow_global_if_blank">Leave blank to use global settings</string>
     <!-- Hint on per-version input fields: blank disables this feature -->
     <string name="versions_config_disable_if_blank">Leave blank to disable</string>
     <!-- Error title when saving a version configuration fails -->
@@ -1685,8 +1675,6 @@
     <string name="minecraft_download_failed">An error occurred while downloading Minecraft</string>
     <!-- Error message when game dependency files cannot be downloaded, suggesting the game be reinstalled -->
     <string name="minecraft_download_failed_notfound">Some dependency files could not be downloaded. If the issue persists after multiple attempts, the game may be missing required libraries. We recommend reinstalling the game.</string>
-    <!-- Slider title in the Launcher settings tab for the background blur radius -->
-    <string name="settings_title_blur">Blur Effect</string>
     <!-- Text under list-type settings items showing the current choice; %s is the selected item name -->
     <string name="settings_element_selected">Selected: %s</string>
     <!-- Default label of optional text fields in settings; an empty value is simply ignored -->
@@ -1960,11 +1948,8 @@
     <!-- Description of the log retention days setting in Launcher settings -->
     <string name="settings_launcher_log_retention_days_summary">Set how many days launcher logs should be retained. Logs older than this will be automatically deleted</string>
     <!-- Title of the Launcher settings item that shares the log files -->
-    <string name="settings_launcher_log_share_title">Share Launcher Logs</string>
     <!-- Description of the share launcher logs setting -->
-    <string name="settings_launcher_log_share_summary">Tap to share the launcher log files, so developers can identify and fix issues with the launcher</string>
     <!-- Progress message while the launcher logs are being packed for sharing -->
-    <string name="settings_launcher_log_share_packing">Package launcher log files</string>
     <!-- Title of the launcher background setting in Launcher settings -->
     <string name="settings_launcher_background_title">Launcher Background</string>
     <!-- Description of the launcher background setting -->
@@ -1981,8 +1966,6 @@
     <string name="settings_launcher_background_video_volume_title">Background Video Volume</string>
     <!-- Description of the background video volume setting -->
     <string name="settings_launcher_background_video_volume_summary">When the background is a video, you can adjust the volume using this option.</string>
-    <!-- Description of the background blur slider in Launcher settings -->
-    <string name="settings_launcher_background_blur_summary">Adjust the background blur effect. This option consumes significant performance.</string>
     <!-- Title of the festival easter eggs switch in Launcher settings -->
     <string name="settings_launcher_festivals_effects_title">Festival Easter Eggs</string>
     <!-- Description of the festival easter eggs setting -->
@@ -2729,6 +2712,9 @@
     <string name="game_menu_recorder_consent_cancelled">Recording cancelled. Screen recording permission is needed to capture game sound.</string>
     <string name="game_menu_recorder_hint">Videos are saved to Movies/ZalithRecorder. To record game sound, Android asks for screen recording permission every time you start.</string>
     <string name="game_menu_recorder_pause">Pause</string>
+    <string name="game_menu_recorder_resolution">Resolution</string>
+    <string name="game_menu_recorder_fps">Frame Rate</string>
+    <string name="game_menu_recorder_show_controls">Show controls &amp; cursor</string>
     <string name="game_menu_recorder_resume">Resume</string>
     <string name="game_menu_recorder_start">Start Recording</string>
     <string name="game_menu_recorder_start_failed">Could not start recording. The game screen may not be ready yet.</string>
@@ -2745,6 +2731,26 @@
     <string name="settings_launcher_background_liquid_glass_managed">Managed automatically while Liquid Glass is on (your saved value is kept)</string>
     <string name="settings_launcher_liquid_glass_summary">Enable or disable the Liquid Glass effect on the top bar and home cards. Works with an image background; full refraction needs Android 13+</string>
     <string name="settings_launcher_liquid_glass_title">Liquid Glass</string>
+    <string name="settings_ray_glass_tint_title">Glass tint</string>
+    <string name="settings_ray_glass_tint_summary">Tint opacity over every glass card, panel and dialog. Lower is clearer, higher is more opaque</string>
+    <string name="settings_ray_glass_blur_title">Glass blur</string>
+    <string name="settings_ray_glass_blur_summary">Blur strength of every glass surface, relative to its default (100%)</string>
+    <string name="settings_ray_glass_refraction_height_title">Refraction height</string>
+    <string name="settings_ray_glass_refraction_height_summary">How far the bent edge reaches into the glass</string>
+    <string name="settings_ray_glass_refraction_amount_title">Refraction amount</string>
+    <string name="settings_ray_glass_refraction_amount_summary">How strongly the glass edge bends the background</string>
+    <string name="settings_ray_glass_chromatic_title">Chromatic aberration</string>
+    <string name="settings_ray_glass_chromatic_summary">Color split along the glass edge</string>
+    <string name="settings_ray_glass_brightness_title">Glass brightness</string>
+    <string name="settings_ray_glass_brightness_summary">Brightens or darkens the background seen through the glass</string>
+    <string name="settings_ray_glass_saturation_title">Glass saturation</string>
+    <string name="settings_ray_glass_saturation_summary">Color intensity of the background seen through the glass (100% = unchanged)</string>
+    <string name="settings_ray_glass_specular_alpha_title">Edge highlight opacity</string>
+    <string name="settings_ray_glass_specular_alpha_summary">Bright rim along the glass edge. 0% turns it off</string>
+    <string name="settings_ray_glass_specular_width_title">Edge highlight width</string>
+    <string name="settings_ray_glass_specular_width_summary">Thickness of the edge highlight, in tenths of a dp</string>
+    <string name="settings_ray_glass_reset">Reset glass settings</string>
+    <string name="settings_ray_glass_reset_summary">Back to the default look</string>
     <string name="settings_launcher_overlay_gif_unsupported">GIF is not supported. Pick a PNG/WebP/JPG image or a video</string>
     <string name="settings_launcher_overlay_import">Add overlay card</string>
     <string name="settings_launcher_overlay_import_summary">Pick a PNG/WebP/JPG image or a video. It appears as a card on the home screen: long-press it there to move or resize it, and use the delete button to remove it. GIF is not supported</string>
@@ -2814,6 +2820,7 @@
     <string name="settings_ray_startup_edit">Edit video</string>
     <string name="settings_ray_startup_edit_summary">Pinch to zoom, drag to move, and choose how the video fills the screen</string>
     <string name="launch_check_java_runtime">Checking Java runtime</string>
+    <string name="download_native_libs">Downloading %1$s (%2$s / %3$s)</string>
     <string name="download_java_runtime">Downloading Java %1$d (%2$s / %3$s)</string>
     <string name="download_java_runtime_failed">Failed to download Java %1$d. Check your internet connection and try again.</string>
     <string name="renderer_none_installed_message">No renderer is installed yet, please download one manually:</string>

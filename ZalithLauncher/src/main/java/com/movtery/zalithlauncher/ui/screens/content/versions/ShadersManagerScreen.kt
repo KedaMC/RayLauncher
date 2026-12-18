@@ -111,6 +111,7 @@ import com.movtery.zalithlauncher.ui.screens.content.versions.elements.ShaderOpe
 import com.movtery.zalithlauncher.ui.screens.content.versions.elements.ShaderPackInfo
 import com.movtery.zalithlauncher.ui.screens.content.versions.elements.filterShaders
 import com.movtery.zalithlauncher.ui.screens.content.versions.layouts.VersionChunkBackground
+import com.movtery.zalithlauncher.ui.screens.content.versions.manager.syncDeletedItems
 import com.movtery.zalithlauncher.ui.theme.itemColor
 import com.movtery.zalithlauncher.ui.theme.onItemColor
 import com.movtery.zalithlauncher.utils.animation.getAnimateTween
@@ -206,6 +207,21 @@ private class ShadersManageViewModel(
             shadersState = LoadingState.None
             job = null
         }
+    }
+
+    /**
+     * Update the list after a finished operation, a refresh only happens when more than deletions happened
+     */
+    fun syncAfterOperation() {
+        val synced = syncDeletedItems(shadersDir, allShaders) { it.file }
+        if (synced == null) {
+            refresh()
+            return
+        }
+        allShaders = synced
+        selectedPacks.removeAll { !it.file.exists() }
+        packCount.checkDir()
+        filterShaders()
     }
 
     fun checkCountAndRefresh() {
@@ -339,7 +355,7 @@ fun ShadersManagerScreen(
                                 shaderOperation = ShaderOperation.Progress
                                 task()
                                 shaderOperation = ShaderOperation.None
-                                viewModel.refresh()
+                                viewModel.syncAfterOperation()
                             }
                         }
                         ShaderOperation(

@@ -16,25 +16,20 @@
  * along with this program.  If not, see <https://www.gnu.org/licenses/gpl-3.0.txt>.
  */
 
-package com.movtery.zalithlauncher.setting.enums
+package com.movtery.zalithlauncher.ui.screens.content.versions.manager
+
+import java.io.File
 
 /**
- * 背景内容模糊效果类型
+ * Ray: after an operation (delete, rename, ...) on a managed folder, try to bring the in-memory list
+ * up to date without scanning and parsing the whole folder again.
+ *
+ * @return the items whose file still exists when the folder holds exactly those files,
+ * which means the operation only deleted items; null when anything else changed (rename, new file,
+ * unknown file) and a full refresh is required.
  */
-enum class BackgroundBlur {
-    /**
-     * 背景模糊
-     */
-    Background,
-    /**
-     * 前景毛玻璃模糊
-     */
-    Foreground;
-
-    fun switch(): BackgroundBlur {
-        return when (this) {
-            Background -> Foreground
-            Foreground -> Background
-        }
-    }
+fun <T> syncDeletedItems(dir: File, items: List<T>, fileOf: (T) -> File): List<T>? {
+    val existing = items.filter { fileOf(it).exists() }
+    val count = dir.list()?.size ?: return null
+    return if (existing.size == count) existing else null
 }

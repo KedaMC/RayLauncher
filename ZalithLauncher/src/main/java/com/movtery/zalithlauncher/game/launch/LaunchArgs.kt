@@ -109,13 +109,6 @@ class LaunchArgs(
                         )
                     }
                 }
-            } else {
-                version.getServerIp()?.let { address ->
-                    argsList.addQuickPlayServer(
-                        address = address,
-                        quickPlay = info.quickPlay
-                    )
-                }
             }
         }
 
