@@ -18,6 +18,7 @@
 
 package com.movtery.zalithlauncher.viewmodel
 
+import com.movtery.zalithlauncher.game.control.ControlSource
 import android.net.Uri
 import android.view.KeyEvent
 import android.widget.Toast
@@ -81,7 +82,11 @@ class EventViewModel : ViewModel() {
         /** 让 MainActivity 防止熄屏 */
         data class KeepScreen(val on: Boolean) : Event
         /** 导入控制布局 */
-        data class ImportControls(val uris: List<Uri>) : Event
+        data class ImportControls(
+            val uris: List<Uri>,
+            /** null: detect the layout format automatically */
+            val source: ControlSource? = null
+        ) : Event
         /** 打开下载插件的链接窗口 */
         data class DownloadPlugins(val link: Links): Event {
             data class Links(
