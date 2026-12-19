@@ -18,13 +18,9 @@
 
 package com.movtery.zalithlauncher.ui.screens.content.elements
 
-import com.movtery.zalithlauncher.ui.components.effectiveBackgroundBlur
-import com.movtery.zalithlauncher.ui.components.effectiveBackgroundOpacity
 import android.app.Activity
 import android.net.Uri
-import android.os.Build
 import android.os.Parcelable
-import androidx.compose.foundation.Image
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxWithConstraints
@@ -52,10 +48,8 @@ import androidx.compose.runtime.setValue
 import androidx.compose.runtime.withFrameNanos
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.draw.blur
 import androidx.compose.ui.draw.drawBehind
 import androidx.compose.ui.layout.ContentScale
-import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import com.movtery.zalithlauncher.ui.components.GlassDialog as Dialog
@@ -592,29 +586,10 @@ fun Background(
     modifier: Modifier = Modifier,
     allowVideo: Boolean = true
 ) {
-    val blur = effectiveBackgroundBlur()
-    val opacity = effectiveBackgroundOpacity()
-    val backgroundMode = true
-    val backgroundBlurEnabled = backgroundMode && blur > 0 && opacity < 100
-    val layerCapture = !backgroundMode && blur > 0 && opacity < 100 && viewModel.isValid
-    val density = LocalDensity.current
     val glassBackdrop = LocalLiquidGlassBackdrop.current
 
     Box(
         modifier = modifier
-            .then(
-                if (backgroundBlurEnabled && Build.VERSION.SDK_INT >= 31) {
-                    Modifier.blur(blur.dp)
-                } else {
-                    Modifier
-                }
-            )
-            .backgroundCapture(
-                store = viewModel,
-                recordContent = layerCapture,
-                blurRadiusPx = blur * density.density,
-                whiteOverlayAlpha = if (backgroundBlurEnabled) whiteOverlayAlpha(blur) else 0f
-            )
             .then(
                 //Liquid Glass：把背景内容录制进共享图层，供玻璃组件采样
                 if (glassBackdrop != null) Modifier.prismalGlassLayer(glassBackdrop) else Modifier
@@ -631,21 +606,11 @@ fun Background(
                     )
                 }
                 viewModel.isImage -> {
-                    val blurred = viewModel.blurredBackground
-                    if (backgroundBlurEnabled && Build.VERSION.SDK_INT < 31 && blurred != null) {
-                        Image(
-                            bitmap = blurred,
-                            contentDescription = null,
-                            modifier = Modifier.fillMaxSize(),
-                            contentScale = ContentScale.Crop
-                        )
-                    } else {
-                        BackgroundImage(
-                            modifier = Modifier.fillMaxSize(),
-                            imageFile = viewModel.backgroundFile,
-                            refreshTrigger = viewModel.refreshTrigger
-                        )
-                    }
+                    BackgroundImage(
+                        modifier = Modifier.fillMaxSize(),
+                        imageFile = viewModel.backgroundFile,
+                        refreshTrigger = viewModel.refreshTrigger
+                    )
                 }
             }
         }

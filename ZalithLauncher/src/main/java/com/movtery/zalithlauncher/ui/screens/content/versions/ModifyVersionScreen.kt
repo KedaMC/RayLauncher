@@ -18,7 +18,6 @@
 
 package com.movtery.zalithlauncher.ui.screens.content.versions
 
-import com.movtery.zalithlauncher.ui.components.effectiveBackgroundBlur
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.gestures.Orientation
 import androidx.compose.foundation.layout.Arrangement
@@ -94,7 +93,6 @@ import com.movtery.zalithlauncher.ui.screens.content.download.game.SelectGameVer
 import com.movtery.zalithlauncher.ui.screens.content.download.game.isOptiFineCompatibleWithForge
 import com.movtery.zalithlauncher.ui.screens.content.download.game.rememberLoaderVerSupports
 import com.movtery.zalithlauncher.ui.screens.content.download.game.runWithState
-import com.movtery.zalithlauncher.ui.screens.content.elements.backgroundGlass
 import com.movtery.zalithlauncher.ui.screens.navigateTo
 import com.movtery.zalithlauncher.ui.screens.onBack
 import com.movtery.zalithlauncher.ui.screens.rememberTitledNavBackStack
@@ -819,7 +817,6 @@ private fun ModifyTipItem(
     ) {
         Row(
             modifier = Modifier
-                .backgroundGlass(effectiveBackgroundBlur(), color)
                 .padding(horizontal = 16.dp, vertical = 16.dp),
             verticalAlignment = Alignment.CenterVertically
         ) {

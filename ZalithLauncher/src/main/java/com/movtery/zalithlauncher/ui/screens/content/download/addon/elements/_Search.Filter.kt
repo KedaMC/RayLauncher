@@ -19,7 +19,6 @@
 package com.movtery.zalithlauncher.ui.screens.content.download.addon.elements
 
 import com.movtery.zalithlauncher.ui.components.glassOutlinedTextFieldColors
-import com.movtery.zalithlauncher.ui.components.effectiveBackgroundBlur
 import androidx.compose.animation.AnimatedVisibility
 import com.movtery.zalithlauncher.ui.components.glassRadioColors
 import androidx.compose.animation.animateColorAsState
@@ -93,7 +92,6 @@ import com.movtery.zalithlauncher.ui.components.LittleTextLabel
 import com.movtery.zalithlauncher.ui.components.LiquidGlassSurface
 import com.movtery.zalithlauncher.ui.components.liquidGlassBackdrop
 import com.movtery.zalithlauncher.ui.components.OwnOutlinedTextField
-import com.movtery.zalithlauncher.ui.screens.content.elements.backgroundGlass
 import com.movtery.zalithlauncher.ui.theme.cardColor
 import com.movtery.zalithlauncher.ui.theme.onCardColor
 import com.movtery.zalithlauncher.utils.animation.getAnimateTween
@@ -491,23 +489,20 @@ fun BaseFilterLayout(
     influencedByBackground: Boolean = true,
     color: Color = cardColor(influencedByBackground),
     contentColor: Color = onCardColor(),
-    blur: Int = effectiveBackgroundBlur(),
     glassBlur: Dp = 8.dp,
     onClick: (() -> Unit)? = null,
     content: @Composable () -> Unit
 ) {
     @Composable
-    fun Content(glass: Boolean = false) {
-        Column(
-            modifier = if (glass) Modifier else Modifier.backgroundGlass(blur, color, influencedByBackground)
-        ) { content() }
+    fun Content() {
+        Column { content() }
     }
 
     val glassBackdrop = liquidGlassBackdrop()
     if (glassBackdrop != null && LocalInsideGlassFilter.current) {
         // Already inside a filter glass box: no second glass layer
         Box(modifier = if (onClick != null) modifier.clickable(onClick = onClick) else modifier) {
-            Content(glass = true)
+            Content()
         }
     } else if (glassBackdrop != null) {
         LiquidGlassSurface(
@@ -519,7 +514,7 @@ fun BaseFilterLayout(
             blurRadius = glassBlur,
             onClick = onClick
         ) {
-            Content(glass = true)
+            Content()
         }
     } else if (onClick != null) {
         Surface(

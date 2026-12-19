@@ -18,7 +18,6 @@
 
 package com.movtery.zalithlauncher.ui.screens.content.download.addon.favorites
 
-import com.movtery.zalithlauncher.ui.components.effectiveBackgroundBlur
 import androidx.compose.animation.core.Animatable
 import androidx.compose.foundation.basicMarquee
 import androidx.compose.foundation.layout.Arrangement
@@ -62,7 +61,6 @@ import com.movtery.zalithlauncher.ui.screens.content.download.addon.elements.Add
 import com.movtery.zalithlauncher.ui.screens.content.download.addon.elements.ClassesIdentifier
 import com.movtery.zalithlauncher.ui.screens.content.download.addon.elements.FavoriteToggleLabel
 import com.movtery.zalithlauncher.ui.screens.content.download.addon.elements.ProjectTitleHead
-import com.movtery.zalithlauncher.ui.screens.content.elements.backgroundGlass
 import com.movtery.zalithlauncher.ui.theme.cardColor
 import com.movtery.zalithlauncher.ui.theme.onCardColor
 import com.movtery.zalithlauncher.utils.animation.getAnimateTween
@@ -82,8 +80,7 @@ fun FavoriteProjectLayout(
     shape: Shape = MaterialTheme.shapes.large,
     influencedByBackground: Boolean = true,
     color: Color = cardColor(influencedByBackground),
-    contentColor: Color = onCardColor(),
-    blur: Int = effectiveBackgroundBlur()
+    contentColor: Color = onCardColor()
 ) {
     val context = LocalContext.current
     val project = entry.project

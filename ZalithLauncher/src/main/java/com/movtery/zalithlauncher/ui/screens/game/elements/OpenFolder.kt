@@ -197,8 +197,7 @@ fun OpenFolderLayer(
                         modifier = Modifier.fillMaxSize(),
                     ) {
                         CardTitleLayout(
-                            modifier = Modifier.fillMaxWidth(),
-                            blur = 0
+                            modifier = Modifier.fillMaxWidth()
                         ) {
                             Column(
                                 modifier = Modifier

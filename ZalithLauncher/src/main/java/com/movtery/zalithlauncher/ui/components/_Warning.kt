@@ -67,7 +67,6 @@ fun WarningCard(
     outerShapeSize: Dp = 12.dp,
     innerShapeSize: Dp = 4.dp,
     influencedByBackground: Boolean = true,
-    blur: Int = effectiveBackgroundBlur(),
     containerColor: Color = influencedByBackgroundColor(
         color = MaterialTheme.colorScheme.secondaryContainer,
         enabled = influencedByBackground
@@ -87,7 +86,6 @@ fun WarningCard(
             containerColor = containerColor,
             contentColor = contentColor
         ),
-        blur = blur,
     ) {
         Column(
             modifier = Modifier

@@ -18,7 +18,6 @@
 
 package com.movtery.zalithlauncher.ui.screens.content.elements
 
-import com.movtery.zalithlauncher.ui.components.effectiveBackgroundBlur
 import androidx.annotation.DrawableRes
 import com.movtery.zalithlauncher.ui.components.glassRadioColors
 import androidx.compose.animation.Crossfade
@@ -751,7 +750,6 @@ fun VersionItemLayout(
     influencedByBackground: Boolean = true,
     color: Color = cardColor(influencedByBackground),
     contentColor: Color = onCardColor(),
-    blur: Int = effectiveBackgroundBlur(),
     onSelected: () -> Unit = {},
     onSettingsClick: () -> Unit = {},
     onRenameClick: () -> Unit = {},
