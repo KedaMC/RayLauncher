@@ -18,6 +18,9 @@
 
 package com.movtery.zalithlauncher.ui.screens.content.settings
 
+import com.movtery.zalithlauncher.contract.extensionToMimeType
+import androidx.activity.result.contract.ActivityResultContracts
+import androidx.activity.compose.rememberLauncherForActivityResult
 import com.movtery.zalithlauncher.game.control.Zl1Layouts
 import android.widget.Toast
 import com.movtery.zalithlauncher.ui.components.SimpleListItem
@@ -582,17 +585,29 @@ private fun ControlListHeader(
                 contentDescription = stringResource(R.string.generic_refresh),
                 text = stringResource(R.string.generic_refresh),
             )
-            var pendingUris by remember { mutableStateOf<List<Uri>?>(null) }
-            ImportMultipleFileButton(
-                extension = "json",
-                progressUris = { uris -> pendingUris = uris },
+            var showSourceDialog by remember { mutableStateOf(false) }
+            var pickedSource by remember { mutableStateOf<ControlSource?>(null) }
+            val launcher = rememberLauncherForActivityResult(
+                contract = ActivityResultContracts.GetMultipleContents()
+            ) { uris ->
+                val source = pickedSource
+                pickedSource = null
+                if (source != null && uris.isNotEmpty()) {
+                    eventViewModel.sendEvent(EventViewModel.Event.ImportControls(uris, source))
+                }
+            }
+            IconTextButton(
+                onClick = { showSourceDialog = true },
+                painter = painterResource(R.drawable.ic_add),
+                text = stringResource(R.string.generic_import),
             )
-            pendingUris?.let { uris ->
+            if (showSourceDialog) {
                 ImportSourceDialog(
                     onSelected = { source ->
-                        eventViewModel.sendEvent(EventViewModel.Event.ImportControls(uris, source))
+                        pickedSource = source
+                        launcher.launch("json".extensionToMimeType())
                     },
-                    onDismissRequest = { pendingUris = null }
+                    onDismissRequest = { showSourceDialog = false }
                 )
             }
             IconTextButton(
