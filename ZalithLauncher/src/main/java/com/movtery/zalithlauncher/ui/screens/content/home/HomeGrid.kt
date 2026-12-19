@@ -18,7 +18,6 @@
 
 package com.movtery.zalithlauncher.ui.screens.content.home
 
-import com.movtery.zalithlauncher.ui.components.effectiveBackgroundBlur
 import com.movtery.zalithlauncher.setting.enums.ActionMenuSide
 import kotlinx.coroutines.flow.collectLatest
 import kotlinx.coroutines.delay
@@ -70,7 +69,6 @@ import com.movtery.cardgrid.state.CardSeed
 import com.movtery.cardgrid.ui.CardGrid
 import com.movtery.zalithlauncher.R
 import com.movtery.zalithlauncher.setting.AllSettings
-import com.movtery.zalithlauncher.ui.screens.content.elements.backgroundGlass
 import com.movtery.zalithlauncher.ui.screens.content.home.music.MusicCardManager
 import com.movtery.zalithlauncher.ui.screens.content.home.overlay.OverlayCardManager
 import com.movtery.zalithlauncher.ui.screens.content.home.server.ServerCardManager
@@ -293,13 +291,6 @@ fun HomeGrid(
             state = state,
             containerColor = cardColor(),
             contentColor = onCardColor(),
-            cardBackground = { base ->
-                base.backgroundGlass(
-                    blur = effectiveBackgroundBlur(),
-                    color = cardColor(),
-                    enabled = true
-                )
-            },
             cardDecorator = cardReflection,
         )
 

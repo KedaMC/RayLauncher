@@ -18,7 +18,6 @@
 
 package com.movtery.zalithlauncher.ui.screens.content.download.game
 
-import com.movtery.zalithlauncher.ui.components.effectiveBackgroundBlur
 import androidx.compose.animation.AnimatedVisibility
 import com.movtery.zalithlauncher.ui.components.glassRadioColors
 import androidx.compose.animation.core.animateFloatAsState
@@ -83,7 +82,6 @@ import com.movtery.zalithlauncher.ui.AndroidStringText
 import com.movtery.zalithlauncher.ui.androidText
 import com.movtery.zalithlauncher.ui.components.influencedByBackgroundColor
 import com.movtery.zalithlauncher.ui.components.rememberMaxHeight
-import com.movtery.zalithlauncher.ui.screens.content.elements.backgroundGlass
 import com.movtery.zalithlauncher.ui.theme.cardColor
 import com.movtery.zalithlauncher.ui.theme.onCardColor
 import com.movtery.zalithlauncher.utils.animation.getAnimateTween
@@ -200,7 +198,6 @@ fun <E> AddonListLayout(
     influencedByBackground: Boolean = true,
     color: Color = cardColor(influencedByBackground),
     contentColor: Color = onCardColor(),
-    blur: Int = effectiveBackgroundBlur(),
 ) {
     var selectedItem by remember { mutableStateOf<E?>(null) }
 
@@ -234,7 +231,6 @@ fun <E> AddonListLayout(
         Column(
             modifier = Modifier
                 .fillMaxWidth()
-                .backgroundGlass(blur, color, influencedByBackground)
         ) {
             AddonListHeader(
                 modifier = Modifier.fillMaxWidth(),
@@ -467,7 +463,6 @@ fun AddonWarningItem(
         enabled = true
     ),
     contentColor: Color = MaterialTheme.colorScheme.onErrorContainer,
-    blur: Int = effectiveBackgroundBlur(),
 ) {
     Surface(
         modifier = modifier,
@@ -477,7 +472,6 @@ fun AddonWarningItem(
     ) {
         Row(
             modifier = Modifier
-                .backgroundGlass(blur, color)
                 .padding(horizontal = 16.dp, vertical = 4.dp),
             verticalAlignment = Alignment.CenterVertically
         ) {

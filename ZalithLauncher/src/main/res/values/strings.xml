@@ -1947,9 +1947,6 @@
     <string name="settings_launcher_log_retention_days_title">Log Retention Days</string>
     <!-- Description of the log retention days setting in Launcher settings -->
     <string name="settings_launcher_log_retention_days_summary">Set how many days launcher logs should be retained. Logs older than this will be automatically deleted</string>
-    <!-- Title of the Launcher settings item that shares the log files -->
-    <!-- Description of the share launcher logs setting -->
-    <!-- Progress message while the launcher logs are being packed for sharing -->
     <!-- Title of the launcher background setting in Launcher settings -->
     <string name="settings_launcher_background_title">Launcher Background</string>
     <!-- Description of the launcher background setting -->

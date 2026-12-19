@@ -781,7 +781,7 @@ private fun TaskMenu(
             elevation = CardDefaults.elevatedCardElevation(defaultElevation = 6.dp)
         ) {
             Column {
-                CardTitleLayout(blur = 0) {
+                CardTitleLayout {
                     Box(
                         modifier = Modifier
                             .fillMaxWidth()
