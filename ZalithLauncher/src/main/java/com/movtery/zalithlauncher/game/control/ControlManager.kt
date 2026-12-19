@@ -68,7 +68,10 @@ object ControlManager {
     /**
      * 获取一个新的布局文件文件，名称随机
      */
-    private fun getNewRandomFile() = File(PathManager.DIR_CONTROL_LAYOUTS, "${newRandomFileName()}.json")
+    private fun getNewRandomFile(source: ControlSource? = null) = File(
+        PathManager.DIR_CONTROL_LAYOUTS,
+        if (source == ControlSource.ZALITH1) "${newRandomFileName()}${Zl1Layouts.SUFFIX}" else "${newRandomFileName()}.json"
+    )
 
     /**
      * 检查当前是否不存在控制布局，不存在则解压一份默认控制布局
@@ -95,6 +98,20 @@ object ControlManager {
             _dataList.update { emptyList() }
             PathManager.DIR_CONTROL_LAYOUTS.listFiles()?.mapNotNull { file ->
                 if (!(file.isFile && file.exists() && file.extension.equals("json", true))) return@mapNotNull null
+
+                if (Zl1Layouts.isZl1File(file)) {
+                    return@mapNotNull try {
+                        ControlData(
+                            file = file,
+                            controlLayout = ObservableControlLayout(Zl1Layouts.placeholderLayout(file)),
+                            isSupport = true,
+                            source = ControlSource.ZALITH1
+                        )
+                    } catch (e: Exception) {
+                        Logger.warning(TAG, "Failed to load Zalith 1 control layout! file = $file", e)
+                        null
+                    }
+                }
 
                 var isSupport = true
                 val layout: ControlLayout = try {
@@ -195,7 +212,18 @@ object ControlManager {
             }
             val layout = data.controlLayout.pack()
             try {
-                layout.saveToFile(data.file)
+                if (data.source == ControlSource.ZALITH1) {
+                    //Never rewrite the engine data of a Zalith 1 layout, only its info block
+                    Zl1Layouts.writeInfo(
+                        file = data.file,
+                        name = layout.info.name.default,
+                        author = layout.info.author.default,
+                        description = layout.info.description.default,
+                        version = layout.info.versionName
+                    )
+                } else {
+                    layout.saveToFile(data.file)
+                }
             } catch (e: Exception) {
                 submitError(e)
 //                FileUtils.deleteQuietly(data.file)
@@ -213,18 +241,30 @@ object ControlManager {
         onSerializationError: (Exception) -> Unit,
         catchedError: (Exception) -> Unit,
         onFinished: () -> Unit = {},
+        source: ControlSource? = null,
     ) = withContext(Dispatchers.IO) {
-        val file = getNewRandomFile()
+        val file = getNewRandomFile(source)
         try {
             inputStream.use { stream ->
                 val json = MojoLayoutImporter.readPayload(stream).json
-                val root = JSONObject(json)
-                val layout = if (MojoLayoutImporter.isMojo(root)) {
-                    MojoLayoutImporter.convert(context, root)
-                } else {
-                    loadLayoutFromString(json)
+                when (source) {
+                    ControlSource.ZALITH1 -> {
+                        Zl1Layouts.validate(json)
+                        file.writeText(json)
+                    }
+                    ControlSource.MOJO -> MojoLayoutImporter.convert(context, JSONObject(json)).saveToFile(file)
+                    ControlSource.ZALITH2 -> loadLayoutFromString(json).saveToFile(file)
+                    //Unknown origin (external intent): detect
+                    null -> {
+                        val root = JSONObject(json)
+                        val layout = if (MojoLayoutImporter.isMojo(root)) {
+                            MojoLayoutImporter.convert(context, root)
+                        } else {
+                            loadLayoutFromString(json)
+                        }
+                        layout.saveToFile(file)
+                    }
                 }
-                layout.saveToFile(file)
             }
             onFinished()
         } catch (e: SerializationException) {

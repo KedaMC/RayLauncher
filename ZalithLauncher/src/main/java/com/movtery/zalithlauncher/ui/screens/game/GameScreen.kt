@@ -18,6 +18,10 @@
 
 package com.movtery.zalithlauncher.ui.screens.game
 
+import com.movtery.zalithlauncher.ui.screens.game.elements.Zl1ControlHost
+import com.movtery.zalithlauncher.game.control.Zl1Layouts
+import androidx.compose.foundation.layout.BoxScope
+import android.widget.Toast
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
@@ -218,7 +222,7 @@ private class GameViewModel(
         }
     }
 
-    private fun switchMouseMode() {
+    fun switchMouseMode() {
         val next = when (AllSettings.mouseControlMode.state) {
             MouseControlMode.SLIDE -> MouseControlMode.CLICK
             MouseControlMode.CLICK -> MouseControlMode.SLIDE
@@ -237,10 +241,12 @@ private class GameViewModel(
         layoutMutex.withLock {
             withContext(Dispatchers.Main) {
                 observableLayout = null
+                val isZl1 = layoutFile != null && Zl1Layouts.isZl1File(layoutFile)
                 val layout = withContext(Dispatchers.IO) {
                     delay(10L.milliseconds) //刻意等待一会再加载
                     currentControlFile = layoutFile
-                    getLayout(layoutFile)
+                    //Zalith 1 layouts are run by their own engine, not by the native one
+                    if (isZl1) EmptyControlLayout else getLayout(layoutFile)
                 }
                 //将控制布局加载为可供Compose加载的形式
                 observableLayout = ObservableControlLayout(layout)
@@ -263,6 +269,7 @@ private class GameViewModel(
      * 开始编辑控制布局模式
      */
     fun startControlEditor(editorVM: EditorViewModel) {
+        if (currentControlFile?.let { Zl1Layouts.isZl1File(it) } == true) return
         if (!isEditingLayout) {
             clearState()
             editorVM.initLayout(getLayout())
@@ -524,19 +531,7 @@ fun GameScreen(
 
         if (!viewModel.isEditingLayout) {
             //控制布局层
-            ControlBoxLayout(
-                modifier = Modifier.fillMaxSize(),
-                observedLayout = viewModel.observableLayout,
-                eventHandler = viewModel.eventHandler,
-                checkOccupiedPointers = { viewModel.occupiedPointers.contains(it) },
-                opacity = { (AllSettings.controlsOpacity.state.toFloat() / 100f).coerceIn(0f, 1f) },
-                markPointerAsMoveOnly = { viewModel.moveOnlyPointers.add(it) },
-                onOccupiedPointer = { viewModel.occupiedPointers.add(it) },
-                onReleasePointer = { viewModel.occupiedPointers.remove(it) },
-                isCursorGrabbing = isGrabbing,
-                hideLayerWhen = viewModel.controlLayerHideState,
-                isDark = isLauncherInDarkTheme()
-            ) {
+            val mouseLayer: @Composable BoxScope.() -> Unit = {
                 //虚拟鼠标控制层
                 MouseControlLayout(
                     isTouchProxyEnabled = isTouchProxyEnabled,
@@ -553,6 +548,36 @@ fun GameScreen(
                     },
                     onMouseMoved = { viewModel.switchControlLayer(HideLayerWhen.WhenMouse) },
                     onTouch = { viewModel.switchControlLayer(HideLayerWhen.None) },
+                )
+            }
+
+            val zl1File = viewModel.currentControlFile?.takeIf { Zl1Layouts.isZl1File(it) }
+            if (zl1File != null) {
+                //Zalith 1 engine: the controls are a native overlay, only the mouse layer lives here
+                Box(modifier = Modifier.fillMaxSize(), content = mouseLayer)
+                Zl1ControlHost(
+                    layoutFile = zl1File,
+                    enabled = viewModel.gameMenuState != MenuState.SHOW,
+                    isGrabbing = isGrabbing,
+                    opacity = (AllSettings.controlsOpacity.state.toFloat() / 100f).coerceIn(0f, 1f),
+                    onSwitchKeyboard = { eventViewModel.sendEvent(EventViewModel.Event.Game.SwitchIme(null)) },
+                    onToggleMouse = { viewModel.switchMouseMode() },
+                    onOpenMenu = { viewModel.switchMenu() }
+                )
+            } else {
+                ControlBoxLayout(
+                    modifier = Modifier.fillMaxSize(),
+                    observedLayout = viewModel.observableLayout,
+                    eventHandler = viewModel.eventHandler,
+                    checkOccupiedPointers = { viewModel.occupiedPointers.contains(it) },
+                    opacity = { (AllSettings.controlsOpacity.state.toFloat() / 100f).coerceIn(0f, 1f) },
+                    markPointerAsMoveOnly = { viewModel.moveOnlyPointers.add(it) },
+                    onOccupiedPointer = { viewModel.occupiedPointers.add(it) },
+                    onReleasePointer = { viewModel.occupiedPointers.remove(it) },
+                    isCursorGrabbing = isGrabbing,
+                    hideLayerWhen = viewModel.controlLayerHideState,
+                    isDark = isLauncherInDarkTheme(),
+                    content = mouseLayer
                 )
             }
 
@@ -611,6 +636,9 @@ fun GameScreen(
             onSendKeycode = { viewModel.sendKeycodeState = SendKeycodeState.ShowDialog },
             onReplacementControl = { viewModel.replacementControlState = ReplacementControlState.Show },
             onEditLayout = {
+                if (viewModel.currentControlFile?.let { Zl1Layouts.isZl1File(it) } == true) {
+                    Toast.makeText(context, R.string.control_manage_zl1_edit_unsupported, Toast.LENGTH_SHORT).show()
+                }
                 viewModel.startControlEditor(
                     editorVM = editorViewModel
                 )

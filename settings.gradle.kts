@@ -21,10 +21,11 @@ dependencyResolutionManagement {
     repositories {
         google()
         mavenCentral()
-        //PrismalAGSL (Liquid Glass) is only published on JitPack
+        //PrismalAGSL (Liquid Glass) and virtual-joystick-android (Zalith 1 controls) are only published on JitPack
         maven("https://jitpack.io") {
             content {
                 includeGroupByRegex("com\\.github\\.styropyr0.*")
+                includeGroupByRegex("com\\.github\\.Mathias-Boulay.*")
             }
         }
     }

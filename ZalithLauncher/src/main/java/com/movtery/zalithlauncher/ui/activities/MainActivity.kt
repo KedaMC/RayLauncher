@@ -48,6 +48,7 @@ import com.movtery.zalithlauncher.filemanager.FileManagerLauncher
 import com.movtery.zalithlauncher.filemanager.events.FileManagerEvent
 import com.movtery.zalithlauncher.filemanager.events.FileManagerEventRegistrar
 import com.movtery.zalithlauncher.game.control.ControlManager
+import com.movtery.zalithlauncher.game.control.ControlSource
 import com.movtery.zalithlauncher.game.path.getVersionsHome
 import com.movtery.zalithlauncher.game.plugin.PluginLoader
 import com.movtery.zalithlauncher.game.renderer.Renderers
@@ -253,7 +254,7 @@ class MainActivity : BaseAppCompatActivity() {
                         keepScreen(event.on)
                     }
                     is EventViewModel.Event.ImportControls -> {
-                        importControlFiles(event.uris)
+                        importControlFiles(event.uris, event.source)
                     }
                     is EventViewModel.Event.DownloadPlugins -> {
                         showDownloadPlugins(event.link)
@@ -628,7 +629,7 @@ class MainActivity : BaseAppCompatActivity() {
     /**
      * 导入控制布局
      */
-    private fun importControlFiles(uris: List<Uri>) {
+    private fun importControlFiles(uris: List<Uri>, source: ControlSource? = null) {
         fun showError(
             title: AndroidStringText = androidText(R.string.control_manage_import_failed),
             message: AndroidStringText
@@ -667,7 +668,8 @@ class MainActivity : BaseAppCompatActivity() {
                             },
                             onFinished = {
                                 done = true
-                            }
+                            },
+                            source = source
                         )
                     }
                     ControlManager.refresh()
