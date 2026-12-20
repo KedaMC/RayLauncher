@@ -34,6 +34,7 @@ import com.movtery.zalithlauncher.components.Components
 import com.movtery.zalithlauncher.components.InstallableItem
 import com.movtery.zalithlauncher.components.RemoteComponentTask
 import com.movtery.zalithlauncher.components.ensureRemoteComponent
+import com.movtery.zalithlauncher.components.graphicsLibraryDir
 import com.movtery.zalithlauncher.components.spirvCrossLibraryDir
 import com.movtery.zalithlauncher.context.GlobalContext
 import com.movtery.zalithlauncher.game.multirt.Runtime
@@ -91,8 +92,11 @@ abstract class Launcher(
             "lwjgl-natives/${lwjglVersionDir(version)}/natives/${Architecture.archAsStringAndroid(Architecture.getDeviceArchitecture())}"
         ).absolutePath
         verifyLwjglNatives(context)
-        runCatching { ensureRemoteComponent(context, Components.SPIRV_CROSS) }.onFailure {
-            LoggerBridge.appendInfo("SPIRV-Cross: download failed, shader compilation may be unavailable: ${it.message}")
+        //Safety net for installs made before these were remote, nothing is downloaded when already installed
+        listOf(Components.SPIRV_CROSS, Components.GRAPHICS_LIBS).forEach { component ->
+            runCatching { ensureRemoteComponent(context, component) }.onFailure {
+                LoggerBridge.appendInfo("${component.displayName}: download failed, some features may be unavailable: ${it.message}")
+            }
         }
     }
 
@@ -419,6 +423,7 @@ abstract class Launcher(
             PathManager.DIR_RUNTIME_MOD?.absolutePath?.let { add(it) }
             add(lwjglNativesDir)
             add(spirvCrossLibraryDir().absolutePath)
+            add(graphicsLibraryDir().absolutePath)
             add(PathManager.DIR_NATIVE_LIB)
         }
         return paths.joinToString(":")
@@ -437,6 +442,7 @@ abstract class Launcher(
             RendererPluginManager.selectedRendererPlugin?.path,
             PathManager.DIR_RUNTIME_MOD?.absolutePath,
             spirvCrossLibraryDir().absolutePath,
+            graphicsLibraryDir().absolutePath,
             PathManager.DIR_NATIVE_LIB
         )
         return path.joinToString(":")
