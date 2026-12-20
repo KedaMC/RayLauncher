@@ -52,7 +52,7 @@ private data class NativePackage(val sha1: String, val size: Long)
  * When updating a package, update the commit, hash and size together.
  */
 private const val NATIVE_LIBS_BASE_URL =
-    "https://raw.githubusercontent.com/KedaMC/RayLauncher/8e1b1e9916cfbac08bf3188ca0ba027f9ce33b98/native-libs"
+    "https://raw.githubusercontent.com/KedaMC/RayLauncher/39dc677fbd50f3a22067d42490015c64325cf042/native-libs"
 
 private val NATIVE_PACKAGES = mapOf(
     "lwjgl-3.3.3-natives-arm64-v8a.zip" to NativePackage("3214e75e7b2fa05aeb6ecad3d1b1feea7b92d0e5", 3929855L),
@@ -61,7 +61,11 @@ private val NATIVE_PACKAGES = mapOf(
     "lwjgl-3.4.1-natives-armeabi-v7a.zip" to NativePackage("22db1a2f7d3e669cd8bf5fca0f6da31d29fa81d4", 3811904L),
     "graphics-libs-natives-arm64-v8a.zip" to NativePackage("66656aad46837f36a6518eee8919ea2023f09860", 4921721L),
     "graphics-libs-natives-armeabi-v7a.zip" to NativePackage("002e14caa1b448e4adcce7f7cf901989a664b979", 4198091L),
-    //Not ABI specific: the jar only holds Java classes
+    "openal-natives-arm64-v8a.zip" to NativePackage("9f6ae9836d712e14483e0dcee607db36c64d0d4e", 897720L),
+    "openal-natives-armeabi-v7a.zip" to NativePackage("44cdcf73ce2b0a55277d16eabd9ad96ff97bf9f3", 793931L),
+    //Not ABI specific: the jars only hold Java classes
+    "lwjgl-3.3.3-jars.zip" to NativePackage("ee79b3ccaa10f59f1dbfb59139918bcb12a77c33", 3227071L),
+    "lwjgl-3.4.1-jars.zip" to NativePackage("ae7f4e3bc83bdf50ebefb4f3a48b90f571a6aa77", 4853894L),
     "lwjgl-3.3.3-vulkan.zip" to NativePackage("a737ea1032fe8976adcb15f75d268bf54f82f544", 6106577L),
     "lwjgl-3.4.1-vulkan.zip" to NativePackage("5ce39cc4091e7e8a0a49d5cd321e691855f9a842", 8541221L),
     "spirv-cross-natives-arm64-v8a.zip" to NativePackage("6250bdbfbd868ecd69b722ca6317d99a8e04db96", 8146694L),
@@ -71,6 +75,12 @@ private val NATIVE_PACKAGES = mapOf(
 /** The downloaded LWJGL Vulkan binding of a LWJGL component directory name ("3.3.3" / "3.4.1"), may not exist */
 fun lwjglVulkanJar(versionDir: String): File =
     File(PathManager.DIR_COMPONENTS, "lwjgl-vulkan/$versionDir/lwjgl-vulkan.jar")
+
+/** Directory of the downloaded OpenAL library for this device, added to the native library paths */
+fun openalLibraryDir(): File {
+    val abi = Architecture.archAsStringAndroid(Architecture.getDeviceArchitecture())
+    return File(PathManager.DIR_COMPONENTS, "openal/$abi")
+}
 
 /** Directory of the downloaded ANGLE and shaderconv libraries for this device, added to the native library paths */
 fun graphicsLibraryDir(): File {
@@ -101,6 +111,9 @@ class RemoteComponentTask(
 ) {
     private val abi = Architecture.archAsStringAndroid(Architecture.getDeviceArchitecture())
     private val zipName = when (component) {
+        Components.LWJGL333 -> "lwjgl-3.3.3-jars.zip"
+        Components.LWJGL341 -> "lwjgl-3.4.1-jars.zip"
+        Components.OPENAL -> "openal-natives-$abi.zip"
         Components.LWJGL333_NATIVES -> "lwjgl-3.3.3-natives-$abi.zip"
         Components.LWJGL341_NATIVES -> "lwjgl-3.4.1-natives-$abi.zip"
         Components.LWJGL333_VULKAN -> "lwjgl-3.3.3-vulkan.zip"
@@ -213,16 +226,18 @@ suspend fun ensureLwjglVulkan(context: Context, versionDir: String, gameTask: Ta
 }
 
 /**
- * Makes sure the LWJGL natives, the LWJGL Vulkan binding, SPIRV-Cross and the graphics libraries needed by the given game manifests are installed.
+ * Makes sure the LWJGL jars and natives, the LWJGL Vulkan binding, SPIRV-Cross, OpenAL and the graphics libraries needed by the given game manifests are installed.
  * Used after the game files were downloaded so the first launch does not have to wait for them.
  */
 suspend fun ensureLaunchComponents(context: Context, manifests: List<GameManifest>, gameTask: Task? = null) {
     val lwjglDirs = manifests.mapTo(linkedSetOf()) { lwjglVersionDir(detectLwjglVersion(it)) }
     lwjglDirs.ifEmpty { setOf(lwjglVersionDir(0)) }.forEach { dir ->
-        val component = Components.entries.first { it.component == "lwjgl-natives/$dir" }
-        ensureRemoteComponent(context, component, gameTask)
+        listOf("lwjgl/$dir", "lwjgl-natives/$dir").forEach { name ->
+            ensureRemoteComponent(context, Components.entries.first { it.component == name }, gameTask)
+        }
         ensureLwjglVulkan(context, dir, gameTask)
     }
     ensureRemoteComponent(context, Components.SPIRV_CROSS, gameTask)
     ensureRemoteComponent(context, Components.GRAPHICS_LIBS, gameTask)
+    ensureRemoteComponent(context, Components.OPENAL, gameTask)
 }

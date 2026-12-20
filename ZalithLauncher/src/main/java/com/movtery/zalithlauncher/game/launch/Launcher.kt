@@ -35,6 +35,7 @@ import com.movtery.zalithlauncher.components.InstallableItem
 import com.movtery.zalithlauncher.components.RemoteComponentTask
 import com.movtery.zalithlauncher.components.ensureRemoteComponent
 import com.movtery.zalithlauncher.components.graphicsLibraryDir
+import com.movtery.zalithlauncher.components.openalLibraryDir
 import com.movtery.zalithlauncher.components.spirvCrossLibraryDir
 import com.movtery.zalithlauncher.context.GlobalContext
 import com.movtery.zalithlauncher.game.multirt.Runtime
@@ -91,9 +92,12 @@ abstract class Launcher(
             PathManager.DIR_COMPONENTS,
             "lwjgl-natives/${lwjglVersionDir(version)}/natives/${Architecture.archAsStringAndroid(Architecture.getDeviceArchitecture())}"
         ).absolutePath
+        val versionDir = lwjglVersionDir(version)
+        //The game cannot start without its jars
+        ensureRemoteComponent(context, Components.entries.first { it.component == "lwjgl/$versionDir" })
         verifyLwjglNatives(context)
         //Safety net for installs made before these were remote, nothing is downloaded when already installed
-        listOf(Components.SPIRV_CROSS, Components.GRAPHICS_LIBS).forEach { component ->
+        listOf(Components.SPIRV_CROSS, Components.GRAPHICS_LIBS, Components.OPENAL).forEach { component ->
             runCatching { ensureRemoteComponent(context, component) }.onFailure {
                 LoggerBridge.appendInfo("${component.displayName}: download failed, some features may be unavailable: ${it.message}")
             }
@@ -355,7 +359,7 @@ abstract class Launcher(
         args.add("-Xms${ramAllocationString}M")
         args.add("-Xmx${ramAllocationString}M")
 
-        args.add("-Dorg.lwjgl.openal.libname=${PathManager.DIR_NATIVE_LIB}/libopenal.so")
+        args.add("-Dorg.lwjgl.openal.libname=${openalLibraryDir().absolutePath}/libopenal.so")
 
         // Force LWJGL to use the Freetype library intended for it, instead of using the one
         // that we ship with Java (since it may be older than what's needed).
@@ -424,6 +428,7 @@ abstract class Launcher(
             add(lwjglNativesDir)
             add(spirvCrossLibraryDir().absolutePath)
             add(graphicsLibraryDir().absolutePath)
+            add(openalLibraryDir().absolutePath)
             add(PathManager.DIR_NATIVE_LIB)
         }
         return paths.joinToString(":")
@@ -443,6 +448,7 @@ abstract class Launcher(
             PathManager.DIR_RUNTIME_MOD?.absolutePath,
             spirvCrossLibraryDir().absolutePath,
             graphicsLibraryDir().absolutePath,
+            openalLibraryDir().absolutePath,
             PathManager.DIR_NATIVE_LIB
         )
         return path.joinToString(":")
@@ -578,7 +584,7 @@ abstract class Launcher(
 
     @CallSuper
     protected open fun dlopenEngine() {
-        ZLBridge.dlopen("${PathManager.DIR_NATIVE_LIB}/libopenal.so")
+        ZLBridge.dlopen("${openalLibraryDir().absolutePath}/libopenal.so")
     }
 }
 

@@ -22,7 +22,6 @@ import android.content.Context
 import com.movtery.zalithlauncher.components.Components
 import com.movtery.zalithlauncher.components.InstallableItem
 import com.movtery.zalithlauncher.components.UnpackComponentsTask
-import com.movtery.zalithlauncher.components.jre.UnpackJnaTask
 import com.movtery.zalithlauncher.utils.logging.Logger
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.Dispatchers
@@ -41,11 +40,10 @@ data class InstallFailure(
 /** Checks and extracts the components bundled with the launcher */
 class ComponentInstaller(context: Context) {
     private val items: List<InstallableItem> = buildList {
-        //Ray: remote components (LWJGL, SPIRV-Cross) are downloaded when the first game is installed
+        //Ray: remote components (LWJGL, SPIRV-Cross, ...) are downloaded when the first game is installed
         Components.entries.filterNot { it.remote }.forEach { component ->
             add(InstallableItem(component.displayName, null, UnpackComponentsTask(context, component)))
         }
-        add(InstallableItem("JNA", null, UnpackJnaTask(context)))
     }.sorted()
 
     private val isFinished: Boolean

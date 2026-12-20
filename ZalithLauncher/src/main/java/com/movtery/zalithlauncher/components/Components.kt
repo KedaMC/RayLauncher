@@ -42,7 +42,7 @@ enum class Components(
     ),
     LWJGL333(
         "lwjgl/3.3.3", "LWJGL 3.3.3", R.string.unpack_screen_lwjgl,
-        assetsDir = "app_runtime/lwjgl/3.3.3"
+        assetsDir = "app_runtime/lwjgl/3.3.3", remote = true
     ),
     LWJGL333_NATIVES(
         "lwjgl-natives/3.3.3", "LWJGL 3.3.3 natives", R.string.unpack_screen_lwjgl,
@@ -50,7 +50,7 @@ enum class Components(
     ),
     LWJGL341(
         "lwjgl/3.4.1", "LWJGL 3.4.1", R.string.unpack_screen_lwjgl,
-        assetsDir = "app_runtime/lwjgl/3.4.1"
+        assetsDir = "app_runtime/lwjgl/3.4.1", remote = true
     ),
     LWJGL341_NATIVES(
         "lwjgl-natives/3.4.1", "LWJGL 3.4.1 natives", R.string.unpack_screen_lwjgl,
@@ -71,6 +71,10 @@ enum class Components(
     GRAPHICS_LIBS(
         "graphics-libs", "Graphics libraries", R.string.unpack_screen_lwjgl,
         assetsDir = "components/graphics-libs", remote = true
+    ),
+    OPENAL(
+        "openal", "OpenAL", R.string.unpack_screen_lwjgl,
+        assetsDir = "components/openal", remote = true
     ),
     LAUNCHER(
         "launcher", "Launcher Components", R.string.unpack_screen_launcher,
