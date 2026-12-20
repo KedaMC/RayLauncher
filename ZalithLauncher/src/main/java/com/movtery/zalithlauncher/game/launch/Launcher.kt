@@ -34,6 +34,7 @@ import com.movtery.zalithlauncher.components.Components
 import com.movtery.zalithlauncher.components.InstallableItem
 import com.movtery.zalithlauncher.components.RemoteComponentTask
 import com.movtery.zalithlauncher.components.ensureRemoteComponent
+import com.movtery.zalithlauncher.components.LAUNCHER_JAR_COMPONENTS
 import com.movtery.zalithlauncher.components.graphicsLibraryDir
 import com.movtery.zalithlauncher.components.openalLibraryDir
 import com.movtery.zalithlauncher.components.spirvCrossLibraryDir
@@ -94,6 +95,7 @@ abstract class Launcher(
         ).absolutePath
         val versionDir = lwjglVersionDir(version)
         //The game cannot start without its jars
+        LAUNCHER_JAR_COMPONENTS.forEach { ensureRemoteComponent(context, it) }
         ensureRemoteComponent(context, Components.entries.first { it.component == "lwjgl/$versionDir" })
         verifyLwjglNatives(context)
         //Safety net for installs made before these were remote, nothing is downloaded when already installed
