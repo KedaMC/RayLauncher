@@ -68,6 +68,10 @@ enum class Components(
         "spirv-cross", "SPIRV-Cross", R.string.unpack_screen_lwjgl,
         assetsDir = "components/spirv-cross", remote = true
     ),
+    GRAPHICS_LIBS(
+        "graphics-libs", "Graphics libraries", R.string.unpack_screen_lwjgl,
+        assetsDir = "components/graphics-libs", remote = true
+    ),
     LAUNCHER(
         "launcher", "Launcher Components", R.string.unpack_screen_launcher,
         assetsDir = "components/launcher"

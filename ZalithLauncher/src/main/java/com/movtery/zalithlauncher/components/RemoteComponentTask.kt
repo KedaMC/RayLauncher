@@ -52,13 +52,15 @@ private data class NativePackage(val sha1: String, val size: Long)
  * When updating a package, update the commit, hash and size together.
  */
 private const val NATIVE_LIBS_BASE_URL =
-    "https://raw.githubusercontent.com/KedaMC/RayLauncher/c79e0f26312c1877bc24e3408b9fc08d08f10fa1/native-libs"
+    "https://raw.githubusercontent.com/KedaMC/RayLauncher/8e1b1e9916cfbac08bf3188ca0ba027f9ce33b98/native-libs"
 
 private val NATIVE_PACKAGES = mapOf(
     "lwjgl-3.3.3-natives-arm64-v8a.zip" to NativePackage("3214e75e7b2fa05aeb6ecad3d1b1feea7b92d0e5", 3929855L),
     "lwjgl-3.3.3-natives-armeabi-v7a.zip" to NativePackage("f99064359737700a4b5280e52de98d3ba845080e", 3617343L),
     "lwjgl-3.4.1-natives-arm64-v8a.zip" to NativePackage("75e828ae6cf77849385c7f6c099c17abbdc59069", 4135069L),
     "lwjgl-3.4.1-natives-armeabi-v7a.zip" to NativePackage("22db1a2f7d3e669cd8bf5fca0f6da31d29fa81d4", 3811904L),
+    "graphics-libs-natives-arm64-v8a.zip" to NativePackage("66656aad46837f36a6518eee8919ea2023f09860", 4921721L),
+    "graphics-libs-natives-armeabi-v7a.zip" to NativePackage("002e14caa1b448e4adcce7f7cf901989a664b979", 4198091L),
     //Not ABI specific: the jar only holds Java classes
     "lwjgl-3.3.3-vulkan.zip" to NativePackage("a737ea1032fe8976adcb15f75d268bf54f82f544", 6106577L),
     "lwjgl-3.4.1-vulkan.zip" to NativePackage("5ce39cc4091e7e8a0a49d5cd321e691855f9a842", 8541221L),
@@ -69,6 +71,12 @@ private val NATIVE_PACKAGES = mapOf(
 /** The downloaded LWJGL Vulkan binding of a LWJGL component directory name ("3.3.3" / "3.4.1"), may not exist */
 fun lwjglVulkanJar(versionDir: String): File =
     File(PathManager.DIR_COMPONENTS, "lwjgl-vulkan/$versionDir/lwjgl-vulkan.jar")
+
+/** Directory of the downloaded ANGLE and shaderconv libraries for this device, added to the native library paths */
+fun graphicsLibraryDir(): File {
+    val abi = Architecture.archAsStringAndroid(Architecture.getDeviceArchitecture())
+    return File(PathManager.DIR_COMPONENTS, "graphics-libs/$abi")
+}
 
 /** Directory of the downloaded SPIRV-Cross library for this device, added to the native library paths */
 fun spirvCrossLibraryDir(): File {
@@ -98,6 +106,7 @@ class RemoteComponentTask(
         Components.LWJGL333_VULKAN -> "lwjgl-3.3.3-vulkan.zip"
         Components.LWJGL341_VULKAN -> "lwjgl-3.4.1-vulkan.zip"
         Components.SPIRV_CROSS -> "spirv-cross-natives-$abi.zip"
+        Components.GRAPHICS_LIBS -> "graphics-libs-natives-$abi.zip"
         else -> error("Not a remote component: ${component.component}")
     }
     private val workDir = File(PathManager.DIR_CACHE_GAME_DOWNLOADER, "remote/${component.component.replace('/', '_')}")
@@ -204,7 +213,7 @@ suspend fun ensureLwjglVulkan(context: Context, versionDir: String, gameTask: Ta
 }
 
 /**
- * Makes sure the LWJGL natives, the LWJGL Vulkan binding and SPIRV-Cross needed by the given game manifests are installed.
+ * Makes sure the LWJGL natives, the LWJGL Vulkan binding, SPIRV-Cross and the graphics libraries needed by the given game manifests are installed.
  * Used after the game files were downloaded so the first launch does not have to wait for them.
  */
 suspend fun ensureLaunchComponents(context: Context, manifests: List<GameManifest>, gameTask: Task? = null) {
@@ -215,4 +224,5 @@ suspend fun ensureLaunchComponents(context: Context, manifests: List<GameManifes
         ensureLwjglVulkan(context, dir, gameTask)
     }
     ensureRemoteComponent(context, Components.SPIRV_CROSS, gameTask)
+    ensureRemoteComponent(context, Components.GRAPHICS_LIBS, gameTask)
 }
