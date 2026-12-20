@@ -91,15 +91,8 @@ fun writeComponentAssetManifests(assetsDir: File) {
         "components/auth_libs",
         "components/caciocavallo",
         "components/caciocavallo17",
-        "components/launcher",
-        "runtimes/jna"
+        "components/launcher"
     )
-    val lwjglRoot = File(assetsDir, "app_runtime/lwjgl")
-    require(lwjglRoot.isDirectory) { "Missing LWJGL assets: $lwjglRoot" }
-    lwjglRoot.listFiles()
-        ?.filter { it.isDirectory }
-        ?.sortedBy { it.name }
-        ?.forEach { componentPaths += "app_runtime/lwjgl/${it.name}" }
     componentPaths.forEach {
         writeAssetManifest(assetsDir, it)
     }
@@ -197,6 +190,8 @@ android {
     packaging {
         jniLibs {
             useLegacyPackaging = true
+            //Ray: downloaded with the game (see Components.OPENAL)
+            excludes += "**/libopenal.so"
             pickFirsts += listOf("**/libbytehook.so")
         }
     }
@@ -229,48 +224,8 @@ androidComponents {
                 val variantName = variant.name.replaceFirstChar { it.uppercaseChar() }
                 afterEvaluate {
                     val task = tasks.named("merge${variantName}Assets").get() as MergeSourceSetFolders
-                    task.inputs.property("lwjglArch", projectArch)
                     task.doLast {
                         val assetsDir = task.outputDir.get().asFile
-                        if (projectArch != "all") {
-                            val abi = when (projectArch) {
-                                "arm" -> "armeabi-v7a"
-                                "arm64" -> "arm64-v8a"
-                                "x86" -> "x86"
-                                "x86_64" -> "x86_64"
-                                else -> error("Unknown project architecture: $projectArch")
-                            }
-                            val lwjglVersions = file("libs").listFiles { f ->
-                                f.name.matches(Regex("lwjgl-\\d+\\.\\d+\\.\\d+-natives-release\\.aar"))
-                            }?.map {
-                                Regex("lwjgl-(\\d+\\.\\d+\\.\\d+)-natives-release\\.aar").find(it.name)!!.groupValues[1]
-                            } ?: emptyList()
-
-                            lwjglVersions.forEach { version ->
-                                val nativesDir =
-                                    File(assetsDir, "app_runtime/lwjgl/$version/natives")
-                                if (nativesDir.isDirectory) {
-                                    nativesDir.listFiles()?.forEach { dir ->
-                                        if (dir.isDirectory && dir.name != abi) {
-                                            logger.lifecycle("Removing non-target-arch natives: $dir")
-                                            dir.deleteRecursively()
-                                        }
-                                    }
-                                }
-                            }
-
-                            File(assetsDir, "runtimes/jna").listFiles()?.forEach { versionDir ->
-                                val nativesDir = File(versionDir, "natives")
-                                if (nativesDir.isDirectory) {
-                                    nativesDir.listFiles()?.forEach { dir ->
-                                        if (dir.isDirectory && dir.name != abi) {
-                                            logger.lifecycle("Removing non-target-arch JNA natives: $dir")
-                                            dir.deleteRecursively()
-                                        }
-                                    }
-                                }
-                            }
-                        }
                         writeComponentAssetManifests(assetsDir)
                     }
                 }

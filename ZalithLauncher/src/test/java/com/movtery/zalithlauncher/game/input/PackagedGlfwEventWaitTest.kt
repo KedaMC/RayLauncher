@@ -24,7 +24,7 @@ import java.io.File
 import java.util.zip.ZipFile
 
 /**
- * 校验游戏 JVM 实际加载的 LWJGL 组件（assets/app_runtime/lwjgl/<版本>/
+ * 校验游戏 JVM 实际加载的 LWJGL 组件（LWJGL/dist/<版本>/
  * lwjgl-<版本>-merged-modules.jar）里打包的 org.lwjgl.glfw.GLFW
  * 已包含阻塞事件等待实现。
  *
@@ -34,17 +34,18 @@ import java.util.zip.ZipFile
  */
 class PackagedGlfwEventWaitTest {
 
+    //Ray: the jars are not bundled in the APK anymore, they are zipped into native-libs from LWJGL/dist
     private fun moduleDir(): File {
         var dir = File(System.getProperty("user.dir") ?: ".").absoluteFile
         repeat(5) {
-            if (File(dir, "src/main/assets/app_runtime").isDirectory) return dir
+            if (File(dir, "LWJGL/dist").isDirectory) return dir
             dir = dir.parentFile ?: return@repeat
         }
-        throw IllegalStateException("Cannot locate ZalithLauncher module dir from ${System.getProperty("user.dir")}")
+        throw IllegalStateException("Cannot locate the repository root from ${System.getProperty("user.dir")}")
     }
 
     private fun glfwClassBytes(version: String): ByteArray {
-        val jar = File(moduleDir(), "src/main/assets/app_runtime/lwjgl/$version/lwjgl-$version-merged-modules.jar")
+        val jar = File(moduleDir(), "LWJGL/dist/$version/lwjgl-$version-merged-modules.jar")
         assertTrue("LWJGL $version merged component jar is missing: ${jar.path} (run :LWJGL:lwjgl-$version:jar)", jar.isFile)
         ZipFile(jar).use { zip ->
             val entry = zip.getEntry("org/lwjgl/glfw/GLFW.class")
@@ -82,7 +83,7 @@ class PackagedGlfwEventWaitTest {
         // LaunchArgs.lwjglVersionDir：>=3.4.1 走 3.4.1 组件，其余走 3.3.3 组件。
         // 两个分支都必须存在组件 jar，保证任意版本清单都有阻塞等待可用。
         listOf("3.3.3", "3.4.1").forEach { version ->
-            val jar = File(moduleDir(), "src/main/assets/app_runtime/lwjgl/$version/lwjgl-$version-merged-modules.jar")
+            val jar = File(moduleDir(), "LWJGL/dist/$version/lwjgl-$version-merged-modules.jar")
             assertTrue("component jar for $version must be committed with the launcher", jar.isFile)
         }
     }

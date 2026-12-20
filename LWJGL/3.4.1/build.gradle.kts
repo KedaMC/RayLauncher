@@ -29,8 +29,8 @@ tasks.jar {
     // 否则更新这些 jar 后任务会误判 UP-TO-DATE，导致排除模块不复制
     inputs.files(configurations["lwjglModules"])
 
-    // Ray: modules downloaded on demand instead of being bundled in the APK. They stay out of the merged jar
-    // and are not copied to the assets; they are hosted as zips in native-libs/ (see RemoteComponentTask)
+    // Ray: the output in LWJGL/dist is not bundled in the APK, it is zipped into native-libs/ and downloaded by
+    // the launcher (see RemoteComponentTask). These modules stay out of the merged jar and are not copied to dist
     val remoteModules = arrayOf("lwjgl-vulkan.jar")
 
     // Modules to copy over to the components directory instead of patching and merging
@@ -53,7 +53,7 @@ tasks.jar {
 
     duplicatesStrategy = DuplicatesStrategy.EXCLUDE
     archiveBaseName.set("lwjgl-${lwjglVersion}-merged-modules")
-    destinationDirectory.set(file("$rootDir/ZalithLauncher/src/main/assets/app_runtime/lwjgl/${lwjglVersion}"))
+    destinationDirectory.set(file("$rootDir/LWJGL/dist/${lwjglVersion}"))
 
     from({
         // Ensure that the core lwjgl jar is processed first so duplicates in META-INF from other classes
