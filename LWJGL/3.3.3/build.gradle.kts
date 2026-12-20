@@ -30,6 +30,10 @@ tasks.jar {
     // 否则更新这些 jar 后任务会误判 UP-TO-DATE，导致排除模块不复制
     inputs.files(configurations["lwjglModules"])
 
+    // Ray: modules downloaded on demand instead of being bundled in the APK. They stay out of the merged jar
+    // and are not copied to the assets; they are hosted as zips in native-libs/ (see RemoteComponentTask)
+    val remoteModules = arrayOf("lwjgl-vulkan.jar")
+
     // Modules to copy over to the components directory instead of patching and merging
     val excludedModules = arrayOf(
         "lwjgl.jar",
@@ -76,7 +80,7 @@ tasks.jar {
     isReproducibleFileOrder = true
 
     doLast {
-        val excludedModulesFileList = excludedModules.flatMap { fileName ->
+        val excludedModulesFileList = excludedModules.filter { it !in remoteModules }.flatMap { fileName ->
             configurations["lwjglModules"].filter { it.name == fileName }
         }
         copy {
@@ -85,7 +89,7 @@ tasks.jar {
             into(archiveFile.get().asFile.parentFile)
         }
     }
-    outputs.files(excludedModules.map { path -> File(destinationDirectory.get().asFile, path) })
+    outputs.files(excludedModules.filter { it !in remoteModules }.map { path -> File(destinationDirectory.get().asFile, path) })
     exclude("net/java/openjdk/cacio/ctc/**")
 }
 

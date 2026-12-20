@@ -22,6 +22,7 @@ import androidx.collection.ArrayMap
 import com.movtery.zalithlauncher.BuildConfig
 import com.movtery.zalithlauncher.BuildKeys
 import com.movtery.zalithlauncher.bridge.LoggerBridge
+import com.movtery.zalithlauncher.components.lwjglVulkanJar
 import com.movtery.zalithlauncher.game.account.Account
 import com.movtery.zalithlauncher.game.account.getPassportServerId
 import com.movtery.zalithlauncher.game.account.isAuthServerAccount
@@ -154,16 +155,19 @@ class LaunchArgs(
      * 版本 >= 3.4.1 -> 使用 3.4.1 组件；否则使用 3.3.3 组件。
      * LWJGL2 时代（版本 <= 299）额外加入 lwjgl-lwjglx.jar 桥接层。
      * lwjgl.jar 核心优先 -> merged-modules -> 其余模块。
+     * Ray: lwjgl-vulkan.jar is not bundled, the downloaded one is added when it is installed.
      */
     private fun getLWJGL3ClassPath(): String {
         val versionDir = lwjglVersionDir(lwjglVersion)
         val dir = File(PathManager.DIR_COMPONENTS, "lwjgl/$versionDir")
         val isLwjgl2 = lwjglVersion in 1..299
-        return dir.listFiles { file -> file.name.endsWith(".jar") }
-            ?.sortedBy { file -> lwjglJarOrder(file.name, versionDir, isLwjgl2) }
-            ?.filter { file -> isLwjgl2 || file.name != "lwjgl-lwjglx.jar" }
-            ?.joinToString(":") { it.absolutePath }
-            ?: ""
+        val jars = dir.listFiles { file -> file.name.endsWith(".jar") }.orEmpty().toList() +
+            listOfNotNull(lwjglVulkanJar(versionDir).takeIf { it.isFile })
+        return jars
+            .distinctBy { it.name }
+            .sortedBy { file -> lwjglJarOrder(file.name, versionDir, isLwjgl2) }
+            .filter { file -> isLwjgl2 || file.name != "lwjgl-lwjglx.jar" }
+            .joinToString(":") { it.absolutePath }
     }
 
     private fun lwjglJarOrder(name: String, versionDir: String, isLwjgl2: Boolean): Int = when (name) {
