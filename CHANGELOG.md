@@ -17,7 +17,7 @@ release description and the in-app update notification. The release workflow fai
 
 **OTHER CHANGES:**
 - Fixed: Cards such as the visualizer or the launch card crashing the launcher when stacked
-- LWJGL jars, Vulkan, ANGLE, shaderconv, OpenAL and JNA natives are now downloaded once with the game instead of being bundled (about 40 MB smaller APK)
+- LWJGL jars, Vulkan, ANGLE, shaderconv, OpenAL, JNA natives and the launcher helper jars (Cacio, authlib-injector, Mio) are now downloaded once with the game instead of being bundled, so updates no longer re-download them
 - Cleaned up unnecessary UI
 - Various minor tweaks
 

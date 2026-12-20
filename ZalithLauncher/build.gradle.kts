@@ -1,9 +1,6 @@
 import com.android.build.api.variant.FilterConfiguration.FilterType.ABI
 import com.android.build.api.variant.impl.VariantOutputImpl
-import com.android.build.gradle.tasks.MergeSourceSetFolders
-import groovy.json.JsonOutput
 import org.jetbrains.kotlin.gradle.dsl.JvmTarget
-import java.security.MessageDigest
 
 plugins {
     alias(libs.plugins.android.application)
@@ -39,62 +36,6 @@ fun getKeyFromLocal(envKey: String, fileName: String? = null, default: String? =
     } ?: default ?: run {
         logger.warn("BUILD: $envKey not set; related features may throw exceptions.")
         ""
-    }
-}
-
-fun File.sha1Hex(): String {
-    val digest = MessageDigest.getInstance("SHA-1")
-    inputStream().use { stream ->
-        val buffer = ByteArray(8192)
-        while (true) {
-            val count = stream.read(buffer)
-            if (count < 0) break
-            digest.update(buffer, 0, count)
-        }
-    }
-    return digest.digest().joinToString("") { "%02x".format(it) }
-}
-
-fun writeAssetManifest(assetsDir: File, componentPath: String) {
-    val componentDir = File(assetsDir, componentPath)
-    require(componentDir.isDirectory) { "Missing component assets: $componentDir" }
-    val files = componentDir.walkTopDown()
-        .filter { it.isFile }
-        .map { it.relativeTo(componentDir) }
-        .filter { it.invariantSeparatorsPath != "version" && it.invariantSeparatorsPath != "manifest.json" }
-        .sortedBy { it.invariantSeparatorsPath }
-        .map { relativePath ->
-            val path = relativePath.invariantSeparatorsPath
-            val file = File(componentDir, path)
-            linkedMapOf(
-                "path" to path,
-                "size" to file.length(),
-                "sha1" to file.sha1Hex()
-            )
-        }
-        .toList()
-    require(files.isNotEmpty()) { "Component assets are empty: $componentDir" }
-
-    val manifest = linkedMapOf(
-        "formatVersion" to 1,
-        "component" to componentPath,
-        "algorithm" to "SHA-1",
-        "files" to files
-    )
-    File(componentDir, "manifest.json").writeText(
-        JsonOutput.prettyPrint(JsonOutput.toJson(manifest)) + "\n"
-    )
-}
-
-fun writeComponentAssetManifests(assetsDir: File) {
-    val componentPaths = mutableListOf(
-        "components/auth_libs",
-        "components/caciocavallo",
-        "components/caciocavallo17",
-        "components/launcher"
-    )
-    componentPaths.forEach {
-        writeAssetManifest(assetsDir, it)
     }
 }
 
@@ -221,15 +162,6 @@ androidComponents {
     onVariants { variant ->
         variant.outputs.forEach { output ->
             if (output is VariantOutputImpl) {
-                val variantName = variant.name.replaceFirstChar { it.uppercaseChar() }
-                afterEvaluate {
-                    val task = tasks.named("merge${variantName}Assets").get() as MergeSourceSetFolders
-                    task.doLast {
-                        val assetsDir = task.outputDir.get().asFile
-                        writeComponentAssetManifests(assetsDir)
-                    }
-                }
-
                 (output.getFilter(ABI)?.identifier ?: "all").let { abi ->
                     //Ray: same package for every ABI; the 32-bit build gets a lower versionCode so it can
                     //never replace an arm64-v8a install on a 64-bit device. arm64-v8a/all keep the base code.

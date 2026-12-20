@@ -30,15 +30,15 @@ enum class Components(
 ) {
     AUTH_LIBS(
         "auth_libs", "authlib-injector", R.string.unpack_screen_authlib_injector,
-        assetsDir = "components/auth_libs"
+        assetsDir = "components/auth_libs", remote = true
     ),
     CACIOCAVALLO(
         "caciocavallo", "caciocavallo", R.string.unpack_screen_cacio,
-        assetsDir = "components/caciocavallo"
+        assetsDir = "components/caciocavallo", remote = true
     ),
     CACIOCAVALLO17(
         "caciocavallo17", "caciocavallo 17", R.string.unpack_screen_cacio,
-        assetsDir = "components/caciocavallo17"
+        assetsDir = "components/caciocavallo17", remote = true
     ),
     LWJGL333(
         "lwjgl/3.3.3", "LWJGL 3.3.3", R.string.unpack_screen_lwjgl,
@@ -78,6 +78,6 @@ enum class Components(
     ),
     LAUNCHER(
         "launcher", "Launcher Components", R.string.unpack_screen_launcher,
-        assetsDir = "components/launcher"
+        assetsDir = "components/launcher", remote = true
     )
 }
