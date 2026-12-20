@@ -31,6 +31,7 @@ import com.movtery.zalithlauncher.bridge.LoggerBridge
 import com.movtery.zalithlauncher.bridge.LoggerBridge.appendInfo
 import com.movtery.zalithlauncher.bridge.LoggerBridge.appendTitle
 import com.movtery.zalithlauncher.bridge.ZLBridge
+import com.movtery.zalithlauncher.components.ensureLwjglVulkan
 import com.movtery.zalithlauncher.components.jre.Jre
 import com.movtery.zalithlauncher.components.jre.findJnaLibraryVersion
 import com.movtery.zalithlauncher.components.jre.findJnaNativeDir
@@ -160,6 +161,7 @@ class GameLauncher(
         )
 
         initLwjglComponent(activity, detectLwjglVersion(gameManifest))
+        ensureLwjglVulkan(activity, lwjglVersionDir(lwjglVersion))
 
         return launchGame(
             screenSize = screenSize,

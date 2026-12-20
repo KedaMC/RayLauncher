@@ -56,6 +56,14 @@ enum class Components(
         "lwjgl-natives/3.4.1", "LWJGL 3.4.1 natives", R.string.unpack_screen_lwjgl,
         assetsDir = "app_runtime/lwjgl-natives/3.4.1", remote = true
     ),
+    LWJGL333_VULKAN(
+        "lwjgl-vulkan/3.3.3", "LWJGL 3.3.3 Vulkan", R.string.unpack_screen_lwjgl,
+        assetsDir = "app_runtime/lwjgl-vulkan/3.3.3", remote = true
+    ),
+    LWJGL341_VULKAN(
+        "lwjgl-vulkan/3.4.1", "LWJGL 3.4.1 Vulkan", R.string.unpack_screen_lwjgl,
+        assetsDir = "app_runtime/lwjgl-vulkan/3.4.1", remote = true
+    ),
     SPIRV_CROSS(
         "spirv-cross", "SPIRV-Cross", R.string.unpack_screen_lwjgl,
         assetsDir = "components/spirv-cross", remote = true

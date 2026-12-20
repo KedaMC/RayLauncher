@@ -32,6 +32,7 @@ import com.movtery.zalithlauncher.path.PathManager
 import com.movtery.zalithlauncher.utils.device.Architecture
 import com.movtery.zalithlauncher.utils.file.extractEntryToFile
 import com.movtery.zalithlauncher.utils.logging.Logger
+import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 import org.apache.commons.io.FileUtils
@@ -51,16 +52,23 @@ private data class NativePackage(val sha1: String, val size: Long)
  * When updating a package, update the commit, hash and size together.
  */
 private const val NATIVE_LIBS_BASE_URL =
-    "https://raw.githubusercontent.com/KedaMC/RayLauncher/70dbabd172a5d3a72d8572787ec97c08b30b6937/native-libs"
+    "https://raw.githubusercontent.com/KedaMC/RayLauncher/c79e0f26312c1877bc24e3408b9fc08d08f10fa1/native-libs"
 
 private val NATIVE_PACKAGES = mapOf(
     "lwjgl-3.3.3-natives-arm64-v8a.zip" to NativePackage("3214e75e7b2fa05aeb6ecad3d1b1feea7b92d0e5", 3929855L),
     "lwjgl-3.3.3-natives-armeabi-v7a.zip" to NativePackage("f99064359737700a4b5280e52de98d3ba845080e", 3617343L),
     "lwjgl-3.4.1-natives-arm64-v8a.zip" to NativePackage("75e828ae6cf77849385c7f6c099c17abbdc59069", 4135069L),
     "lwjgl-3.4.1-natives-armeabi-v7a.zip" to NativePackage("22db1a2f7d3e669cd8bf5fca0f6da31d29fa81d4", 3811904L),
+    //Not ABI specific: the jar only holds Java classes
+    "lwjgl-3.3.3-vulkan.zip" to NativePackage("a737ea1032fe8976adcb15f75d268bf54f82f544", 6106577L),
+    "lwjgl-3.4.1-vulkan.zip" to NativePackage("5ce39cc4091e7e8a0a49d5cd321e691855f9a842", 8541221L),
     "spirv-cross-natives-arm64-v8a.zip" to NativePackage("6250bdbfbd868ecd69b722ca6317d99a8e04db96", 8146694L),
     "spirv-cross-natives-armeabi-v7a.zip" to NativePackage("4e453843fb789f1347e9c75c51c3cacb2423753d", 7737218L),
 )
+
+/** The downloaded LWJGL Vulkan binding of a LWJGL component directory name ("3.3.3" / "3.4.1"), may not exist */
+fun lwjglVulkanJar(versionDir: String): File =
+    File(PathManager.DIR_COMPONENTS, "lwjgl-vulkan/$versionDir/lwjgl-vulkan.jar")
 
 /** Directory of the downloaded SPIRV-Cross library for this device, added to the native library paths */
 fun spirvCrossLibraryDir(): File {
@@ -87,6 +95,8 @@ class RemoteComponentTask(
     private val zipName = when (component) {
         Components.LWJGL333_NATIVES -> "lwjgl-3.3.3-natives-$abi.zip"
         Components.LWJGL341_NATIVES -> "lwjgl-3.4.1-natives-$abi.zip"
+        Components.LWJGL333_VULKAN -> "lwjgl-3.3.3-vulkan.zip"
+        Components.LWJGL341_VULKAN -> "lwjgl-3.4.1-vulkan.zip"
         Components.SPIRV_CROSS -> "spirv-cross-natives-$abi.zip"
         else -> error("Not a remote component: ${component.component}")
     }
@@ -178,7 +188,23 @@ suspend fun ensureRemoteComponent(context: Context, component: Components, gameT
 }
 
 /**
- * Makes sure the LWJGL natives and SPIRV-Cross needed by the given game manifests are installed.
+ * Makes sure the optional LWJGL Vulkan binding (only needed by Vulkan mods) is installed.
+ * It is downloaded once; when it is already installed and verified nothing is downloaded again.
+ * A failed download never blocks the caller, only Vulkan mods are affected.
+ */
+suspend fun ensureLwjglVulkan(context: Context, versionDir: String, gameTask: Task? = null) {
+    val component = Components.entries.first { it.component == "lwjgl-vulkan/$versionDir" }
+    try {
+        ensureRemoteComponent(context, component, gameTask)
+    } catch (e: CancellationException) {
+        throw e
+    } catch (e: Exception) {
+        Logger.warning(TAG, "Failed to install ${component.displayName}, Vulkan mods may not work", e)
+    }
+}
+
+/**
+ * Makes sure the LWJGL natives, the LWJGL Vulkan binding and SPIRV-Cross needed by the given game manifests are installed.
  * Used after the game files were downloaded so the first launch does not have to wait for them.
  */
 suspend fun ensureLaunchComponents(context: Context, manifests: List<GameManifest>, gameTask: Task? = null) {
@@ -186,6 +212,7 @@ suspend fun ensureLaunchComponents(context: Context, manifests: List<GameManifes
     lwjglDirs.ifEmpty { setOf(lwjglVersionDir(0)) }.forEach { dir ->
         val component = Components.entries.first { it.component == "lwjgl-natives/$dir" }
         ensureRemoteComponent(context, component, gameTask)
+        ensureLwjglVulkan(context, dir, gameTask)
     }
     ensureRemoteComponent(context, Components.SPIRV_CROSS, gameTask)
 }

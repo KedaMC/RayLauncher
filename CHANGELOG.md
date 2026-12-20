@@ -17,6 +17,7 @@ release description and the in-app update notification. The release workflow fai
 
 **OTHER CHANGES:**
 - Fixed: Cards such as the visualizer or the launch card crashing the launcher when stacked
+- LWJGL Vulkan libraries are now downloaded once on first use instead of being bundled (about 14 MB smaller APK)
 - Cleaned up unnecessary UI
 - Various minor tweaks
 
