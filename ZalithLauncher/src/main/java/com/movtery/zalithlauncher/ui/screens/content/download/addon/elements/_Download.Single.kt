@@ -35,10 +35,11 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.wrapContentHeight
 import androidx.compose.foundation.lazy.LazyColumn
-import androidx.compose.foundation.lazy.LazyListScope
 import androidx.compose.foundation.lazy.LazyListState
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.lazy.rememberLazyListState
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.verticalScroll
 import androidx.compose.foundation.shape.RoundedCornerShape
 import com.movtery.zalithlauncher.ui.components.Button
 import com.movtery.zalithlauncher.ui.components.Checkbox
@@ -306,22 +307,23 @@ private fun DownloadDialog(
                             horizontalArrangement = Arrangement.spacedBy(8.dp)
                         ) {
                             if (hasDeps) {
-                                val listState = rememberLazyListState()
+                                //Not lazy: composing these cards while scrolling drops frames
+                                val scrollState = rememberScrollState()
 
-                                LazyColumn(
+                                Column(
                                     modifier = Modifier
-                                        .fadeEdge(state = listState)
+                                        .fadeEdge(state = scrollState)
                                         .weight(1f)
                                         .nonInteractiveScrollbar(
-                                            state = listState.scrollIndicatorState!!,
+                                            state = scrollState.scrollIndicatorState!!,
                                             orientation = Orientation.Vertical,
-                                        ),
-                                    contentPadding = PaddingValues(vertical = 8.dp),
-                                    verticalArrangement = Arrangement.spacedBy(12.dp),
-                                    state = listState
+                                        )
+                                        .verticalScroll(scrollState)
+                                        .padding(vertical = 8.dp),
+                                    verticalArrangement = Arrangement.spacedBy(12.dp)
                                 ) {
                                     dependencies.takeIf { it.isNotEmpty() }?.let { dependencies ->
-                                        dependencyLayout(
+                                        DependencyLayout(
                                             list = dependencies,
                                             titleRes = R.string.download_addon_dependency_projects,
                                             defaultClasses = classes,
@@ -332,7 +334,7 @@ private fun DownloadDialog(
                                         )
                                     }
                                     optionals.takeIf { it.isNotEmpty() }?.let { optionals ->
-                                        dependencyLayout(
+                                        DependencyLayout(
                                             list = optionals,
                                             titleRes = R.string.download_addon_optional_projects,
                                             defaultClasses = classes,
@@ -582,7 +584,8 @@ private fun SelectVersionListItem(
     }
 }
 
-private fun LazyListScope.dependencyLayout(
+@Composable
+private fun DependencyLayout(
     list: List<DependencyEntry>,
     titleRes: Int,
     defaultClasses: PlatformClasses,
@@ -593,14 +596,12 @@ private fun LazyListScope.dependencyLayout(
 ) {
     if (list.isEmpty()) return
 
-    item {
-        Text(
-            text = stringResource(titleRes),
-            style = MaterialTheme.typography.labelLarge
-        )
-    }
+    Text(
+        text = stringResource(titleRes),
+        style = MaterialTheme.typography.labelLarge
+    )
     //前置项目列表
-    items(list) { entry ->
+    list.forEach { entry ->
         val dependency = entry.dependency
         val project = entry.project
         if (project == null) {
@@ -614,7 +615,7 @@ private fun LazyListScope.dependencyLayout(
                     R.string.download_addon_dependency_project_unavailable
                 }
             )
-            return@items
+            return@forEach
         }
 
         val key = dependency.cacheKey()
