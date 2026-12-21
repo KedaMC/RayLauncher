@@ -72,12 +72,15 @@ fun <E: Enum<E>> EnumSettingsCard(
                 .padding(all = 16.dp),
             verticalArrangement = Arrangement.spacedBy(8.dp)
         ) {
-            TitleAndSummary(
-                title = title,
-                summary = summary,
-                titleStyle = titleStyle,
-                summaryStyle = summaryStyle
-            )
+            //Grey out the heading too when none of the choices can be picked
+            Column(modifier = Modifier.alpha(if (entries.any { getRadioEnable(it) }) 1f else DisabledAlpha)) {
+                TitleAndSummary(
+                    title = title,
+                    summary = summary,
+                    titleStyle = titleStyle,
+                    summaryStyle = summaryStyle
+                )
+            }
             FlowRow(
                 modifier = Modifier
                     .fillMaxWidth()
