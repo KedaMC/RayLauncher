@@ -107,6 +107,14 @@ fun RaySettingsScreen(
                 )
             }
 
+            animatedItem { ctx ->
+                PerformanceSettings(
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .animated(ctx)
+                )
+            }
+
             //Liquid Glass switch and its tuning sliders live in one group; the sliders stay visible but
             //greyed out while the effect is off
             animatedItem { ctx ->
@@ -316,6 +324,27 @@ private fun ShizukuSettings(modifier: Modifier = Modifier) {
                     ShizukuAccess.openShizuku(context)
                 }
             }
+        )
+    }
+}
+
+/** Opt-in rendering and CPU tweaks, applied the next time the game starts */
+@Composable
+private fun PerformanceSettings(modifier: Modifier = Modifier) {
+    SettingsCardColumn(modifier = modifier) {
+        SwitchSettingsCard(
+            modifier = Modifier.fillMaxWidth(),
+            position = CardPosition.Top,
+            unit = AllSettings.alternateSurface,
+            title = stringResource(R.string.settings_ray_alternate_surface_title),
+            summary = stringResource(R.string.settings_ray_alternate_surface_summary)
+        )
+        SwitchSettingsCard(
+            modifier = Modifier.fillMaxWidth(),
+            position = CardPosition.Bottom,
+            unit = AllSettings.bigCoreAffinity,
+            title = stringResource(R.string.settings_ray_big_core_title),
+            summary = stringResource(R.string.settings_ray_big_core_summary)
         )
     }
 }

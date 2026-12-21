@@ -1487,5 +1487,9 @@
     <string name="settings_ray_shizuku_not_running">Belum berjalan. Ketuk untuk membukanya dan menjalankan layanan</string>
     <string name="settings_ray_shizuku_permission">Ketuk untuk mengizinkan RayLauncher memakai Shizuku</string>
     <string name="settings_ray_shizuku_granted">Terhubung. Ketuk untuk membuka Shizuku</string>
+    <string name="settings_ray_alternate_surface_title">Surface rendering alternatif</string>
+    <string name="settings_ray_alternate_surface_summary">Dapat meningkatkan performa saat GPU menjadi hambatan. Rekaman tidak menyertakan kontrol di layar</string>
+    <string name="settings_ray_big_core_title">Paksa renderer di big core</string>
+    <string name="settings_ray_big_core_summary">Mengunci thread render game ke big core CPU. Dapat menambah panas dan menyebabkan stutter</string>
     <string name="fps_meter_ram_unit">Format nilai RAM</string>
 </resources>

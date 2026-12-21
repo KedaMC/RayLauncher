@@ -95,6 +95,12 @@ object AllSettings : SettingsRegistry() {
      */
     val vsyncInZink = boolSetting("vsyncInZink", false)
 
+    /** Renders the game into a SurfaceView instead of a TextureView */
+    val alternateSurface = boolSetting("alternateSurface", false)
+
+    /** Pins the game render thread to the big CPU cores */
+    val bigCoreAffinity = boolSetting("bigCoreAffinity", false)
+
     /**
      * 启用着色器日志输出
      */
