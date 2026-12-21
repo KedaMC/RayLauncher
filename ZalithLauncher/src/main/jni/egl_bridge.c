@@ -29,6 +29,7 @@
 #include <android/dlext.h>
 #include <time.h>
 #include "utils.h"
+#include "bigcoreaffinity.h"
 #include "ctxbridges/bridge_tbl.h"
 #include "ctxbridges/osm_bridge.h"
 
@@ -329,6 +330,7 @@ static int fps = 0;
 static time_t lastTime = 0;
 
 void calculateFPS() {
+    bigcore_apply_to_render_thread();
     frameCount++;
     time_t currentTime = time(NULL);
 

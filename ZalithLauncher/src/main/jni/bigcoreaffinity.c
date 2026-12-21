@@ -5,51 +5,64 @@
 #define _GNU_SOURCE // we are GNU GPLv3
 
 #include <linux/limits.h>
+#include <stdbool.h>
 #include <unistd.h>
 #include <stdio.h>
 #include <fcntl.h>
 #include <stdlib.h>
 #include <sched.h>
 #include <string.h>
+#include <errno.h>
 
-#define FREQ_MAX 256
-void bigcore_format_cpu_path(char* buffer, unsigned int cpu_core) {
-    snprintf(buffer, PATH_MAX, "/sys/devices/system/cpu/cpu%i/cpufreq/cpuinfo_max_freq", cpu_core);
+#include "bigcoreaffinity.h"
+
+static unsigned long read_max_freq(long cpu_core) {
+    char path_buffer[PATH_MAX];
+    char freq_buffer[32];
+    snprintf(path_buffer, PATH_MAX, "/sys/devices/system/cpu/cpu%li/cpufreq/cpuinfo_max_freq", cpu_core);
+    int fd = open(path_buffer, O_RDONLY);
+    if (fd == -1) return 0;
+    ssize_t read_count = read(fd, freq_buffer, sizeof(freq_buffer) - 1);
+    close(fd);
+    if (read_count <= 0) return 0;
+    freq_buffer[read_count] = 0;
+    return strtoul(freq_buffer, NULL, 10);
 }
 
-void bigcore_set_affinity() {
-    char path_buffer[PATH_MAX];
-    char freq_buffer[FREQ_MAX];
-    char* discard;
-    unsigned long core_freq;
-    unsigned long max_freq = 0;
-    unsigned int corecnt = 0;
-    unsigned int big_core_id = 0;
-    while(1) {
-        bigcore_format_cpu_path(path_buffer, corecnt);
-        int corefreqfd = open(path_buffer, O_RDONLY);
-        if(corefreqfd != -1) {
-            ssize_t read_count = read(corefreqfd, freq_buffer, FREQ_MAX);
-            close(corefreqfd);
-            freq_buffer[read_count] = 0;
-            core_freq = strtoul(freq_buffer, &discard, 10);
-            if(core_freq >= max_freq) {
-                max_freq = core_freq;
-                big_core_id = corecnt;
-            }
-        }else{
-            break;
-        }
-        corecnt++;
+// Big cores are all cores clocked higher than the slowest cluster.
+static void pin_to_big_cores(void) {
+    unsigned long freqs[CPU_SETSIZE];
+    unsigned long min_freq = 0;
+    long cpu_count = sysconf(_SC_NPROCESSORS_CONF);
+    if (cpu_count > CPU_SETSIZE) cpu_count = CPU_SETSIZE;
+
+    for (long i = 0; i < cpu_count; i++) {
+        freqs[i] = read_max_freq(i);
+        if (freqs[i] != 0 && (min_freq == 0 || freqs[i] < min_freq)) min_freq = freqs[i];
     }
-    printf("bigcore: big CPU number is %u, frequency %lu Hz\n", big_core_id, max_freq);
-    cpu_set_t bigcore_affinity_set;
-    CPU_ZERO(&bigcore_affinity_set);
-    CPU_SET_S(big_core_id, CPU_SETSIZE, &bigcore_affinity_set);
-    int result = sched_setaffinity(0, CPU_SETSIZE, &bigcore_affinity_set);
-    if(result != 0) {
-        printf("bigcore: setting affinity failed: %s\n", strerror(result));
-    }else{
-        printf("bigcore: forced current thread onto big core\n");
+
+    cpu_set_t big_cores;
+    CPU_ZERO(&big_cores);
+    for (long i = 0; i < cpu_count; i++) {
+        if (freqs[i] > min_freq) CPU_SET(i, &big_cores);
     }
+
+    if (CPU_COUNT(&big_cores) == 0) {
+        printf("bigcore: no distinct big cores found, affinity unchanged\n");
+        return;
+    }
+    if (sched_setaffinity(0, sizeof(big_cores), &big_cores) != 0) {
+        printf("bigcore: setting affinity failed: %s\n", strerror(errno));
+    } else {
+        printf("bigcore: render thread pinned to %d big cores\n", CPU_COUNT(&big_cores));
+    }
+}
+
+void bigcore_apply_to_render_thread(void) {
+    static _Thread_local bool applied = false;
+    if (applied) return;
+    applied = true;
+
+    const char *enabled = getenv("POJAV_BIG_CORE_AFFINITY");
+    if (enabled != NULL && strcmp(enabled, "1") == 0) pin_to_big_cores();
 }

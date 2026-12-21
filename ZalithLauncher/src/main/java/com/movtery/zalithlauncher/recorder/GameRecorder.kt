@@ -162,7 +162,7 @@ object GameRecorder {
         val appContext = activityContext.applicationContext
 
         // "Show controls & cursor": capture the composited window instead of only the game view.
-        captureWindow = if (config.showControls && Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
+        captureWindow = if (config.showControls && view !is SurfaceView && Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
             findActivity(view.context)?.window
         } else null
         val sourceWidth = captureWindow?.decorView?.width?.takeIf { it >= 2 } ?: view.width
