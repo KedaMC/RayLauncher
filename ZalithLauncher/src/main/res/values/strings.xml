@@ -2857,8 +2857,8 @@
     <string name="settings_ray_shizuku_permission">Tap to allow RayLauncher to use Shizuku</string>
     <string name="settings_ray_shizuku_granted">Connected. Tap to open Shizuku</string>
     <string name="settings_ray_alternate_surface_title">Alternate rendering surface</string>
-    <string name="settings_ray_alternate_surface_summary">May improve performance when the GPU is the bottleneck. Not used with Vulkan. Recordings will not include on-screen controls</string>
+    <string name="settings_ray_alternate_surface_summary">May improve performance when the GPU is the bottleneck. This feature does not work with VulkanMod, Kopper Zink or the Vulkan graphics API. Recordings will not include on-screen controls</string>
     <string name="settings_ray_big_core_title">Force rendering on big cores</string>
-    <string name="settings_ray_big_core_summary">Pins the game render thread to the big CPU cores. May increase heat and cause stutter</string>
+    <string name="settings_ray_big_core_summary">Pins the game render thread to the big CPU cores. May increase heat and battery consumption</string>
     <string name="fps_meter_ram_unit">RAM value format</string>
 </resources>

@@ -621,6 +621,7 @@ fun ProjectTitleHead(
     modifier: Modifier = Modifier,
     platform: Platform,
     title: String,
+    marquee: Boolean = true,
 ) {
     //标题栏、作者栏、平台标签
     Row(
@@ -629,13 +630,23 @@ fun ProjectTitleHead(
         horizontalArrangement = Arrangement.spacedBy(8.dp)
     ) {
         //标题栏
-        MarqueeText(
-            modifier = Modifier
-                .weight(1f)
-                .basicMarquee(iterations = Int.MAX_VALUE),
-            text = title,
-            style = MaterialTheme.typography.titleSmall,
-        )
+        if (marquee) {
+            MarqueeText(
+                modifier = Modifier
+                    .weight(1f)
+                    .basicMarquee(iterations = Int.MAX_VALUE),
+                text = title,
+                style = MaterialTheme.typography.titleSmall,
+            )
+        } else {
+            Text(
+                modifier = Modifier.weight(1f),
+                text = title,
+                style = MaterialTheme.typography.titleSmall,
+                maxLines = 1,
+                overflow = TextOverflow.Ellipsis
+            )
+        }
         //平台标签
         PlatformIdentifier(platform = platform)
     }

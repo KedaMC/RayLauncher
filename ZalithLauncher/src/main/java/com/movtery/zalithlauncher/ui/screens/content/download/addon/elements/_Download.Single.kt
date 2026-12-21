@@ -19,7 +19,6 @@
 package com.movtery.zalithlauncher.ui.screens.content.download.addon.elements
 
 import androidx.annotation.StringRes
-import androidx.compose.foundation.basicMarquee
 import androidx.compose.foundation.gestures.Orientation
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.BoxWithConstraints
@@ -62,6 +61,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.alpha
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.draw.clipToBounds
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.CheckboxDefaults
 import com.movtery.zalithlauncher.ui.components.GlassItemSurface
@@ -774,9 +774,11 @@ private fun AddonVersionDependencyItem(
                     .fillMaxHeight(),
                 verticalArrangement = Arrangement.spacedBy(4.dp)
             ) {
+                //No marquees in this list: they redraw the whole dialog every frame
                 ProjectTitleHead(
                     platform = platform,
                     title = title,
+                    marquee = false
                 )
 
                 Column(
@@ -800,9 +802,11 @@ private fun AddonVersionDependencyItem(
                                     painter = painterResource(R.drawable.ic_person_filled),
                                     contentDescription = null
                                 )
-                                MarqueeText(
+                                Text(
                                     text = it.joinToString(", "),
                                     style = MaterialTheme.typography.labelSmall,
+                                    maxLines = 1,
+                                    overflow = TextOverflow.Ellipsis
                                 )
                             }
                         }
@@ -886,7 +890,7 @@ private fun AddonDependencyTags(
     Row(
         modifier = modifier
             .alpha(0.7f)
-            .basicMarquee(iterations = Int.MAX_VALUE),
+            .clipToBounds(),
         horizontalArrangement = Arrangement.spacedBy(8.dp)
     ) {
         modLoaders?.forEach { modLoader ->
