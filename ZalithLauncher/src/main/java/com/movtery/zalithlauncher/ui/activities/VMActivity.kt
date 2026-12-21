@@ -123,6 +123,8 @@ import com.movtery.zalithlauncher.game.plugin.PluginLoader
 import com.movtery.zalithlauncher.game.renderer.Renderers
 import com.movtery.zalithlauncher.game.sdl.SdlBridge
 import com.movtery.zalithlauncher.game.version.installed.Version
+import com.movtery.zalithlauncher.game.version.installed.VersionFolders
+import com.movtery.zalithlauncher.game.version.installed.GraphicsApi
 import com.movtery.zalithlauncher.setting.AllSettings
 import com.movtery.zalithlauncher.setting.enums.ResolutionRule
 import com.movtery.zalithlauncher.ui.base.BaseAppCompatActivity
@@ -404,7 +406,7 @@ class VMActivity : BaseAppCompatActivity(), SurfaceTextureListener, SurfaceHolde
     private var gameView: View? = null
 
     /** Read once so that the render view type never changes while the game runs */
-    private val useSurfaceView by lazy { AllSettings.alternateSurface.getValue() }
+    private var useSurfaceView = false
     private var isMagnifierCopyPending = false
     private val magnifierCopyTask = Runnable { captureMagnifierFrame() }
 
@@ -464,6 +466,26 @@ class VMActivity : BaseAppCompatActivity(), SurfaceTextureListener, SurfaceHolde
         }
     }
 
+    //Vulkan skips pre-rotation, so on a SurfaceView the picture ends up turned by 90 degrees
+    private fun usesVulkan(version: Version): Boolean {
+        Renderers.setCurrentRenderer(version.getRenderer())
+        if (Renderers.getCurrentRenderer().needsZinkDriverOverride) return true
+
+        val api = version.getGraphicsApi()
+        if (api == GraphicsApi.VULKAN) return true
+
+        val gameDir = version.getGameDir()
+        val vulkanChosenInGame = api != GraphicsApi.OPENGL && runCatching {
+            File(gameDir, "options.txt").useLines { lines ->
+                lines.any { it.startsWith("preferredGraphicsBackend:") && "vulkan" in it }
+            }
+        }.getOrDefault(false)
+
+        return vulkanChosenInGame || VersionFolders.MOD.getDir(gameDir).list().orEmpty().any {
+            it.contains("vulkanmod", ignoreCase = true) && it.endsWith(".jar", ignoreCase = true)
+        }
+    }
+
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         //加载渲染器
@@ -501,6 +523,10 @@ class VMActivity : BaseAppCompatActivity(), SurfaceTextureListener, SurfaceHolde
                 }
             }
         )
+
+        useSurfaceView = AllSettings.alternateSurface.getValue() &&
+                bundle.getParcelableSafely(INTENT_GAME_CONFIG, LaunchConfig::class.java)
+                    ?.let { !usesVulkan(it.version) } == true
 
         //设置画面渲染输出回调
         CallbackBridge.setGraphicOutputListener {
