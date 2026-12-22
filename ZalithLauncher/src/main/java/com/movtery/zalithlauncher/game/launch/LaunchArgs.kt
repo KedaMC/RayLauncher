@@ -63,6 +63,7 @@ class LaunchArgs(
     private val gameManifest: GameManifest,
     private val lwjglVersion: Int,
     private val runtime: Runtime,
+    private val alignAgentJar: File,
     private val readAssetsFile: (path: String) -> String,
     private val getCacioJavaArgs: (isJava8: Boolean) -> List<String>
 ) {
@@ -216,6 +217,8 @@ class LaunchArgs(
 
         //MioLibPatcher 需作为 JVM 选项注册在 cacio agent 之后、-cp 之前
         argsList.add("-javaagent:${LibPath.MIO_LIB_PATCHER.absolutePath}")
+        //Ray: aligns vertex attributes, some native GLES drivers draw lines to the sky otherwise (1.21.11+)
+        argsList.add("-javaagent:${alignAgentJar.absolutePath}")
 
         val configFilePath = version.getVersionPath().child("log4j2.xml")
         //Older launcher-generated configs still contain a file appender that would fight the launcher over logs/latest.log

@@ -36,6 +36,7 @@ import com.movtery.zalithlauncher.components.jre.Jre
 import com.movtery.zalithlauncher.components.jre.findJnaLibraryVersion
 import com.movtery.zalithlauncher.components.jre.findJnaNativeDir
 import com.movtery.zalithlauncher.components.jre.resolveJnaNativeVersion
+import com.movtery.zalithlauncher.context.copyAssetFile
 import com.movtery.zalithlauncher.context.readAssetFile
 import com.movtery.zalithlauncher.game.account.Account
 import com.movtery.zalithlauncher.game.account.AccountType
@@ -294,6 +295,9 @@ class GameLauncher(
             gameManifest = gameManifest,
             lwjglVersion = lwjglVersion,
             runtime = runtime,
+            alignAgentJar = File(PathManager.DIR_COMPONENTS, "ray-align.jar").also { jar ->
+                activity.copyAssetFile("components/ray-align.jar", jar, overwrite = true)
+            },
             readAssetsFile = { path -> activity.readAssetFile(path) },
             getCacioJavaArgs = { isJava8 ->
                 getCacioJavaArgs(screenSize, isJava8)
