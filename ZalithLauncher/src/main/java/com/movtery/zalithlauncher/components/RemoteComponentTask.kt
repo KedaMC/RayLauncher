@@ -144,6 +144,8 @@ class RemoteComponentTask(
     override suspend fun checkState(): InstallableItem.State {
         if (!File(rootDir, fileDirName).exists()) return InstallableItem.State.NOT_STARTED
         if (!manifestStore.isFile) return InstallableItem.State.PENDING
+        //Native packages left over from the APK of another ABI are downloaded again
+        if (abi in zipName && "$abi/" !in manifestStore.readText()) return InstallableItem.State.PENDING
         return super.checkState()
     }
 
