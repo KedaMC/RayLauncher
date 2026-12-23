@@ -18,6 +18,7 @@
 
 package com.movtery.zalithlauncher.game.launch
 
+import com.movtery.zalithlauncher.keepalive.LauncherProcessReaper
 import com.movtery.zalithlauncher.components.jre.JreInstaller
 import android.content.Context
 import com.movtery.zalithlauncher.R
@@ -261,6 +262,7 @@ class GameLaunchFlow(scope: CoroutineScope) {
                 }
                 runGame(context, version, account)
                 exitActivity()
+                LauncherProcessReaper.killWhenIdle()
             }
         }
     }
