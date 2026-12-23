@@ -58,6 +58,9 @@ import androidx.compose.material3.ProgressIndicatorDefaults
 import com.movtery.zalithlauncher.ui.components.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.State
+import com.movtery.zalithlauncher.coroutine.TaskFlowInfo
+import com.movtery.zalithlauncher.coroutine.TaskSystem
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableDoubleStateOf
@@ -358,6 +361,13 @@ fun <I, O> ImportFileButton(
         },
         painter = painter,
         text = text
+    )
+}
+
+@Composable
+fun rememberInstallTargets(): State<Set<TaskFlowInfo.InstallTarget>> {
+    return TaskSystem.installTargetsFlow.collectAsStateWithLifecycle(
+        initialValue = TaskSystem.getInstallTargets()
     )
 }
 

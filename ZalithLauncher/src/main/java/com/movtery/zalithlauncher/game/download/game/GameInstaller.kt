@@ -24,6 +24,7 @@ import com.movtery.zalithlauncher.R
 import com.movtery.zalithlauncher.context.GlobalContext
 import com.movtery.zalithlauncher.coroutine.Task
 import com.movtery.zalithlauncher.coroutine.TaskFlowExecutor
+import com.movtery.zalithlauncher.coroutine.TaskFlowInfo
 import com.movtery.zalithlauncher.coroutine.TaskFlowRegistration
 import com.movtery.zalithlauncher.coroutine.TaskFlowType
 import com.movtery.zalithlauncher.coroutine.TaskLogOutput
@@ -145,6 +146,8 @@ class GameInstaller(
             return
         }
 
+        recordInstallTarget()
+
         taskExecutor.executePhasesAsync(
             onStart = {
                 val tasks = try {
@@ -184,6 +187,8 @@ class GameInstaller(
             return
         }
 
+        recordInstallTarget()
+
         taskExecutor.executePhasesAsync(
             onStart = {
                 val tasks = getModifyTaskPhase()
@@ -217,6 +222,18 @@ class GameInstaller(
         val legacyFabricDir: File?,
         val quiltDir: File?
     )
+
+    /**
+     * 明确记录本次安装的目标安装目录与目标版本文件夹目录名称
+     */
+    private fun recordInstallTarget() {
+        taskExecutor.updateInfo(
+            TaskFlowInfo.InstallTarget(
+                installDir = File(getVersionsHome(targetGameFolder.absolutePath)),
+                versionFolderName = info.customVersionName
+            )
+        )
+    }
 
     /**
      * 构建安装过程中使用的所有路径配置
