@@ -18,6 +18,7 @@
 
 package com.movtery.zalithlauncher
 
+import com.movtery.zalithlauncher.keepalive.LauncherProcessReaper
 import android.app.Application
 import android.content.res.Configuration
 import android.os.Build
@@ -103,6 +104,7 @@ class ZLApplication : Application(), SingletonImageLoader.Factory {
         }
 
         super.onCreate()
+        LauncherProcessReaper.initialize(this)
         initializeShizuku()
         runCatching {
             initializeData()
