@@ -18,6 +18,7 @@
 
 package com.movtery.zalithlauncher.game.plugin.driver
 
+import com.movtery.zalithlauncher.game.plugin.processNativeLibraryDir
 import android.content.Context
 import android.content.pm.ApplicationInfo
 import com.movtery.zalithlauncher.R
@@ -71,7 +72,7 @@ object DriverPluginManager: ApkPluginManager() {
                 //FCL 1.3.4.1 起的可选声明：驱动库文件名与 GPU 家族（panvk 使用 libvulkan_panfrost.so + mali）
                 val driverLib = metaData.getString("driver_lib")?.takeIf { it.isNotBlank() }
                 val driverGpu = Driver.normalizeGpu(metaData.getString("driver_gpu"))
-                val nativeLibraryDir = info.nativeLibraryDir
+                val nativeLibraryDir = info.processNativeLibraryDir(context)
 
                 val packageManager = context.packageManager
                 val packageName = info.packageName
