@@ -99,6 +99,8 @@ import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import androidx.lifecycle.viewmodel.compose.viewModel
 import com.movtery.zalithlauncher.R
+import com.movtery.zalithlauncher.context.GlobalContext
+import com.movtery.zalithlauncher.coroutine.TaskFlowType
 import com.movtery.zalithlauncher.coroutine.TaskSystem
 import com.movtery.zalithlauncher.game.addons.modloader.ModLoader
 import com.movtery.zalithlauncher.game.download.addon.platform.Platform
@@ -151,11 +153,17 @@ import com.movtery.zalithlauncher.utils.animation.getAnimateTween
 import com.movtery.zalithlauncher.utils.file.FolderFileCounter
 import com.movtery.zalithlauncher.utils.file.formatFileSize
 import com.movtery.zalithlauncher.utils.string.isNotEmptyOrBlank
+import com.movtery.zalithlauncher.utils.toastIfConflictingFlow
 import com.movtery.zalithlauncher.viewmodel.ErrorViewModel
 import com.movtery.zalithlauncher.viewmodel.EventViewModel
 import com.movtery.zalithlauncher.viewmodel.sendKeepScreen
 import com.movtery.zalithlauncher.viewmodel.sendToast
 import kotlinx.coroutines.CancellationException
+import java.io.File
+import java.util.*
+import kotlin.coroutines.Continuation
+import kotlin.coroutines.resume
+import kotlin.time.Duration.Companion.milliseconds
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.cancel
@@ -169,12 +177,8 @@ import kotlinx.coroutines.sync.Semaphore
 import kotlinx.coroutines.sync.withLock
 import kotlinx.coroutines.withContext
 import org.apache.commons.io.FileUtils
-import java.io.File
 import java.util.LinkedList
 import java.util.Locale
-import kotlin.coroutines.Continuation
-import kotlin.coroutines.resume
-import kotlin.time.Duration.Companion.milliseconds
 
 private class ModsManageViewModel(
     modsDir: File
@@ -474,12 +478,19 @@ private class ModsUpdaterViewModel(
     var modsConfirmOperation by mutableStateOf<ModsConfirmOperation>(ModsConfirmOperation.None)
         private set
 
+    private var cleared = false
+
     //等待用户确认模组更新
     private var waitingUserContinuation: (Continuation<List<SelectableModManifest>>)? = null
     suspend fun waitingForUserConfirm(list: List<ModManifest>): List<SelectableModManifest> {
+        if (cleared) throw CancellationException()
         return suspendCancellableCoroutine { cont ->
             waitingUserContinuation = cont
             modsConfirmOperation = ModsConfirmOperation.WaitingConfirm(list.toSelectableList())
+            cont.invokeOnCancellation {
+                waitingUserContinuation = null
+                modsConfirmOperation = ModsConfirmOperation.None
+            }
         }
     }
 
@@ -492,11 +503,6 @@ private class ModsUpdaterViewModel(
         modsConfirmOperation = ModsConfirmOperation.None
     }
 
-    /**
-     * 模组更新器
-     */
-    var modsUpdater by mutableStateOf<ModUpdater?>(null)
-
     fun update(
         mods: List<RemoteMod>,
         refreshMods: () -> Unit,
@@ -504,39 +510,37 @@ private class ModsUpdaterViewModel(
         onStart: () -> Unit = {},
         onStop: () -> Unit = {}
     ) {
+        if (TaskSystem.toastIfConflictingFlow(GlobalContext, TaskFlowType.MOD_UPDATE)) return
         val minecraftVer = version.getVersionInfo()!!.minecraftVersion
         //模组更新按主加载器过滤
         val modLoader = version.getVersionInfo()!!.primaryLoader?.loader ?: ModLoader.UNKNOWN
 
-        modsUpdater = ModUpdater(
+        ModUpdater(
             mods = mods,
             modsDir = modsDir,
             minecraft = minecraftVer,
             modLoader = modLoader,
-            scope = viewModelScope,
+            scope = TaskSystem.applicationScope,
             waitForUserConfirm = ::waitingForUserConfirm
         ).also {
             modsUpdateOperation = ModsUpdateOperation.Update
             it.updateAll(
                 onUpdated = {
-                    modsUpdater = null
                     refreshMods()
                     modsUpdateOperation = ModsUpdateOperation.Success
                     onStop()
                 },
                 onNoModUpdates = {
                     showToast(androidText(R.string.mods_update_no_mods_update), Toast.LENGTH_SHORT)
-                    modsUpdater = null
                     modsUpdateOperation = ModsUpdateOperation.None
                     onStop()
                 },
                 onCancelled = {
-                    modsUpdater = null
                     modsUpdateOperation = ModsUpdateOperation.None
+                    modsConfirmOperation = ModsConfirmOperation.None
                     onStop()
                 },
                 onError = { th ->
-                    modsUpdater = null
                     refreshMods()
                     modsUpdateOperation = ModsUpdateOperation.Error(th)
                     onStop()
@@ -546,14 +550,10 @@ private class ModsUpdaterViewModel(
         onStart()
     }
 
-    fun cancel() {
-        modsUpdater?.cancel()
-        modsUpdater = null
-        modsUpdateOperation = ModsUpdateOperation.None
-    }
-
     override fun onCleared() {
-        cancel()
+        cleared = true
+        waitingUserContinuation?.resumeWith(Result.failure(CancellationException()))
+        waitingUserContinuation = null
     }
 }
 
@@ -634,7 +634,6 @@ fun ModsManagerScreen(
         ModsUpdateOperation(
             operation = updaterViewModel.modsUpdateOperation,
             changeOperation = { updaterViewModel.modsUpdateOperation = it },
-            modsUpdater = updaterViewModel.modsUpdater,
             onUpdate = { mods ->
                 updaterViewModel.update(
                     mods = mods,
@@ -653,10 +652,6 @@ fun ModsManagerScreen(
                     }
                 )
             },
-            onCancel = {
-                updaterViewModel.cancel()
-                eventViewModel.sendKeepScreen(false)
-            }
         )
 
         ModsConfirmOperation(
@@ -727,6 +722,7 @@ fun ModsManagerScreen(
                                 hasModLoader = hasModLoader,
                                 onUpdateMods = {
                                     if (
+                                        !TaskSystem.toastIfConflictingFlow(context, TaskFlowType.MOD_UPDATE) &&
                                         updaterViewModel.modsUpdateOperation == ModsUpdateOperation.None &&
                                         viewModel.deleteAllOperation == DeleteAllOperation.None
                                     ) {

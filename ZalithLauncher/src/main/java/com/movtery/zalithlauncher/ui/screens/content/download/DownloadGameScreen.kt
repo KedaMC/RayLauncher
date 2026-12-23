@@ -37,13 +37,13 @@ import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.ViewModel
-import androidx.lifecycle.compose.collectAsStateWithLifecycle
-import androidx.lifecycle.viewModelScope
 import androidx.lifecycle.viewmodel.compose.viewModel
 import androidx.lifecycle.viewmodel.navigation3.rememberViewModelStoreNavEntryDecorator
 import androidx.navigation3.runtime.entryProvider
 import com.google.gson.JsonSyntaxException
 import com.movtery.zalithlauncher.R
+import com.movtery.zalithlauncher.coroutine.TaskFlowType
+import com.movtery.zalithlauncher.coroutine.TaskSystem
 import com.movtery.zalithlauncher.game.download.game.GameDownloadInfo
 import com.movtery.zalithlauncher.game.download.game.GameInstaller
 import com.movtery.zalithlauncher.game.download.game.optifine.CantFetchingOptiFineUrlException
@@ -67,21 +67,21 @@ import com.movtery.zalithlauncher.ui.screens.TitledNavKey
 import com.movtery.zalithlauncher.ui.screens.content.download.game.DownloadGameWithAddonScreen
 import com.movtery.zalithlauncher.ui.screens.content.download.game.SelectGameVersionHost
 import com.movtery.zalithlauncher.ui.screens.content.download.game.SelectGameVersionScreen
-import com.movtery.zalithlauncher.ui.screens.content.elements.TitleTaskFlowDialog
 import com.movtery.zalithlauncher.ui.screens.navigateTo
 import com.movtery.zalithlauncher.ui.screens.onBack
 import com.movtery.zalithlauncher.ui.screens.rememberTransitionSpec
 import com.movtery.zalithlauncher.utils.logging.Logger
 import com.movtery.zalithlauncher.utils.network.isUsingMobileData
+import com.movtery.zalithlauncher.utils.toastIfConflictingFlow
 import com.movtery.zalithlauncher.viewmodel.EventViewModel
 import com.movtery.zalithlauncher.viewmodel.sendKeepScreen
 import io.ktor.client.plugins.HttpRequestTimeoutException
-import kotlinx.serialization.SerializationException
 import java.net.ConnectException
 import java.net.SocketTimeoutException
 import java.net.UnknownHostException
 import java.nio.channels.UnresolvedAddressException
 import java.util.concurrent.TimeoutException
+import kotlinx.serialization.SerializationException
 
 /** 游戏安装状态操作 */
 private sealed interface GameInstallOperation {
@@ -108,11 +108,6 @@ private class GameDownloadViewModel: ViewModel() {
     var installOperation by mutableStateOf<GameInstallOperation>(GameInstallOperation.None)
 
     /**
-     * 游戏安装器
-     */
-    var installer by mutableStateOf<GameInstaller?>(null)
-
-    /**
      * 刷新游戏下载页面内的版本名称检查
      */
     private fun refreshVersionNameCheck() {
@@ -125,18 +120,17 @@ private class GameDownloadViewModel: ViewModel() {
         onStart: () -> Unit = {},
         onStop: () -> Unit = {},
     ) {
+        if (TaskSystem.toastIfConflictingFlow(context, TaskFlowType.GAME_INSTALL)) return
         installOperation = GameInstallOperation.Install
-        installer = GameInstaller(context, info, viewModelScope).also {
+        GameInstaller(context, info, TaskSystem.applicationScope).also {
             it.installGame(
                 onInstalled = { version ->
-                    installer = null
                     VersionsManager.refresh("[DownloadGame] GameInstaller.onInstalled", version)
                     installOperation = GameInstallOperation.Success
                     refreshVersionNameCheck()
                     onStop()
                 },
                 onError = { th ->
-                    installer = null
                     installOperation = GameInstallOperation.Error(th)
                     refreshVersionNameCheck()
                     onStop()
@@ -148,21 +142,15 @@ private class GameDownloadViewModel: ViewModel() {
                     //保险起见，再次刷新版本名称错误检查
                     refreshVersionNameCheck()
                     onStop()
+                },
+                onCancel = {
+                    installOperation = GameInstallOperation.None
+                    refreshVersionNameCheck()
+                    onStop()
                 }
             )
         }
         onStart()
-    }
-
-    fun cancel() {
-        installer?.cancelInstall()
-        installer = null
-        installOperation = GameInstallOperation.None
-        refreshVersionNameCheck()
-    }
-
-    override fun onCleared() {
-        cancel()
     }
 }
 
@@ -224,13 +212,8 @@ fun DownloadGameScreen(
     GameInstallOperation(
         gameInstallOperation = viewModel.installOperation,
         updateOperation = { viewModel.installOperation = it },
-        installer = viewModel.installer,
         onInstall = install,
-        onIgnoreRenderer = { info -> startInstall(context, info) },
-        onCancel = {
-            viewModel.cancel()
-            eventViewModel.sendKeepScreen(false)
-        }
+        onIgnoreRenderer = { info -> startInstall(context, info) }
     )
 
     if (backStack.isNotEmpty()) {
@@ -273,6 +256,7 @@ fun DownloadGameScreen(
                         key = key,
                         refreshErrorCheck = viewModel.versionNameErrorCheck
                     ) { info ->
+                        if (TaskSystem.toastIfConflictingFlow(context, TaskFlowType.GAME_INSTALL)) return@DownloadGameWithAddonScreen
                         if (viewModel.installOperation !is GameInstallOperation.None) {
                             //不是待安装状态，拒绝此次安装
                             return@DownloadGameWithAddonScreen
@@ -295,10 +279,8 @@ fun DownloadGameScreen(
 private fun GameInstallOperation(
     gameInstallOperation: GameInstallOperation,
     updateOperation: (GameInstallOperation) -> Unit = {},
-    installer: GameInstaller?,
     onInstall: (GameDownloadInfo) -> Unit,
-    onIgnoreRenderer: (GameDownloadInfo) -> Unit,
-    onCancel: () -> Unit
+    onIgnoreRenderer: (GameDownloadInfo) -> Unit
 ) {
     when (gameInstallOperation) {
         is GameInstallOperation.None -> {}
@@ -348,24 +330,7 @@ private fun GameInstallOperation(
                 }
             )
         }
-        is GameInstallOperation.Install -> {
-            if (installer != null) {
-                val installGame = installer.tasksFlow.collectAsStateWithLifecycle()
-                val installLog = installer.logOutput.collectAsStateWithLifecycle()
-                if (installGame.value.isNotEmpty()) {
-                    //安装游戏流程对话框
-                    TitleTaskFlowDialog(
-                        title = stringResource(R.string.download_game_install_title),
-                        tasks = installGame.value,
-                        onCancel = {
-                            onCancel()
-                            updateOperation(GameInstallOperation.None)
-                        },
-                        logOutput = installLog.value
-                    )
-                }
-            }
-        }
+        is GameInstallOperation.Install -> {}
         is GameInstallOperation.Error -> {
             val th = gameInstallOperation.th
             Logger.error("InstallGame", "Failed to download the game!", th)

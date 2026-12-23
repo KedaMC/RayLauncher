@@ -85,12 +85,12 @@ import com.movtery.zalithlauncher.ui.theme.onCardColor
 import com.movtery.zalithlauncher.ui.theme.onItemColor
 import com.movtery.zalithlauncher.utils.logging.Logger
 import io.ktor.client.plugins.HttpRequestTimeoutException
-import kotlinx.serialization.SerializationException
 import java.net.ConnectException
 import java.net.SocketTimeoutException
 import java.net.UnknownHostException
 import java.nio.channels.UnresolvedAddressException
 import java.util.concurrent.TimeoutException
+import kotlinx.serialization.SerializationException
 
 sealed interface ModsOperation {
     data object None : ModsOperation
@@ -150,9 +150,7 @@ fun ModsOperation(
 fun ModsUpdateOperation(
     operation: ModsUpdateOperation,
     changeOperation: (ModsUpdateOperation) -> Unit,
-    modsUpdater: ModUpdater?,
     onUpdate: (List<RemoteMod>) -> Unit,
-    onCancel: () -> Unit
 ) {
     when (operation) {
         is ModsUpdateOperation.None -> {}
@@ -174,22 +172,7 @@ fun ModsUpdateOperation(
                 }
             )
         }
-        is ModsUpdateOperation.Update -> {
-            if (modsUpdater != null) {
-                val tasks = modsUpdater.tasksFlow.collectAsStateWithLifecycle()
-                if (tasks.value.isNotEmpty()) {
-                    //更新模组流程对话框
-                    TitleTaskFlowDialog(
-                        title = stringResource(R.string.mods_update),
-                        tasks = tasks.value,
-                        onCancel = {
-                            onCancel()
-                            changeOperation(ModsUpdateOperation.None)
-                        }
-                    )
-                }
-            }
-        }
+        is ModsUpdateOperation.Update -> {}
         is ModsUpdateOperation.Error -> {
             val th = operation.th
             Logger.error("UpdateMods", "Failed to update the mods", th)

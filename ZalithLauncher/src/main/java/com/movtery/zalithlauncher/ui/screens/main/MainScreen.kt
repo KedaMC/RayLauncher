@@ -93,6 +93,8 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.navigation3.runtime.entryProvider
 import com.movtery.zalithlauncher.BuildKeys
 import com.movtery.zalithlauncher.R
+import com.movtery.zalithlauncher.coroutine.RegisteredTaskFlow
+import com.movtery.zalithlauncher.coroutine.TaskStage
 import com.movtery.zalithlauncher.coroutine.TaskSystem
 import com.movtery.zalithlauncher.game.version.installed.DownloadTargetVersion
 import com.movtery.zalithlauncher.game.version.installed.Version
@@ -151,9 +153,9 @@ import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.collectLatest
 
 private const val NAV_AUTO_HIDE_MS = 3000L
-
 /** Height of the top bar (back button, title, the three navigation buttons, task menu button) */
 val MainTopBarHeight = 40.dp
+import kotlinx.coroutines.flow.combine
 
 @Composable
 fun MainScreen(
@@ -163,11 +165,12 @@ fun MainScreen(
     modifyVersionViewModel: ModifyVersionViewModel,
     submitError: (ErrorViewModel.ThrowableMessage) -> Unit
 ) {
-    //监控当前是否有任务正在进行
+    //监控当前是否有任务或任务流正在进行
     var taskRunning by remember { mutableStateOf(true) }
     LaunchedEffect(Unit) {
-        TaskSystem.tasksFlow.collect { tasks ->
-            val noTasks = tasks.isEmpty()
+        combine(TaskSystem.tasksFlow, TaskSystem.taskFlowsFlow) { tasks, flows ->
+            tasks.isEmpty() && flows.isEmpty()
+        }.collect { noTasks ->
             eventViewModel.sendKeepScreen(!noTasks)
             taskRunning = noTasks
         }
@@ -753,7 +756,8 @@ private fun TaskMenu(
     changeExpandedState: () -> Unit = {}
 ) {
     val tasks by TaskSystem.tasksFlow.collectAsStateWithLifecycle()
-    val show = isExpanded && tasks.isNotEmpty()
+    val taskFlows by TaskSystem.taskFlowsFlow.collectAsStateWithLifecycle()
+    val show = isExpanded && (tasks.isNotEmpty() || taskFlows.isNotEmpty())
 
     val isRtl = LocalLayoutDirection.current == LayoutDirection.Rtl
     AnimatedVisibility(
@@ -831,8 +835,69 @@ private fun TaskMenu(
                             TaskSystem.cancelTask(task.id)
                         }
                     }
+
+                    items(taskFlows, key = { "task_flow_" + it.id }) { registeredFlow ->
+                        TaskFlowItem(
+                            modifier = Modifier
+                                .fillMaxWidth()
+                                .padding(vertical = 6.dp),
+                            registeredFlow = registeredFlow,
+                        )
+                    }
                 }
             }
+        }
+    }
+}
+
+@Composable
+private fun TaskFlowItem(
+    registeredFlow: RegisteredTaskFlow,
+    modifier: Modifier = Modifier,
+    shape: Shape = MaterialTheme.shapes.large,
+    color: Color = cardColor(false),
+    contentColor: Color = onCardColor()
+) {
+    val tasks by registeredFlow.tasksFlow.collectAsStateWithLifecycle()
+    val taskStages = tasks.map { titledTask ->
+        titledTask.task.stage.collectAsStateWithLifecycle()
+    }
+    val runningTask = tasks.zip(taskStages).firstOrNull { it.second.value == TaskStage.RUNNING }?.first
+
+    Surface(
+        modifier = modifier,
+        shape = shape,
+        color = color,
+        contentColor = contentColor,
+        onClick = {
+            TaskSystem.setFlowHidden(registeredFlow.id, false)
+        }
+    ) {
+        Row(
+            modifier = Modifier.padding(all = 8.dp),
+            horizontalArrangement = Arrangement.spacedBy(8.dp),
+            verticalAlignment = Alignment.CenterVertically
+        ) {
+            Column(
+                modifier = Modifier.weight(1f),
+                verticalArrangement = Arrangement.spacedBy(4.dp)
+            ) {
+                AndroidStringText(
+                    text = registeredFlow.title,
+                    style = MaterialTheme.typography.labelLarge
+                )
+                runningTask?.let { titledTask ->
+                    AndroidStringText(
+                        text = titledTask.title,
+                        style = MaterialTheme.typography.labelMedium
+                    )
+                }
+            }
+
+            Icon(
+                painter = painterResource(R.drawable.ic_arrow_right_rounded),
+                contentDescription = null,
+            )
         }
     }
 }

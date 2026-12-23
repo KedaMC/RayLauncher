@@ -64,6 +64,9 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewModelScope
 import androidx.lifecycle.viewmodel.compose.viewModel
 import com.movtery.zalithlauncher.R
+import com.movtery.zalithlauncher.context.GlobalContext
+import com.movtery.zalithlauncher.coroutine.TaskFlowType
+import com.movtery.zalithlauncher.coroutine.TaskSystem
 import com.movtery.zalithlauncher.game.path.GamePathManager
 import com.movtery.zalithlauncher.path.PathManager
 import com.movtery.zalithlauncher.game.version.installed.Version
@@ -97,10 +100,12 @@ import com.movtery.zalithlauncher.ui.theme.cardColor
 import com.movtery.zalithlauncher.ui.components.liquidGlassBackdrop
 import com.movtery.zalithlauncher.utils.canHandlePermission
 import com.movtery.zalithlauncher.utils.checkStoragePermissions
+import com.movtery.zalithlauncher.utils.toastIfConflictingFlow
 import com.movtery.zalithlauncher.viewmodel.ErrorViewModel
 import com.movtery.zalithlauncher.viewmodel.EventViewModel
 import com.movtery.zalithlauncher.viewmodel.ScreenBackStackViewModel
 import com.movtery.zalithlauncher.viewmodel.sendKeepScreen
+import kotlin.math.roundToInt
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.launch
@@ -156,41 +161,33 @@ private class VersionsScreenViewModel : ViewModel() {
     /** 清理游戏文件操作 */
     var cleanupOperation by mutableStateOf<CleanupOperation>(CleanupOperation.None)
 
-    /** 游戏无用资源清理者 */
-    var cleaner by mutableStateOf<GameAssetCleaner?>(null)
-
     fun cleanUnusedFiles(
         onStart: () -> Unit = {},
         onStop: () -> Unit = {}
     ) {
-        cleaner = GameAssetCleaner(
-            scope = viewModelScope
+        if (TaskSystem.toastIfConflictingFlow(GlobalContext, TaskFlowType.ASSET_CLEANUP)) return
+        GameAssetCleaner(
+            scope = TaskSystem.applicationScope
         ).also {
             cleanupOperation = CleanupOperation.Clean
             it.start(
                 onEnd = { count, size ->
-                    cleaner = null
                     cleanupOperation = CleanupOperation.Success(count, size)
                     onStop()
                 },
                 onThrowable = { th ->
-                    cleaner = null
                     cleanupOperation = CleanupOperation.Error(th)
                     onStop()
+                },
+                onCancelled = {
+                    cleanupOperation = CleanupOperation.None
                 }
             )
         }
         onStart()
     }
 
-    fun cancelCleaner() {
-        cleaner?.cancel()
-        cleaner = null
-        cleanupOperation = CleanupOperation.None
-    }
-
     override fun onCleared() {
-        cancelCleaner()
         currentJob?.cancel()
     }
 }
@@ -272,7 +269,9 @@ fun VersionsManageScreen(
                     }
                 },
                 onCleanupGameFiles = {
-                    if (viewModel.cleanupOperation == CleanupOperation.None) {
+                    if (!TaskSystem.toastIfConflictingFlow(GlobalContext, TaskFlowType.ASSET_CLEANUP) &&
+                        viewModel.cleanupOperation == CleanupOperation.None
+                    ) {
                         viewModel.cleanupOperation = CleanupOperation.Tip
                     }
                 },
@@ -321,7 +320,6 @@ fun VersionsManageScreen(
             CleanupOperation(
                 operation = viewModel.cleanupOperation,
                 changeOperation = { viewModel.cleanupOperation = it },
-                cleaner = viewModel.cleaner,
                 onClean = {
                     viewModel.cleanUnusedFiles(
                         onStart = {
@@ -331,10 +329,6 @@ fun VersionsManageScreen(
                             eventViewModel.sendKeepScreen(false)
                         }
                     )
-                },
-                onCancel = {
-                    viewModel.cancelCleaner()
-                    eventViewModel.sendKeepScreen(false)
                 },
                 submitError = submitError
             )
