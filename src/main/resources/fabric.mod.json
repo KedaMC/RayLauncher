@@ -1,0 +1,15 @@
+{
+  "schemaVersion": 1,
+  "id": "rayalign",
+  "version": "${version}",
+  "name": "RayAlign",
+  "description": "Fixes lines stretching into the sky on Mali GPUs. Idea from artdeell/Aligner (MIT).",
+  "license": "GPL-3.0-or-later",
+  "environment": "client",
+  "mixins": ["rayalign.mixins.json"],
+  "depends": {
+    "fabricloader": ">=0.17.0",
+    "minecraft": ">=1.21.11 <=26.1.2",
+    "java": ">=21"
+  }
+}
