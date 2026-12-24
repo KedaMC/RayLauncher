@@ -229,33 +229,15 @@ fun getDisplayFriendlyRes(displaySideRes: Int, scaling: Float): Int {
 }
 
 fun isAdrenoGPU(): Boolean {
-    val (vendor, renderer) = queryGpu() ?: return false
-    val isAdreno = vendor.equals("Qualcomm", ignoreCase = true) &&
-            renderer.contains("adreno", ignoreCase = true)
-    Logger.debug(TAG, "Running on Adreno GPU: $isAdreno")
-    return isAdreno
-}
-
-fun isMaliGPU(): Boolean {
-    val (_, renderer) = queryGpu() ?: return false
-    //Immortalis is the name of the high end Mali GPUs
-    val isMali = renderer.contains("mali", ignoreCase = true) ||
-            renderer.contains("immortalis", ignoreCase = true)
-    Logger.debug(TAG, "Running on Mali GPU: $isMali")
-    return isMali
-}
-
-/** GL vendor and renderer of the system driver, null if they cannot be queried */
-private fun queryGpu(): Pair<String, String>? {
     val eglDisplay = EGL14.eglGetDisplay(EGL14.EGL_DEFAULT_DISPLAY)
     if (eglDisplay == EGL14.EGL_NO_DISPLAY) {
         Logger.error(TAG, "Failed to get EGL display")
-        return null
+        return false
     }
 
     if (!EGL14.eglInitialize(eglDisplay, null, 0, null, 0)) {
         Logger.error(TAG, "Failed to initialize EGL")
-        return null
+        return false
     }
 
     val eglAttributes = intArrayOf(
@@ -278,7 +260,7 @@ private fun queryGpu(): Pair<String, String>? {
     ) {
         EGL14.eglTerminate(eglDisplay)
         Logger.error(TAG, "Failed to choose an EGL config")
-        return null
+        return false
     }
 
     val contextAttributes = intArrayOf(
@@ -296,7 +278,7 @@ private fun queryGpu(): Pair<String, String>? {
     if (context == EGL14.EGL_NO_CONTEXT) {
         EGL14.eglTerminate(eglDisplay)
         Logger.error(TAG, "Failed to create EGL context")
-        return null
+        return false
     }
 
     if (!EGL14.eglMakeCurrent(
@@ -309,11 +291,15 @@ private fun queryGpu(): Pair<String, String>? {
         EGL14.eglDestroyContext(eglDisplay, context)
         EGL14.eglTerminate(eglDisplay)
         Logger.error(TAG, "Failed to make EGL context current")
-        return null
+        return false
     }
 
     val vendor = GLES20.glGetString(GLES20.GL_VENDOR)
     val renderer = GLES20.glGetString(GLES20.GL_RENDERER)
+    val isAdreno = vendor != null && renderer != null &&
+            vendor.equals("Qualcomm", ignoreCase = true) &&
+            renderer.contains("adreno", ignoreCase = true)
+
     // Cleanup
     EGL14.eglMakeCurrent(
         eglDisplay,
@@ -324,7 +310,8 @@ private fun queryGpu(): Pair<String, String>? {
     EGL14.eglDestroyContext(eglDisplay, context)
     EGL14.eglTerminate(eglDisplay)
 
-    return if (vendor != null && renderer != null) vendor to renderer else null
+    Logger.debug(TAG, "Running on Adreno GPU: $isAdreno")
+    return isAdreno
 }
 
 fun killProgress() {
