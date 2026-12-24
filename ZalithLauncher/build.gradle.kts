@@ -158,29 +158,8 @@ android {
     }
 }
 
-//Ray: the alignment Java agent is shipped as an asset, it is only a few KB
-val alignAgent: Configuration by configurations.creating
-
-abstract class AlignAgentAssetsTask : DefaultTask() {
-    @get:InputFiles
-    abstract val agentJar: ConfigurableFileCollection
-
-    @get:OutputDirectory
-    abstract val outputDir: DirectoryProperty
-
-    @TaskAction
-    fun copy() {
-        agentJar.singleFile.copyTo(outputDir.file("components/ray-align.jar").get().asFile, overwrite = true)
-    }
-}
-
-val alignAgentAssets = tasks.register<AlignAgentAssetsTask>("alignAgentAssets") {
-    agentJar.from(alignAgent)
-}
-
 androidComponents {
     onVariants { variant ->
-        variant.sources.assets?.addGeneratedSourceDirectory(alignAgentAssets, AlignAgentAssetsTask::outputDir)
         variant.outputs.forEach { output ->
             if (output is VariantOutputImpl) {
                 (output.getFilter(ABI)?.identifier ?: "all").let { abi ->
@@ -262,7 +241,6 @@ dependencies {
     implementation(project(":ColorPicker"))
     implementation(project(":CardGrid"))
     implementation(project(":InputMap"))
-    alignAgent(project(path = ":AlignAgent", configuration = "runtimeElements"))
     //Utils
     implementation(libs.bytehook)
     implementation(libs.gson)
