@@ -485,7 +485,9 @@ private fun setRendererEnv(
     val rendererId = renderer.getRendererId()
 
     // SDL 环境变量
-    envMap["SDL_OPENGL_LIBRARY"] = rendererId
+    // LTW must be handed to SDL as a real library, its desktop profile has no system fallback
+    envMap["SDL_OPENGL_LIBRARY"] =
+        if (rendererId == "opengles3_ltw") renderer.getRendererLibrary() else rendererId
 
     if (rendererId.startsWith("opengles2")) {
         envMap["LIBGL_ES"] = "2"
