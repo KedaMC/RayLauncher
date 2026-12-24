@@ -182,6 +182,8 @@ static bool isMobileGluesEgl(void) {
 static bool sdlGlesCompatEnabled(void) {
     const char *renderer = getenv("POJAV_RENDERER");
     if (renderer == NULL) return isMobileGluesEgl();
+    // LTW only creates desktop core contexts
+    if (strcmp(renderer, "opengles3_ltw") == 0) return false;
     if (strstr(renderer, "desktopgl") != NULL) return false;
     if (strncmp(renderer, "gallium_", 8) == 0) return false; // OSMesa 系
     if (strcmp(renderer, "custom_gallium") == 0 || strcmp(renderer, "vulkan_zink") == 0) return false;
