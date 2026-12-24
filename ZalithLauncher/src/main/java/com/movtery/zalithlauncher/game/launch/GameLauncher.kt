@@ -56,6 +56,8 @@ import com.movtery.zalithlauncher.game.support.touch_controller.ControllerProxy
 import com.movtery.zalithlauncher.game.version.installed.GraphicsApi
 import com.movtery.zalithlauncher.game.version.installed.Version
 import com.movtery.zalithlauncher.game.version.installed.VersionInfoParser
+import com.movtery.zalithlauncher.game.version.installed.utils.isBiggerOrEqualVer
+import com.movtery.zalithlauncher.game.version.installed.utils.isLowerOrEqualVer
 import com.movtery.zalithlauncher.game.version.installed.utils.isLowerVer
 import com.movtery.zalithlauncher.game.versioninfo.models.GameManifest
 import com.movtery.zalithlauncher.path.LibPath
@@ -65,6 +67,7 @@ import com.movtery.zalithlauncher.utils.GSON
 import com.movtery.zalithlauncher.utils.device.Architecture
 import com.movtery.zalithlauncher.utils.file.child
 import com.movtery.zalithlauncher.utils.file.ensureDirectorySilently
+import com.movtery.zalithlauncher.utils.isMaliGPU
 import com.movtery.zalithlauncher.utils.logging.Logger
 import com.movtery.zalithlauncher.utils.string.isEqualTo
 import kotlinx.coroutines.Dispatchers
@@ -300,9 +303,11 @@ class GameLauncher(
             gameManifest = gameManifest,
             lwjglVersion = lwjglVersion,
             runtime = runtime,
-            alignAgentJar = File(PathManager.DIR_COMPONENTS, "ray-align.jar").also { jar ->
-                activity.copyAssetFile("components/ray-align.jar", jar, overwrite = true)
-            },
+            alignAgentJar = if (needsVertexAlign()) {
+                File(PathManager.DIR_COMPONENTS, "ray-align.jar").also { jar ->
+                    activity.copyAssetFile("components/ray-align.jar", jar, overwrite = true)
+                }
+            } else null,
             readAssetsFile = { path -> activity.readAssetFile(path) },
             getCacioJavaArgs = { isJava8 ->
                 getCacioJavaArgs(screenSize, isJava8)
@@ -318,6 +323,12 @@ class GameLauncher(
             userArgs = customArgs,
             screenSize = screenSize
         )
+    }
+
+    /** Lines stretch into the sky only on Mali GPUs, from 1.21.11 to 26.1.2 */
+    private fun needsVertexAlign(): Boolean {
+        val mcVersion = version.getVersionInfo()?.minecraftVersion ?: return false
+        return mcVersion.isBiggerOrEqualVer("1.21.11") && mcVersion.isLowerOrEqualVer("26.1.2") && isMaliGPU()
     }
 
     override fun getRuntimeLibraryPath(): String {
