@@ -33,7 +33,7 @@ data class RuntimeRelease(val version: String, val packages: Map<String, Runtime
  * When updating a runtime, update the commit, version, hashes and sizes together.
  */
 object RuntimeCatalog {
-    const val BASE_URL = "https://raw.githubusercontent.com/KedaMC/RayLauncher/a69842f817c096882f35b0a7bd06a88d099dbd18/runtimes"
+    const val BASE_URL = "https://raw.githubusercontent.com/KedaMC/RayLauncher/5e8766060cbd29edee619949bf284294c54b26c5/runtimes"
 
     val releases: Map<Jre, RuntimeRelease> = mapOf(
         Jre.JRE_8 to RuntimeRelease(
@@ -61,11 +61,11 @@ object RuntimeCatalog {
             )
         ),
         Jre.JRE_25 to RuntimeRelease(
-            "4",
+            "3",
             mapOf(
-                "bin-arm.tar.xz" to RuntimePackage("39ed7b05d473de95f9a7900c0a67cf78966b4c3d", 3566060L),
-                "bin-arm64.tar.xz" to RuntimePackage("c41dd5cb8ca8278383b3bd2dbfd2612b6fb3bf29", 5687504L),
-                "universal.tar.xz" to RuntimePackage("081174b4941a6c5088af301d148cad4b009601aa", 23544992L)
+                "bin-arm.tar.xz" to RuntimePackage("22bf20147499340adb4e6db9afcf2c009813c977", 4216848L),
+                "bin-arm64.tar.xz" to RuntimePackage("d69fde3b9dc4047adb07affb599dc1d3002d4631", 5449904L),
+                "universal.tar.xz" to RuntimePackage("df246af318cd420cd666441da37ce7890ea04fce", 32913776L)
             )
         )
     )
