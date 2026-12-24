@@ -21,6 +21,10 @@ package com.movtery.zalithlauncher.ui.screens.content.settings
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import android.Manifest
 import androidx.activity.result.contract.ActivityResultContracts
+import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.runtime.DisposableEffect
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.LifecycleEventObserver
@@ -70,11 +74,13 @@ import com.movtery.zalithlauncher.ui.screens.TitledNavKey
 import com.movtery.zalithlauncher.ui.screens.content.settings.layouts.CardPosition
 import com.movtery.zalithlauncher.ui.screens.content.settings.layouts.IntSliderSettingsCard
 import com.movtery.zalithlauncher.ui.screens.content.settings.layouts.SettingsCard
-import com.movtery.zalithlauncher.ui.screens.content.settings.layouts.SettingsCardColumn
 import com.movtery.zalithlauncher.ui.screens.content.settings.layouts.SwitchSettingsCard
 import com.movtery.zalithlauncher.utils.string.getMessageOrToString
 import com.movtery.zalithlauncher.viewmodel.ErrorViewModel
 import kotlinx.coroutines.Dispatchers
+
+/** Gap between two card groups, on top of the 2dp the list already puts between any two cards. */
+private val GroupGap = 8.dp
 
 /** Settings of the features added by RayLauncher */
 @Composable
@@ -88,8 +94,25 @@ fun RaySettingsScreen(
         Triple(key, mainScreenKey, false),
         Triple(NormalNavKey.Settings.Ray, settingsScreenKey, false)
     ) { isVisible ->
+        //Every card is a glass surface: each card is its own lazy item, so only the cards near the
+        //viewport are composed and blurred while scrolling.
         val listState = rememberLazyListState()
-        val glassOn = AllSettings.launcherLiquidGlass.state
+
+        //Built outside the list so pickers and observers stay alive while their cards are off screen
+        val groups = listOf(
+            rememberShizukuCards(),
+            performanceCards(),
+            //Liquid Glass switch and its tuning sliders live in one group; the sliders stay visible but
+            //greyed out while the effect is off
+            glassTuningCards(glassOn = AllSettings.launcherLiquidGlass.state),
+            rememberStartupAnimationCards(submitError),
+            //Decoration overlay (image/video from the gallery above the UI)
+            rememberOverlayCards(submitError),
+            //Spectrum visualizer cards
+            rememberVisualizerCards(),
+            //Music card
+            rememberMusicCards()
+        )
 
         GlassLazyColumn(
             modifier = Modifier
@@ -97,70 +120,24 @@ fun RaySettingsScreen(
                 .lazyScrollWithBar(listState),
             state = listState,
             isVisible = isVisible,
+            verticalArrangement = Arrangement.spacedBy(2.dp),
             contentPadding = PaddingValues(all = 12.dp)
         ) {
-            animatedItem { ctx ->
-                ShizukuSettings(
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .animated(ctx)
-                )
-            }
-
-            animatedItem { ctx ->
-                PerformanceSettings(
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .animated(ctx)
-                )
-            }
-
-            //Liquid Glass switch and its tuning sliders live in one group; the sliders stay visible but
-            //greyed out while the effect is off
-            animatedItem { ctx ->
-                GlassTuningSettings(
-                    glassOn = glassOn,
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .animated(ctx)
-                )
-            }
-
-            animatedItem { ctx ->
-                StartupAnimationSettings(
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .animated(ctx),
-                    submitError = submitError
-                )
-            }
-
-            //Decoration overlay (image/video from the gallery above the UI)
-            animatedItem { ctx ->
-                OverlaySettings(
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .animated(ctx),
-                    submitError = submitError
-                )
-            }
-
-            //Spectrum visualizer cards
-            animatedItem { ctx ->
-                VisualizerSettings(
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .animated(ctx)
-                )
-            }
-
-            //Music card
-            animatedItem { ctx ->
-                MusicSettings(
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .animated(ctx)
-                )
+            groups.forEachIndexed { group, cards ->
+                if (group > 0) {
+                    item(key = "gap_$group", contentType = "gap") { Spacer(modifier = Modifier.height(GroupGap)) }
+                }
+                cards.forEachIndexed { index, card ->
+                    animatedItem(key = "card_${group}_$index", delay = group * 50) { ctx ->
+                        Box(
+                            modifier = Modifier
+                                .fillMaxWidth()
+                                .animated(ctx)
+                        ) {
+                            card()
+                        }
+                    }
+                }
             }
         }
     }
@@ -168,97 +145,116 @@ fun RaySettingsScreen(
 
 /** Liquid Glass switch plus its manual tuning: one global value per slider, applied to every glass surface */
 @Composable
-private fun GlassTuningSettings(
-    glassOn: Boolean,
-    modifier: Modifier = Modifier
-) {
-    SettingsCardColumn(modifier = modifier) {
-        SwitchSettingsCard(
-            modifier = Modifier.fillMaxWidth(),
-            position = CardPosition.Top,
-            unit = AllSettings.launcherLiquidGlass,
-            title = stringResource(R.string.settings_launcher_liquid_glass_title),
-            summary = stringResource(R.string.settings_launcher_liquid_glass_summary)
-        )
-        GlassSlider(
-            unit = AllSettings.glassTintAlpha,
-            title = R.string.settings_ray_glass_tint_title,
-            summary = R.string.settings_ray_glass_tint_summary,
-            enabled = glassOn,
-            suffix = "%"
-        )
-        GlassSlider(
-            unit = AllSettings.glassBlurScale,
-            title = R.string.settings_ray_glass_blur_title,
-            summary = R.string.settings_ray_glass_blur_summary,
-            enabled = glassOn,
-            suffix = "%"
-        )
-        GlassSlider(
-            unit = AllSettings.glassRefractionHeight,
-            title = R.string.settings_ray_glass_refraction_height_title,
-            summary = R.string.settings_ray_glass_refraction_height_summary,
-            enabled = glassOn
-        )
-        GlassSlider(
-            unit = AllSettings.glassRefractionAmount,
-            title = R.string.settings_ray_glass_refraction_amount_title,
-            summary = R.string.settings_ray_glass_refraction_amount_summary,
-            enabled = glassOn
-        )
-        GlassSlider(
-            unit = AllSettings.glassChromaticAberration,
-            title = R.string.settings_ray_glass_chromatic_title,
-            summary = R.string.settings_ray_glass_chromatic_summary,
-            enabled = glassOn,
-            suffix = "%"
-        )
-        GlassSlider(
-            unit = AllSettings.glassBrightness,
-            title = R.string.settings_ray_glass_brightness_title,
-            summary = R.string.settings_ray_glass_brightness_summary,
-            enabled = glassOn,
-            suffix = "%"
-        )
-        GlassSlider(
-            unit = AllSettings.glassSaturation,
-            title = R.string.settings_ray_glass_saturation_title,
-            summary = R.string.settings_ray_glass_saturation_summary,
-            enabled = glassOn,
-            suffix = "%"
-        )
-        GlassSlider(
-            unit = AllSettings.glassSpecularAlpha,
-            title = R.string.settings_ray_glass_specular_alpha_title,
-            summary = R.string.settings_ray_glass_specular_alpha_summary,
-            enabled = glassOn,
-            suffix = "%"
-        )
-        GlassSlider(
-            unit = AllSettings.glassSpecularWidth,
-            title = R.string.settings_ray_glass_specular_width_title,
-            summary = R.string.settings_ray_glass_specular_width_summary,
-            enabled = glassOn
-        )
-        SettingsCard(
-            modifier = Modifier.fillMaxWidth(),
-            position = CardPosition.Bottom,
-            title = stringResource(R.string.settings_ray_glass_reset),
-            summary = stringResource(R.string.settings_ray_glass_reset_summary),
-            enabled = glassOn,
-            onClick = {
-                AllSettings.glassTintAlpha.reset()
-                AllSettings.glassBlurScale.reset()
-                AllSettings.glassRefractionHeight.reset()
-                AllSettings.glassRefractionAmount.reset()
-                AllSettings.glassChromaticAberration.reset()
-                AllSettings.glassBrightness.reset()
-                AllSettings.glassSaturation.reset()
-                AllSettings.glassSpecularAlpha.reset()
-                AllSettings.glassSpecularWidth.reset()
-            }
-        )
-    }
+private fun glassTuningCards(glassOn: Boolean): List<@Composable () -> Unit> {
+    return listOf<@Composable () -> Unit>(
+        {
+            SwitchSettingsCard(
+                modifier = Modifier.fillMaxWidth(),
+                position = CardPosition.Top,
+                unit = AllSettings.launcherLiquidGlass,
+                title = stringResource(R.string.settings_launcher_liquid_glass_title),
+                summary = stringResource(R.string.settings_launcher_liquid_glass_summary)
+            )
+        },
+        {
+            GlassSlider(
+                unit = AllSettings.glassTintAlpha,
+                title = R.string.settings_ray_glass_tint_title,
+                summary = R.string.settings_ray_glass_tint_summary,
+                enabled = glassOn,
+                suffix = "%"
+            )
+        },
+        {
+            GlassSlider(
+                unit = AllSettings.glassBlurScale,
+                title = R.string.settings_ray_glass_blur_title,
+                summary = R.string.settings_ray_glass_blur_summary,
+                enabled = glassOn,
+                suffix = "%"
+            )
+        },
+        {
+            GlassSlider(
+                unit = AllSettings.glassRefractionHeight,
+                title = R.string.settings_ray_glass_refraction_height_title,
+                summary = R.string.settings_ray_glass_refraction_height_summary,
+                enabled = glassOn
+            )
+        },
+        {
+            GlassSlider(
+                unit = AllSettings.glassRefractionAmount,
+                title = R.string.settings_ray_glass_refraction_amount_title,
+                summary = R.string.settings_ray_glass_refraction_amount_summary,
+                enabled = glassOn
+            )
+        },
+        {
+            GlassSlider(
+                unit = AllSettings.glassChromaticAberration,
+                title = R.string.settings_ray_glass_chromatic_title,
+                summary = R.string.settings_ray_glass_chromatic_summary,
+                enabled = glassOn,
+                suffix = "%"
+            )
+        },
+        {
+            GlassSlider(
+                unit = AllSettings.glassBrightness,
+                title = R.string.settings_ray_glass_brightness_title,
+                summary = R.string.settings_ray_glass_brightness_summary,
+                enabled = glassOn,
+                suffix = "%"
+            )
+        },
+        {
+            GlassSlider(
+                unit = AllSettings.glassSaturation,
+                title = R.string.settings_ray_glass_saturation_title,
+                summary = R.string.settings_ray_glass_saturation_summary,
+                enabled = glassOn,
+                suffix = "%"
+            )
+        },
+        {
+            GlassSlider(
+                unit = AllSettings.glassSpecularAlpha,
+                title = R.string.settings_ray_glass_specular_alpha_title,
+                summary = R.string.settings_ray_glass_specular_alpha_summary,
+                enabled = glassOn,
+                suffix = "%"
+            )
+        },
+        {
+            GlassSlider(
+                unit = AllSettings.glassSpecularWidth,
+                title = R.string.settings_ray_glass_specular_width_title,
+                summary = R.string.settings_ray_glass_specular_width_summary,
+                enabled = glassOn
+            )
+        },
+        {
+            SettingsCard(
+                modifier = Modifier.fillMaxWidth(),
+                position = CardPosition.Bottom,
+                title = stringResource(R.string.settings_ray_glass_reset),
+                summary = stringResource(R.string.settings_ray_glass_reset_summary),
+                enabled = glassOn,
+                onClick = {
+                    AllSettings.glassTintAlpha.reset()
+                    AllSettings.glassBlurScale.reset()
+                    AllSettings.glassRefractionHeight.reset()
+                    AllSettings.glassRefractionAmount.reset()
+                    AllSettings.glassChromaticAberration.reset()
+                    AllSettings.glassBrightness.reset()
+                    AllSettings.glassSaturation.reset()
+                    AllSettings.glassSpecularAlpha.reset()
+                    AllSettings.glassSpecularWidth.reset()
+                }
+            )
+        }
+    )
 }
 
 @Composable
@@ -284,7 +280,7 @@ private fun GlassSlider(
 
 /** Shizuku permission, used by the FPS meter and the background music */
 @Composable
-private fun ShizukuSettings(modifier: Modifier = Modifier) {
+private fun rememberShizukuCards(): List<@Composable () -> Unit> {
     val context = LocalContext.current
     val lifecycleOwner = LocalLifecycleOwner.current
 
@@ -311,49 +307,54 @@ private fun ShizukuSettings(modifier: Modifier = Modifier) {
         }
     )
 
-    SettingsCardColumn(modifier = modifier) {
-        SettingsCard(
-            modifier = Modifier.fillMaxWidth(),
-            position = CardPosition.Single,
-            title = stringResource(R.string.settings_ray_shizuku_title),
-            summary = stringResource(R.string.settings_ray_shizuku_summary) + "\n" + status,
-            onClick = {
-                if (state == ShizukuState.PERMISSION_NEEDED) {
-                    ShizukuAccess.requestPermission(context)
-                } else {
-                    ShizukuAccess.openShizuku(context)
+    return listOf<@Composable () -> Unit>(
+        {
+            SettingsCard(
+                modifier = Modifier.fillMaxWidth(),
+                position = CardPosition.Single,
+                title = stringResource(R.string.settings_ray_shizuku_title),
+                summary = stringResource(R.string.settings_ray_shizuku_summary) + "\n" + status,
+                onClick = {
+                    if (state == ShizukuState.PERMISSION_NEEDED) {
+                        ShizukuAccess.requestPermission(context)
+                    } else {
+                        ShizukuAccess.openShizuku(context)
+                    }
                 }
-            }
-        )
-    }
+            )
+        }
+    )
 }
 
 /** Opt-in rendering and CPU tweaks, applied the next time the game starts */
 @Composable
-private fun PerformanceSettings(modifier: Modifier = Modifier) {
-    SettingsCardColumn(modifier = modifier) {
-        SwitchSettingsCard(
-            modifier = Modifier.fillMaxWidth(),
-            position = CardPosition.Top,
-            unit = AllSettings.alternateSurface,
-            title = stringResource(R.string.settings_ray_alternate_surface_title),
-            summary = stringResource(R.string.settings_ray_alternate_surface_summary)
-        )
-        SwitchSettingsCard(
-            modifier = Modifier.fillMaxWidth(),
-            position = CardPosition.Bottom,
-            unit = AllSettings.bigCoreAffinity,
-            title = stringResource(R.string.settings_ray_big_core_title),
-            summary = stringResource(R.string.settings_ray_big_core_summary)
-        )
-    }
+private fun performanceCards(): List<@Composable () -> Unit> {
+    return listOf<@Composable () -> Unit>(
+        {
+            SwitchSettingsCard(
+                modifier = Modifier.fillMaxWidth(),
+                position = CardPosition.Top,
+                unit = AllSettings.alternateSurface,
+                title = stringResource(R.string.settings_ray_alternate_surface_title),
+                summary = stringResource(R.string.settings_ray_alternate_surface_summary)
+            )
+        },
+        {
+            SwitchSettingsCard(
+                modifier = Modifier.fillMaxWidth(),
+                position = CardPosition.Bottom,
+                unit = AllSettings.bigCoreAffinity,
+                title = stringResource(R.string.settings_ray_big_core_title),
+                summary = stringResource(R.string.settings_ray_big_core_summary)
+            )
+        }
+    )
 }
 
 @Composable
-private fun OverlaySettings(
-    submitError: (ErrorViewModel.ThrowableMessage) -> Unit,
-    modifier: Modifier = Modifier
-) {
+private fun rememberOverlayCards(
+    submitError: (ErrorViewModel.ThrowableMessage) -> Unit
+): List<@Composable () -> Unit> {
     val context = LocalContext.current
     val cards by OverlayCardManager.cards.collectAsStateWithLifecycle()
 
@@ -388,52 +389,58 @@ private fun OverlaySettings(
         }
     }
 
-    SettingsCardColumn(modifier = modifier) {
-        SettingsCard(
-            modifier = Modifier.fillMaxWidth(),
-            position = CardPosition.Top,
-            title = stringResource(R.string.settings_launcher_overlay_import),
-            summary = stringResource(R.string.settings_launcher_overlay_import_summary),
-            onClick = { filePicker.launch(Unit) }
-        )
-
-        SettingsCard(
-            modifier = Modifier.fillMaxWidth(),
-            position = CardPosition.Bottom,
-            title = stringResource(R.string.settings_launcher_overlay_remove_all),
-            summary = if (cards.isEmpty()) stringResource(R.string.settings_launcher_overlay_none) else null,
-            enabled = cards.isNotEmpty(),
-            onClick = { OverlayCardManager.removeAll() }
-        )
-    }
+    return listOf<@Composable () -> Unit>(
+        {
+            SettingsCard(
+                modifier = Modifier.fillMaxWidth(),
+                position = CardPosition.Top,
+                title = stringResource(R.string.settings_launcher_overlay_import),
+                summary = stringResource(R.string.settings_launcher_overlay_import_summary),
+                onClick = { filePicker.launch(Unit) }
+            )
+        },
+        {
+            SettingsCard(
+                modifier = Modifier.fillMaxWidth(),
+                position = CardPosition.Bottom,
+                title = stringResource(R.string.settings_launcher_overlay_remove_all),
+                summary = if (cards.isEmpty()) stringResource(R.string.settings_launcher_overlay_none) else null,
+                enabled = cards.isNotEmpty(),
+                onClick = { OverlayCardManager.removeAll() }
+            )
+        }
+    )
 }
 
 @Composable
-private fun VisualizerSettings(modifier: Modifier = Modifier) {
+private fun rememberVisualizerCards(): List<@Composable () -> Unit> {
     val cardIds by VisualizerCardManager.cardIds.collectAsStateWithLifecycle()
 
-    SettingsCardColumn(modifier = modifier) {
-        SettingsCard(
-            modifier = Modifier.fillMaxWidth(),
-            position = CardPosition.Top,
-            title = stringResource(R.string.settings_ray_visualizer_add),
-            summary = stringResource(R.string.settings_ray_visualizer_add_summary),
-            onClick = { VisualizerCardManager.addCard() }
-        )
-
-        SettingsCard(
-            modifier = Modifier.fillMaxWidth(),
-            position = CardPosition.Bottom,
-            title = stringResource(R.string.settings_ray_visualizer_remove_all),
-            summary = stringResource(R.string.settings_ray_visualizer_count, cardIds.size),
-            enabled = cardIds.isNotEmpty(),
-            onClick = { VisualizerCardManager.removeAll() }
-        )
-    }
+    return listOf<@Composable () -> Unit>(
+        {
+            SettingsCard(
+                modifier = Modifier.fillMaxWidth(),
+                position = CardPosition.Top,
+                title = stringResource(R.string.settings_ray_visualizer_add),
+                summary = stringResource(R.string.settings_ray_visualizer_add_summary),
+                onClick = { VisualizerCardManager.addCard() }
+            )
+        },
+        {
+            SettingsCard(
+                modifier = Modifier.fillMaxWidth(),
+                position = CardPosition.Bottom,
+                title = stringResource(R.string.settings_ray_visualizer_remove_all),
+                summary = stringResource(R.string.settings_ray_visualizer_count, cardIds.size),
+                enabled = cardIds.isNotEmpty(),
+                onClick = { VisualizerCardManager.removeAll() }
+            )
+        }
+    )
 }
 
 @Composable
-private fun MusicSettings(modifier: Modifier = Modifier) {
+private fun rememberMusicCards(): List<@Composable () -> Unit> {
     val context = LocalContext.current
     val scope = rememberCoroutineScope()
     val lifecycleOwner = LocalLifecycleOwner.current
@@ -471,76 +478,88 @@ private fun MusicSettings(modifier: Modifier = Modifier) {
         MusicManager.refresh()
     }
 
-    SettingsCardColumn(modifier = modifier) {
-        SettingsCard(
-            modifier = Modifier.fillMaxWidth(),
-            position = CardPosition.Top,
-            title = stringResource(R.string.settings_launcher_music_add),
-            summary = stringResource(
-                if (hasCard) R.string.settings_launcher_music_added else R.string.settings_launcher_music_add_summary
-            ),
-            enabled = !hasCard,
-            onClick = { MusicCardManager.addCard() }
-        )
+    return buildList<@Composable () -> Unit> {
+        add {
+            SettingsCard(
+                modifier = Modifier.fillMaxWidth(),
+                position = CardPosition.Top,
+                title = stringResource(R.string.settings_launcher_music_add),
+                summary = stringResource(
+                    if (hasCard) R.string.settings_launcher_music_added else R.string.settings_launcher_music_add_summary
+                ),
+                enabled = !hasCard,
+                onClick = { MusicCardManager.addCard() }
+            )
+        }
 
-        EnumSettingsCard(
-            modifier = Modifier.fillMaxWidth(),
-            position = CardPosition.Middle,
-            unit = AllSettings.musicCardSource,
-            entries = MusicSourceType.entries,
-            title = stringResource(R.string.settings_launcher_music_source),
-            summary = stringResource(R.string.settings_launcher_music_source_summary),
-            getRadioText = { stringResource(it.textRes) },
-            getRadioEnable = { hasCard }
-        )
+        add {
+            EnumSettingsCard(
+                modifier = Modifier.fillMaxWidth(),
+                position = CardPosition.Middle,
+                unit = AllSettings.musicCardSource,
+                entries = MusicSourceType.entries,
+                title = stringResource(R.string.settings_launcher_music_source),
+                summary = stringResource(R.string.settings_launcher_music_source_summary),
+                getRadioText = { stringResource(it.textRes) },
+                getRadioEnable = { hasCard }
+            )
+        }
 
         when (source) {
             MusicSourceType.LOCAL -> {
-                SettingsCard(
-                    modifier = Modifier.fillMaxWidth(),
-                    position = CardPosition.Middle,
-                    title = stringResource(R.string.settings_launcher_music_import),
-                    summary = stringResource(R.string.settings_launcher_music_import_summary),
-                    enabled = hasCard,
-                    onClick = { audioPicker.launch(
-                        //Some file providers do not report FLAC as an audio type
-                        arrayOf("audio/*", "application/flac", "application/x-flac", "application/octet-stream")
-                    ) }
-                )
-                SettingsCard(
-                    modifier = Modifier.fillMaxWidth(),
-                    position = CardPosition.Middle,
-                    title = stringResource(R.string.settings_launcher_music_clear),
-                    summary = if (tracks.isEmpty()) {
-                        stringResource(R.string.settings_launcher_music_none)
-                    } else {
-                        stringResource(R.string.settings_launcher_music_count, tracks.size)
-                    },
-                    enabled = hasCard && tracks.isNotEmpty(),
-                    onClick = { LocalMusicLibrary.clear(context) }
-                )
+                add {
+                    SettingsCard(
+                        modifier = Modifier.fillMaxWidth(),
+                        position = CardPosition.Middle,
+                        title = stringResource(R.string.settings_launcher_music_import),
+                        summary = stringResource(R.string.settings_launcher_music_import_summary),
+                        enabled = hasCard,
+                        onClick = { audioPicker.launch(
+                            //Some file providers do not report FLAC as an audio type
+                            arrayOf("audio/*", "application/flac", "application/x-flac", "application/octet-stream")
+                        ) }
+                    )
+                }
+                add {
+                    SettingsCard(
+                        modifier = Modifier.fillMaxWidth(),
+                        position = CardPosition.Middle,
+                        title = stringResource(R.string.settings_launcher_music_clear),
+                        summary = if (tracks.isEmpty()) {
+                            stringResource(R.string.settings_launcher_music_none)
+                        } else {
+                            stringResource(R.string.settings_launcher_music_count, tracks.size)
+                        },
+                        enabled = hasCard && tracks.isNotEmpty(),
+                        onClick = { LocalMusicLibrary.clear(context) }
+                    )
+                }
             }
             MusicSourceType.BACKGROUND -> {
-                SettingsCard(
-                    modifier = Modifier.fillMaxWidth(),
-                    position = CardPosition.Middle,
-                    title = stringResource(R.string.settings_launcher_music_visualizer_permission),
-                    summary = stringResource(
-                        if (recordAudio) R.string.settings_launcher_music_visualizer_permission_granted
-                        else R.string.settings_launcher_music_visualizer_permission_summary
-                    ),
-                    enabled = hasCard && !recordAudio,
-                    onClick = { recordAudioLauncher.launch(Manifest.permission.RECORD_AUDIO) }
-                )
+                add {
+                    SettingsCard(
+                        modifier = Modifier.fillMaxWidth(),
+                        position = CardPosition.Middle,
+                        title = stringResource(R.string.settings_launcher_music_visualizer_permission),
+                        summary = stringResource(
+                            if (recordAudio) R.string.settings_launcher_music_visualizer_permission_granted
+                            else R.string.settings_launcher_music_visualizer_permission_summary
+                        ),
+                        enabled = hasCard && !recordAudio,
+                        onClick = { recordAudioLauncher.launch(Manifest.permission.RECORD_AUDIO) }
+                    )
+                }
             }
         }
 
-        SettingsCard(
-            modifier = Modifier.fillMaxWidth(),
-            position = CardPosition.Bottom,
-            title = stringResource(R.string.settings_launcher_music_remove),
-            enabled = hasCard,
-            onClick = { MusicCardManager.removeCard() }
-        )
+        add {
+            SettingsCard(
+                modifier = Modifier.fillMaxWidth(),
+                position = CardPosition.Bottom,
+                title = stringResource(R.string.settings_launcher_music_remove),
+                enabled = hasCard,
+                onClick = { MusicCardManager.removeCard() }
+            )
+        }
     }
 }

@@ -40,7 +40,6 @@ import com.movtery.zalithlauncher.ui.androidText
 import com.movtery.zalithlauncher.ui.screens.content.settings.layouts.CardPosition
 import com.movtery.zalithlauncher.ui.screens.content.settings.layouts.IntSliderSettingsCard
 import com.movtery.zalithlauncher.ui.screens.content.settings.layouts.SettingsCard
-import com.movtery.zalithlauncher.ui.screens.content.settings.layouts.SettingsCardColumn
 import com.movtery.zalithlauncher.ui.screens.content.settings.layouts.SwitchSettingsCard
 import com.movtery.zalithlauncher.utils.string.getMessageOrToString
 import com.movtery.zalithlauncher.viewmodel.ErrorViewModel
@@ -48,10 +47,9 @@ import kotlinx.coroutines.Dispatchers
 
 /** Startup animation video and the fade durations of the startup transition */
 @Composable
-internal fun StartupAnimationSettings(
-    submitError: (ErrorViewModel.ThrowableMessage) -> Unit,
-    modifier: Modifier = Modifier
-) {
+internal fun rememberStartupAnimationCards(
+    submitError: (ErrorViewModel.ThrowableMessage) -> Unit
+): List<@Composable () -> Unit> {
     val context = LocalContext.current
     val hasVideo = StartupAnimation.video != null
     //Everything below the switch is greyed out while the startup animation is off
@@ -89,58 +87,65 @@ internal fun StartupAnimationSettings(
         }
     }
 
-    SettingsCardColumn(modifier = modifier) {
-        SwitchSettingsCard(
-            modifier = Modifier.fillMaxWidth(),
-            position = CardPosition.Top,
-            unit = AllSettings.startupAnimationEnabled,
-            title = stringResource(R.string.settings_ray_startup_enable),
-            summary = stringResource(R.string.settings_ray_startup_enable_summary)
-        )
-
-        FadeDurationCard(
-            unit = AllSettings.startupFadeInDuration,
-            title = stringResource(R.string.settings_ray_startup_fade_in),
-            enabled = enabled
-        )
-
-        FadeDurationCard(
-            unit = AllSettings.startupFadeOutDuration,
-            title = stringResource(R.string.settings_ray_startup_fade_out),
-            enabled = enabled
-        )
-
-        SettingsCard(
-            modifier = Modifier.fillMaxWidth(),
-            position = CardPosition.Middle,
-            title = stringResource(R.string.settings_ray_startup_import),
-            summary = stringResource(
-                if (hasVideo) R.string.settings_ray_startup_imported
-                else R.string.settings_ray_startup_import_summary
-            ),
-            enabled = enabled,
-            onClick = { filePicker.launch(Unit) }
-        )
-
-        SettingsCard(
-            modifier = Modifier.fillMaxWidth(),
-            position = CardPosition.Middle,
-            title = stringResource(R.string.settings_ray_startup_edit),
-            summary = stringResource(R.string.settings_ray_startup_edit_summary),
-            enabled = enabled && hasVideo,
-            onClick = {
-                context.startActivity(Intent(context, StartupVideoEditorActivity::class.java))
-            }
-        )
-
-        SettingsCard(
-            modifier = Modifier.fillMaxWidth(),
-            position = CardPosition.Bottom,
-            title = stringResource(R.string.settings_ray_startup_remove),
-            enabled = enabled && hasVideo,
-            onClick = { StartupAnimation.remove() }
-        )
-    }
+    return listOf<@Composable () -> Unit>(
+        {
+            SwitchSettingsCard(
+                modifier = Modifier.fillMaxWidth(),
+                position = CardPosition.Top,
+                unit = AllSettings.startupAnimationEnabled,
+                title = stringResource(R.string.settings_ray_startup_enable),
+                summary = stringResource(R.string.settings_ray_startup_enable_summary)
+            )
+        },
+        {
+            FadeDurationCard(
+                unit = AllSettings.startupFadeInDuration,
+                title = stringResource(R.string.settings_ray_startup_fade_in),
+                enabled = enabled
+            )
+        },
+        {
+            FadeDurationCard(
+                unit = AllSettings.startupFadeOutDuration,
+                title = stringResource(R.string.settings_ray_startup_fade_out),
+                enabled = enabled
+            )
+        },
+        {
+            SettingsCard(
+                modifier = Modifier.fillMaxWidth(),
+                position = CardPosition.Middle,
+                title = stringResource(R.string.settings_ray_startup_import),
+                summary = stringResource(
+                    if (hasVideo) R.string.settings_ray_startup_imported
+                    else R.string.settings_ray_startup_import_summary
+                ),
+                enabled = enabled,
+                onClick = { filePicker.launch(Unit) }
+            )
+        },
+        {
+            SettingsCard(
+                modifier = Modifier.fillMaxWidth(),
+                position = CardPosition.Middle,
+                title = stringResource(R.string.settings_ray_startup_edit),
+                summary = stringResource(R.string.settings_ray_startup_edit_summary),
+                enabled = enabled && hasVideo,
+                onClick = {
+                    context.startActivity(Intent(context, StartupVideoEditorActivity::class.java))
+                }
+            )
+        },
+        {
+            SettingsCard(
+                modifier = Modifier.fillMaxWidth(),
+                position = CardPosition.Bottom,
+                title = stringResource(R.string.settings_ray_startup_remove),
+                enabled = enabled && hasVideo,
+                onClick = { StartupAnimation.remove() }
+            )
+        }
+    )
 }
 
 @Composable
