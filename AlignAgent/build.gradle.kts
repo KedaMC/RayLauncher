@@ -16,3 +16,7 @@ tasks.jar {
     isPreserveFileTimestamps = false
     isReproducibleFileOrder = true
 }
+
+tasks.compileJava {
+    options.compilerArgs.add("-g:none")
+}
