@@ -1,0 +1,7 @@
+{
+  "required": true,
+  "package": "com.ray.align",
+  "plugin": "com.ray.align.AlignPlugin",
+  "compatibilityLevel": "JAVA_21",
+  "client": ["VertexFormatBuilderMixin"]
+}
