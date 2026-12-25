@@ -42,8 +42,8 @@ import java.util.zip.ZipFile
 
 private const val TAG = "RemoteComponent"
 
-/** A downloadable native library archive */
-private data class NativePackage(val sha1: String, val size: Long)
+/** A downloadable native library archive. An install lacking the [requiredFile] hash is outdated */
+private data class NativePackage(val sha1: String, val size: Long, val requiredFile: String? = null)
 
 /**
  * Like the Java runtimes, these packages are not bundled in the APK: they are downloaded from the
@@ -52,7 +52,7 @@ private data class NativePackage(val sha1: String, val size: Long)
  * When updating a package, update the commit, hash and size together.
  */
 private const val NATIVE_LIBS_BASE_URL =
-    "https://raw.githubusercontent.com/KedaMC/RayLauncher/e031dccb855e9716393470f8444b1e6781bd5d08/native-libs"
+    "https://raw.githubusercontent.com/KedaMC/RayLauncher/298cfe2aa92ae443063aaaf650f99922cdcdca8d/native-libs"
 
 private val NATIVE_PACKAGES = mapOf(
     "lwjgl-3.3.3-natives-arm64-v8a.zip" to NativePackage("3214e75e7b2fa05aeb6ecad3d1b1feea7b92d0e5", 3929855L),
@@ -68,8 +68,8 @@ private val NATIVE_PACKAGES = mapOf(
     "caciocavallo.zip" to NativePackage("c9d592b14285f9e23a1559bccc6c3c5eed863f15", 161178L),
     "caciocavallo17.zip" to NativePackage("214cdb8a134502d8e4e0090e7fd9e0f16c8d8307", 165552L),
     "launcher-components.zip" to NativePackage("7a2487c9224f29166828f25128b06e96c05bf8bc", 825242L),
-    "lwjgl-3.3.3-jars.zip" to NativePackage("ee79b3ccaa10f59f1dbfb59139918bcb12a77c33", 3227071L),
-    "lwjgl-3.4.1-jars.zip" to NativePackage("ae7f4e3bc83bdf50ebefb4f3a48b90f571a6aa77", 4853894L),
+    "lwjgl-3.3.3-jars.zip" to NativePackage("395088f17de04717f7f984e274b03544734d389b", 3230796L, "79ace060f5bacd6c9090e007d811115996e6e61d"),
+    "lwjgl-3.4.1-jars.zip" to NativePackage("ca8d9cd4a3a77b1e1eb1a7676bcd501dcf94b1bf", 4859395L, "75480a38ec4dcdcba6e86acd734080692f525a39"),
     "lwjgl-3.3.3-vulkan.zip" to NativePackage("a737ea1032fe8976adcb15f75d268bf54f82f544", 6106577L),
     "lwjgl-3.4.1-vulkan.zip" to NativePackage("5ce39cc4091e7e8a0a49d5cd321e691855f9a842", 8541221L),
     "spirv-cross-natives-arm64-v8a.zip" to NativePackage("6250bdbfbd868ecd69b722ca6317d99a8e04db96", 8146694L),
@@ -146,6 +146,9 @@ class RemoteComponentTask(
         if (!manifestStore.isFile) return InstallableItem.State.PENDING
         //Native packages left over from the APK of another ABI are downloaded again
         if (abi in zipName && "$abi/" !in manifestStore.readText()) return InstallableItem.State.PENDING
+        //The installed files still match their own old manifest after a package update
+        val required = NATIVE_PACKAGES[zipName]?.requiredFile
+        if (required != null && required !in manifestStore.readText()) return InstallableItem.State.PENDING
         return super.checkState()
     }
 
