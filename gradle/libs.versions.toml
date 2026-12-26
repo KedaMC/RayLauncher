@@ -54,7 +54,6 @@ dagger = "2.60.1"
 hilt = "1.4.0"
 webkit = "1.18.0"
 prismal = "v1.0.8"
-virtual-joystick = "1.14"
 shizuku = "13.1.5"
 hiddenApiBypass = "4.3"
 
@@ -135,7 +134,6 @@ zip4j = { module = "net.lingala.zip4j:zip4j", version.ref = "zip4j" }
 androidx-appcompat = { group = "androidx.appcompat", name = "appcompat", version.ref = "appcompat" }
 androidx-hilt-navigation-compose = { group = "androidx.hilt", name = "hilt-navigation-compose", version.ref = "hilt" }
 prismal = { module = "com.github.styropyr0.PrismalAGSL:Prismal", version.ref = "prismal" }
-virtual-joystick = { module = "com.github.Mathias-Boulay:virtual-joystick-android", version.ref = "virtual-joystick" }
 shizuku-api = { module = "dev.rikka.shizuku:api", version.ref = "shizuku" }
 shizuku-provider = { module = "dev.rikka.shizuku:provider", version.ref = "shizuku" }
 hiddenapibypass = { module = "org.lsposed.hiddenapibypass:hiddenapibypass", version.ref = "hiddenApiBypass" }

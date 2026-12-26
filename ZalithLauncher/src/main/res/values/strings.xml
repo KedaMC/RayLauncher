@@ -2006,11 +2006,6 @@
     <!-- Name the Android system shows for importing a control layout file opened from outside the launcher -->
     <string name="control_manage_import">Import control layout</string>
     <!-- Title of the error dialog shown when importing a control layout file fails -->
-    <string name="control_manage_import_source_title">Import layout as</string>
-    <string name="control_manage_import_source_zalith2">Zalith Launcher 2 / RayLauncher</string>
-    <string name="control_manage_import_source_zalith1">Zalith Launcher 1</string>
-    <string name="control_manage_import_source_mojo">MojoLauncher</string>
-    <string name="control_manage_zl1_edit_unsupported">Editing Zalith Launcher 1 layouts is not supported yet</string>
     <string name="control_manage_import_failed">Failed to import control layout file</string>
     <!-- Message in the import error dialog when the control layout file has an unrecognized format -->
     <string name="control_manage_import_failed_to_parse">Control layout format error, the launcher cannot recognize it!</string>

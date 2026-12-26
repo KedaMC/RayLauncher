@@ -265,7 +265,6 @@ dependencies {
     implementation(libs.maven.artifact)
     implementation(libs.mmkv)
     implementation(libs.prismal)
-    implementation(libs.virtual.joystick)
     implementation(libs.fishnet)
     implementation(libs.process.phoenix)
     implementation(fileTree(mapOf("dir" to "libs", "include" to listOf("*.jar", "*.aar"))))

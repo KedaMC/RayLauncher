@@ -63,5 +63,3 @@
 
 # SoraEditor language-textmate
 -keep class org.jcodings.** { *; }
-# Zalith Launcher 1 control engine (Gson reflection)
--keep class com.movtery.zalithlauncher.game.control.zl1.** { *; }

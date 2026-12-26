@@ -68,10 +68,7 @@ object ControlManager {
     /**
      * 获取一个新的布局文件文件，名称随机
      */
-    private fun getNewRandomFile(source: ControlSource? = null) = File(
-        PathManager.DIR_CONTROL_LAYOUTS,
-        if (source == ControlSource.ZALITH1) "${newRandomFileName()}${Zl1Layouts.SUFFIX}" else "${newRandomFileName()}.json"
-    )
+    private fun getNewRandomFile() = File(PathManager.DIR_CONTROL_LAYOUTS, "${newRandomFileName()}.json")
 
     /**
      * 检查当前是否不存在控制布局，不存在则解压一份默认控制布局
@@ -79,6 +76,7 @@ object ControlManager {
      */
     fun checkDefaultAndRefresh(context: Context) {
         scope.launch(Dispatchers.IO) {
+            convertRawZl1Layouts(context)
             val files = (PathManager.DIR_CONTROL_LAYOUTS.listFiles() ?: emptyArray())
                 .filter { file ->
                     file.isFile && file.exists() && file.extension.equals("json", true)
@@ -90,6 +88,29 @@ object ControlManager {
         }
     }
 
+    /**
+     * Converts Zalith Launcher 1 layouts that were stored untouched as `*.zl1.json`.
+     * The file name is kept, so settings that point to the layout stay valid.
+     */
+    private fun convertRawZl1Layouts(context: Context) {
+        PathManager.DIR_CONTROL_LAYOUTS.listFiles()
+            ?.filter { it.isFile && it.name.endsWith(".zl1.json", ignoreCase = true) }
+            ?.forEach { file ->
+                val temp = File(file.path + ".tmp")
+                try {
+                    val root = JSONObject(file.readText())
+                    //Already converted files are in the native format
+                    if (!MojoLayoutImporter.isMojo(root)) return@forEach
+                    MojoLayoutImporter.convert(context, root).saveToFile(temp)
+                    if (!temp.renameTo(file)) Logger.warning(TAG, "Failed to replace control layout! file = $file")
+                } catch (e: Exception) {
+                    Logger.warning(TAG, "Failed to convert Zalith 1 control layout! file = $file", e)
+                } finally {
+                    FileUtils.deleteQuietly(temp)
+                }
+            }
+    }
+
     fun refresh() {
         currentJob?.cancel()
         currentJob = scope.launch(Dispatchers.IO) {
@@ -98,20 +119,6 @@ object ControlManager {
             _dataList.update { emptyList() }
             PathManager.DIR_CONTROL_LAYOUTS.listFiles()?.mapNotNull { file ->
                 if (!(file.isFile && file.exists() && file.extension.equals("json", true))) return@mapNotNull null
-
-                if (Zl1Layouts.isZl1File(file)) {
-                    return@mapNotNull try {
-                        ControlData(
-                            file = file,
-                            controlLayout = ObservableControlLayout(Zl1Layouts.placeholderLayout(file)),
-                            isSupport = true,
-                            source = ControlSource.ZALITH1
-                        )
-                    } catch (e: Exception) {
-                        Logger.warning(TAG, "Failed to load Zalith 1 control layout! file = $file", e)
-                        null
-                    }
-                }
 
                 var isSupport = true
                 val layout: ControlLayout = try {
@@ -212,18 +219,7 @@ object ControlManager {
             }
             val layout = data.controlLayout.pack()
             try {
-                if (data.source == ControlSource.ZALITH1) {
-                    //Never rewrite the engine data of a Zalith 1 layout, only its info block
-                    Zl1Layouts.writeInfo(
-                        file = data.file,
-                        name = layout.info.name.default,
-                        author = layout.info.author.default,
-                        description = layout.info.description.default,
-                        version = layout.info.versionName
-                    )
-                } else {
-                    layout.saveToFile(data.file)
-                }
+                layout.saveToFile(data.file)
             } catch (e: Exception) {
                 submitError(e)
 //                FileUtils.deleteQuietly(data.file)
@@ -241,30 +237,18 @@ object ControlManager {
         onSerializationError: (Exception) -> Unit,
         catchedError: (Exception) -> Unit,
         onFinished: () -> Unit = {},
-        source: ControlSource? = null,
     ) = withContext(Dispatchers.IO) {
-        val file = getNewRandomFile(source)
+        val file = getNewRandomFile()
         try {
             inputStream.use { stream ->
                 val json = MojoLayoutImporter.readPayload(stream).json
-                when (source) {
-                    ControlSource.ZALITH1 -> {
-                        Zl1Layouts.validate(json)
-                        file.writeText(json)
-                    }
-                    ControlSource.MOJO -> MojoLayoutImporter.convert(context, JSONObject(json)).saveToFile(file)
-                    ControlSource.ZALITH2 -> loadLayoutFromString(json).saveToFile(file)
-                    //Unknown origin (external intent): detect
-                    null -> {
-                        val root = JSONObject(json)
-                        val layout = if (MojoLayoutImporter.isMojo(root)) {
-                            MojoLayoutImporter.convert(context, root)
-                        } else {
-                            loadLayoutFromString(json)
-                        }
-                        layout.saveToFile(file)
-                    }
+                val root = JSONObject(json)
+                val layout = if (MojoLayoutImporter.isMojo(root)) {
+                    MojoLayoutImporter.convert(context, root)
+                } else {
+                    loadLayoutFromString(json)
                 }
+                layout.saveToFile(file)
             }
             onFinished()
         } catch (e: SerializationException) {
