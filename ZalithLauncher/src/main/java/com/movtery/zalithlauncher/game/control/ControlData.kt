@@ -27,6 +27,5 @@ import java.io.File
 data class ControlData(
     val file: File,
     val controlLayout: ObservableControlLayout,
-    val isSupport: Boolean = true,
-    val source: ControlSource = ControlSource.ZALITH2
+    val isSupport: Boolean = true
 )

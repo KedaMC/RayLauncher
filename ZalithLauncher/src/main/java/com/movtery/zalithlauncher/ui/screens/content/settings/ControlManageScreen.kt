@@ -18,15 +18,6 @@
 
 package com.movtery.zalithlauncher.ui.screens.content.settings
 
-import com.movtery.zalithlauncher.contract.extensionToMimeType
-import androidx.activity.result.contract.ActivityResultContracts
-import androidx.activity.compose.rememberLauncherForActivityResult
-import com.movtery.zalithlauncher.game.control.Zl1Layouts
-import android.widget.Toast
-import com.movtery.zalithlauncher.ui.components.SimpleListItem
-import com.movtery.zalithlauncher.ui.components.SimpleListDialog
-import com.movtery.zalithlauncher.game.control.ControlSource
-import android.net.Uri
 import androidx.compose.animation.core.Animatable
 import com.movtery.zalithlauncher.ui.components.glassRadioColors
 import androidx.compose.foundation.gestures.Orientation
@@ -189,25 +180,6 @@ private class ControlViewModel : ViewModel() {
         }
     }
 
-    /** Zalith 1 layouts are copied file-for-file, so no engine data is lost */
-    fun copyFile(
-        source: File,
-        submitError: (Exception) -> Unit
-    ) {
-        viewModelScope.launch {
-            withContext(Dispatchers.IO) {
-                val file = File(PathManager.DIR_CONTROL_LAYOUTS, "${newRandomFileName()}${Zl1Layouts.SUFFIX}")
-                try {
-                    FileUtils.copyFile(source, file)
-                } catch (e: Exception) {
-                    submitError(e)
-                    FileUtils.deleteQuietly(file)
-                }
-                ControlManager.refresh()
-            }
-        }
-    }
-
     fun copyNew(
         layout: ObservableControlLayout,
         submitError: (Exception) -> Unit
@@ -321,18 +293,13 @@ fun ControlManageScreen(
                         viewModel.operation = ControlOperation.CreateNew
                     },
                     onCopy = { data ->
-                        val onError: (Exception) -> Unit = { e ->
+                        viewModel.copyNew(data.controlLayout) { e ->
                             submitError(
                                 ErrorViewModel.ThrowableMessage(
                                     title = androidText(R.string.control_manage_failed_to_save),
                                     message = androidText(e.getMessageOrToString())
                                 )
                             )
-                        }
-                        if (data.source == ControlSource.ZALITH1) {
-                            viewModel.copyFile(data.file, onError)
-                        } else {
-                            viewModel.copyNew(data.controlLayout, onError)
                         }
                     },
                     onDelete = { data ->
@@ -354,11 +321,7 @@ fun ControlManageScreen(
                         shareFile(context, data.file)
                     },
                     onEditLayout = { data ->
-                        if (data.source == ControlSource.ZALITH1) {
-                            Toast.makeText(context, R.string.control_manage_zl1_edit_unsupported, Toast.LENGTH_SHORT).show()
-                        } else {
-                            startEditorActivity(context, data.file)
-                        }
+                        startEditorActivity(context, data.file)
                     },
                     onEditText = { data, string, type ->
                         viewModel.operation = ControlOperation.EditText(data, string, type)
@@ -585,31 +548,12 @@ private fun ControlListHeader(
                 contentDescription = stringResource(R.string.generic_refresh),
                 text = stringResource(R.string.generic_refresh),
             )
-            var showSourceDialog by remember { mutableStateOf(false) }
-            var pickedSource by remember { mutableStateOf<ControlSource?>(null) }
-            val launcher = rememberLauncherForActivityResult(
-                contract = ActivityResultContracts.GetMultipleContents()
-            ) { uris ->
-                val source = pickedSource
-                pickedSource = null
-                if (source != null && uris.isNotEmpty()) {
-                    eventViewModel.sendEvent(EventViewModel.Event.ImportControls(uris, source))
-                }
-            }
-            IconTextButton(
-                onClick = { showSourceDialog = true },
-                painter = painterResource(R.drawable.ic_add),
-                text = stringResource(R.string.generic_import),
+            ImportMultipleFileButton(
+                extension = "json",
+                progressUris = { uris ->
+                    eventViewModel.sendEvent(EventViewModel.Event.ImportControls(uris))
+                },
             )
-            if (showSourceDialog) {
-                ImportSourceDialog(
-                    onSelected = { source ->
-                        pickedSource = source
-                        launcher.launch("json".extensionToMimeType())
-                    },
-                    onDismissRequest = { showSourceDialog = false }
-                )
-            }
             IconTextButton(
                 onClick = onCreate,
                 painter = painterResource(R.drawable.ic_add_box_outlined),
@@ -1182,38 +1126,4 @@ private fun CreateNewLayoutDialog(
             }
         }
     }
-}
-
-
-/**
- * Asks which launcher the imported layouts were made for,
- * the layout is then run and edited by the control engine of that launcher.
- */
-@Composable
-private fun ImportSourceDialog(
-    onSelected: (ControlSource) -> Unit,
-    onDismissRequest: () -> Unit
-) {
-    val sources = remember { ControlSource.entries.toList() }
-    SimpleListDialog(
-        title = stringResource(R.string.control_manage_import_source_title),
-        items = sources,
-        onItemSelected = onSelected,
-        onDismissRequest = { onDismissRequest() },
-        showConfirm = false,
-        itemLayout = { item, isCurrent, onClick ->
-            SimpleListItem(
-                selected = isCurrent,
-                itemName = stringResource(
-                    when (item) {
-                        ControlSource.ZALITH2 -> R.string.control_manage_import_source_zalith2
-                        ControlSource.ZALITH1 -> R.string.control_manage_import_source_zalith1
-                        ControlSource.MOJO -> R.string.control_manage_import_source_mojo
-                    }
-                ),
-                modifier = Modifier.fillMaxWidth(),
-                onClick = onClick
-            )
-        }
-    )
 }
