@@ -30,19 +30,19 @@ enum class Components(
 ) {
     AUTH_LIBS(
         "auth_libs", "authlib-injector", R.string.unpack_screen_authlib_injector,
-        assetsDir = "components/auth_libs"
+        assetsDir = "components/auth_libs", remote = true
     ),
     CACIOCAVALLO(
         "caciocavallo", "caciocavallo", R.string.unpack_screen_cacio,
-        assetsDir = "components/caciocavallo"
+        assetsDir = "components/caciocavallo", remote = true
     ),
     CACIOCAVALLO17(
         "caciocavallo17", "caciocavallo 17", R.string.unpack_screen_cacio,
-        assetsDir = "components/caciocavallo17"
+        assetsDir = "components/caciocavallo17", remote = true
     ),
     LWJGL333(
         "lwjgl/3.3.3", "LWJGL 3.3.3", R.string.unpack_screen_lwjgl,
-        assetsDir = "app_runtime/lwjgl/3.3.3"
+        assetsDir = "app_runtime/lwjgl/3.3.3", remote = true
     ),
     LWJGL333_NATIVES(
         "lwjgl-natives/3.3.3", "LWJGL 3.3.3 natives", R.string.unpack_screen_lwjgl,
@@ -50,18 +50,34 @@ enum class Components(
     ),
     LWJGL341(
         "lwjgl/3.4.1", "LWJGL 3.4.1", R.string.unpack_screen_lwjgl,
-        assetsDir = "app_runtime/lwjgl/3.4.1"
+        assetsDir = "app_runtime/lwjgl/3.4.1", remote = true
     ),
     LWJGL341_NATIVES(
         "lwjgl-natives/3.4.1", "LWJGL 3.4.1 natives", R.string.unpack_screen_lwjgl,
         assetsDir = "app_runtime/lwjgl-natives/3.4.1", remote = true
     ),
+    LWJGL333_VULKAN(
+        "lwjgl-vulkan/3.3.3", "LWJGL 3.3.3 Vulkan", R.string.unpack_screen_lwjgl,
+        assetsDir = "app_runtime/lwjgl-vulkan/3.3.3", remote = true
+    ),
+    LWJGL341_VULKAN(
+        "lwjgl-vulkan/3.4.1", "LWJGL 3.4.1 Vulkan", R.string.unpack_screen_lwjgl,
+        assetsDir = "app_runtime/lwjgl-vulkan/3.4.1", remote = true
+    ),
     SPIRV_CROSS(
         "spirv-cross", "SPIRV-Cross", R.string.unpack_screen_lwjgl,
         assetsDir = "components/spirv-cross", remote = true
     ),
+    GRAPHICS_LIBS(
+        "graphics-libs", "Graphics libraries", R.string.unpack_screen_lwjgl,
+        assetsDir = "components/graphics-libs", remote = true
+    ),
+    OPENAL(
+        "openal", "OpenAL", R.string.unpack_screen_lwjgl,
+        assetsDir = "components/openal", remote = true
+    ),
     LAUNCHER(
         "launcher", "Launcher Components", R.string.unpack_screen_launcher,
-        assetsDir = "components/launcher"
+        assetsDir = "components/launcher", remote = true
     )
 }

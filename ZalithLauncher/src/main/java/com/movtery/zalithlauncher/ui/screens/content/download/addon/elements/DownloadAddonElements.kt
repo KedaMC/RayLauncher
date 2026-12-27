@@ -18,7 +18,6 @@
 
 package com.movtery.zalithlauncher.ui.screens.content.download.addon.elements
 
-import com.movtery.zalithlauncher.ui.components.effectiveBackgroundBlur
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.animation.expandVertically
@@ -88,7 +87,6 @@ import com.movtery.zalithlauncher.ui.components.IconTextButton
 import com.movtery.zalithlauncher.ui.components.LittleTextLabel
 import com.movtery.zalithlauncher.ui.components.ShimmerBox
 import com.movtery.zalithlauncher.ui.components.rememberMaxHeight
-import com.movtery.zalithlauncher.ui.screens.content.elements.backgroundGlass
 import com.movtery.zalithlauncher.ui.theme.cardColor
 import com.movtery.zalithlauncher.ui.theme.onCardColor
 import com.movtery.zalithlauncher.utils.animation.getAnimateTween
@@ -230,7 +228,6 @@ fun AddonVersionItemLayout(
     influencedByBackground: Boolean = true,
     color: Color = cardColor(influencedByBackground),
     contentColor: Color = onCardColor(),
-    blur: Int = effectiveBackgroundBlur(),
     installedChecker: ((PlatformVersion) -> InstalledMod?)? = null,
     onItemClicked: (PlatformVersion) -> Unit = {}
 ) {
@@ -245,7 +242,6 @@ fun AddonVersionItemLayout(
         Column(
             modifier = Modifier
                 .fillMaxWidth()
-                .backgroundGlass(blur, color, influencedByBackground)
         ) {
             AddonVersionHeadLayout(
                 modifier = Modifier.fillMaxWidth(),

@@ -30,6 +30,10 @@ tasks.jar {
     // 否则更新这些 jar 后任务会误判 UP-TO-DATE，导致排除模块不复制
     inputs.files(configurations["lwjglModules"])
 
+    // Ray: the output in LWJGL/dist is not bundled in the APK, it is zipped into native-libs/ and downloaded by
+    // the launcher (see RemoteComponentTask). These modules stay out of the merged jar and are not copied to dist
+    val remoteModules = arrayOf("lwjgl-vulkan.jar")
+
     // Modules to copy over to the components directory instead of patching and merging
     val excludedModules = arrayOf(
         "lwjgl.jar",
@@ -52,7 +56,7 @@ tasks.jar {
 
     duplicatesStrategy = DuplicatesStrategy.EXCLUDE
     archiveBaseName.set("lwjgl-${lwjglVersion}-merged-modules")
-    destinationDirectory.set(file("$rootDir/ZalithLauncher/src/main/assets/app_runtime/lwjgl/${lwjglVersion}"))
+    destinationDirectory.set(file("$rootDir/LWJGL/dist/${lwjglVersion}"))
 
     from({
         // Ensure that the core lwjgl jar is processed first so duplicates in META-INF from other classes
@@ -76,7 +80,7 @@ tasks.jar {
     isReproducibleFileOrder = true
 
     doLast {
-        val excludedModulesFileList = excludedModules.flatMap { fileName ->
+        val excludedModulesFileList = excludedModules.filter { it !in remoteModules }.flatMap { fileName ->
             configurations["lwjglModules"].filter { it.name == fileName }
         }
         copy {
@@ -85,7 +89,7 @@ tasks.jar {
             into(archiveFile.get().asFile.parentFile)
         }
     }
-    outputs.files(excludedModules.map { path -> File(destinationDirectory.get().asFile, path) })
+    outputs.files(excludedModules.filter { it !in remoteModules }.map { path -> File(destinationDirectory.get().asFile, path) })
     exclude("net/java/openjdk/cacio/ctc/**")
 }
 

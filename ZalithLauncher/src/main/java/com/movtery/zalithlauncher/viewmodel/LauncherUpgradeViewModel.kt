@@ -214,7 +214,7 @@ class LauncherUpgradeViewModel: ViewModel() {
         onUpgrade: suspend (RemoteData) -> Unit,
         onIsLatest: suspend () -> Unit = {}
     ) {
-        val currentVersionCode = BuildConfig.VERSION_CODE
+        val currentVersionCode = BuildConfig.BASE_VERSION_CODE
         if (currentVersionCode < data.code) {
             //启动器为旧版本
             when {

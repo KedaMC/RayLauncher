@@ -1947,9 +1947,6 @@
     <string name="settings_launcher_log_retention_days_title">Log Retention Days</string>
     <!-- Description of the log retention days setting in Launcher settings -->
     <string name="settings_launcher_log_retention_days_summary">Set how many days launcher logs should be retained. Logs older than this will be automatically deleted</string>
-    <!-- Title of the Launcher settings item that shares the log files -->
-    <!-- Description of the share launcher logs setting -->
-    <!-- Progress message while the launcher logs are being packed for sharing -->
     <!-- Title of the launcher background setting in Launcher settings -->
     <string name="settings_launcher_background_title">Launcher Background</string>
     <!-- Description of the launcher background setting -->
@@ -2830,7 +2827,6 @@
     <string name="fps_meter_title">FPS Meter</string>
     <string name="fps_meter_text_size">Text size</string>
     <string name="fps_meter_text_opacity">Text opacity</string>
-    <string name="fps_meter_background_opacity">Background opacity</string>
     <string name="fps_meter_shizuku_hint">CPU usage, GPU values and temperatures need Shizuku. Enable it in Settings → Ray.</string>
     <string name="fps_meter_item_fps">FPS</string>
     <string name="fps_meter_item_frame_time">Frame time</string>
@@ -2854,5 +2850,9 @@
     <string name="settings_ray_shizuku_not_running">Not running. Tap to open it and start the service</string>
     <string name="settings_ray_shizuku_permission">Tap to allow RayLauncher to use Shizuku</string>
     <string name="settings_ray_shizuku_granted">Connected. Tap to open Shizuku</string>
+    <string name="settings_ray_alternate_surface_title">Alternate rendering surface</string>
+    <string name="settings_ray_alternate_surface_summary">May improve performance when the GPU is the bottleneck. This feature does not work with VulkanMod, Kopper Zink or the Vulkan graphics API. Recordings will not include on-screen controls</string>
+    <string name="settings_ray_big_core_title">Force rendering on big cores</string>
+    <string name="settings_ray_big_core_summary">Pins the game render thread to the big CPU cores. May increase heat and battery consumption</string>
     <string name="fps_meter_ram_unit">RAM value format</string>
 </resources>

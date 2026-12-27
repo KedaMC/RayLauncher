@@ -18,7 +18,6 @@
 
 package com.movtery.zalithlauncher.ui.screens.content.download.addon.elements
 
-import com.movtery.zalithlauncher.ui.components.effectiveBackgroundBlur
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.core.Animatable
 import androidx.compose.animation.core.animateFloatAsState
@@ -94,7 +93,6 @@ import com.movtery.zalithlauncher.ui.components.liquidGlassBackdrop
 import com.movtery.zalithlauncher.ui.components.MarqueeText
 import com.movtery.zalithlauncher.ui.components.ScalingLabel
 import com.movtery.zalithlauncher.ui.components.SmallOutlinedEditField
-import com.movtery.zalithlauncher.ui.screens.content.elements.backgroundGlass
 import com.movtery.zalithlauncher.ui.theme.cardColor
 import com.movtery.zalithlauncher.ui.theme.onCardColor
 import com.movtery.zalithlauncher.utils.animation.getAnimateTween
@@ -241,7 +239,6 @@ private fun PageController(
     influencedByBackground: Boolean = true,
     color: Color = cardColor(influencedByBackground),
     contentColor: Color = onCardColor(),
-    blur: Int = effectiveBackgroundBlur(),
     onPreviousPage: () -> Unit,
     onNextPage: () -> Unit,
     onNavigatePage: (Int) -> Unit
@@ -321,7 +318,6 @@ private fun PageController(
     ) {
         Row(
             modifier = Modifier
-                .backgroundGlass(blur, color, influencedByBackground && !glassPager)
                 .padding(all = 4.dp),
             verticalAlignment = Alignment.CenterVertically
         ) {
@@ -455,7 +451,6 @@ fun ResultProjectLayout(
     influencedByBackground: Boolean = true,
     color: Color = cardColor(influencedByBackground),
     contentColor: Color = onCardColor(),
-    blur: Int = effectiveBackgroundBlur(),
     onClick: () -> Unit = {}
 ) {
     val context = LocalContext.current
@@ -465,7 +460,6 @@ fun ResultProjectLayout(
         scale.animateTo(targetValue = 1f, animationSpec = getAnimateTween())
     }
 
-    val glassItem = liquidGlassBackdrop() != null
     GlassItemSurface(
         modifier = modifier.graphicsLayer(scaleY = scale.value, scaleX = scale.value),
         shape = shape,
@@ -475,7 +469,6 @@ fun ResultProjectLayout(
     ) {
         Row(
             modifier = Modifier
-                .backgroundGlass(blur, color, influencedByBackground && !glassItem)
                 .padding(all = 8.dp)
                 .height(IntrinsicSize.Min),
             horizontalArrangement = Arrangement.spacedBy(12.dp)
@@ -628,6 +621,7 @@ fun ProjectTitleHead(
     modifier: Modifier = Modifier,
     platform: Platform,
     title: String,
+    marquee: Boolean = true,
 ) {
     //标题栏、作者栏、平台标签
     Row(
@@ -636,13 +630,23 @@ fun ProjectTitleHead(
         horizontalArrangement = Arrangement.spacedBy(8.dp)
     ) {
         //标题栏
-        MarqueeText(
-            modifier = Modifier
-                .weight(1f)
-                .basicMarquee(iterations = Int.MAX_VALUE),
-            text = title,
-            style = MaterialTheme.typography.titleSmall,
-        )
+        if (marquee) {
+            MarqueeText(
+                modifier = Modifier
+                    .weight(1f)
+                    .basicMarquee(iterations = Int.MAX_VALUE),
+                text = title,
+                style = MaterialTheme.typography.titleSmall,
+            )
+        } else {
+            Text(
+                modifier = Modifier.weight(1f),
+                text = title,
+                style = MaterialTheme.typography.titleSmall,
+                maxLines = 1,
+                overflow = TextOverflow.Ellipsis
+            )
+        }
         //平台标签
         PlatformIdentifier(platform = platform)
     }

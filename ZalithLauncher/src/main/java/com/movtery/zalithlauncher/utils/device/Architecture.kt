@@ -19,6 +19,7 @@
 package com.movtery.zalithlauncher.utils.device
 
 import android.os.Build
+import android.os.Process
 
 /**
  * [from Architecture.java](https://github.com/PojavLauncherTeam/PojavLauncher/blob/v3_openjdk/app_pojavlauncher/src/main/java/net/kdt/pojavlaunch/Architecture.java)
@@ -35,8 +36,10 @@ object Architecture {
 
     fun getAddressSpaceLimit() = if (is64BitsDevice) ADDRESS_SPACE_LIMIT_64_BIT else ADDRESS_SPACE_LIMIT_32_BIT
 
+    //Ray: follow the running process, not the hardware. The armeabi-v7a APK on a 64-bit device can only
+    //load 32-bit libraries, so runtimes and components must be 32-bit too
     val is64BitsDevice: Boolean
-        get() = Build.SUPPORTED_64_BIT_ABIS.isNotEmpty()
+        get() = Process.is64Bit()
 
     val is32BitsDevice: Boolean
         get() = !is64BitsDevice

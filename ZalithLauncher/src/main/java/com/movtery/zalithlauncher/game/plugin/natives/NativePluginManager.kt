@@ -18,6 +18,7 @@
 
 package com.movtery.zalithlauncher.game.plugin.natives
 
+import com.movtery.zalithlauncher.game.plugin.processNativeLibraryDir
 import android.content.Context
 import android.content.pm.ApplicationInfo
 import com.movtery.zalithlauncher.game.plugin.ApkPlugin
@@ -89,7 +90,7 @@ object NativePluginManager: ApkPluginManager() {
             if (
                 metaData.getBoolean("FCLNativePlugin", false)
             ) {
-                val nativeLibraryDir = info.nativeLibraryDir
+                val nativeLibraryDir = info.processNativeLibraryDir(context)
                 val packageManager = context.packageManager
                 val packageName = info.packageName
                 val appName = info.loadLabel(packageManager).toString()

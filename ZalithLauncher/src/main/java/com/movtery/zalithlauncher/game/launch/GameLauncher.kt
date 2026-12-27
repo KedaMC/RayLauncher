@@ -31,6 +31,8 @@ import com.movtery.zalithlauncher.bridge.LoggerBridge
 import com.movtery.zalithlauncher.bridge.LoggerBridge.appendInfo
 import com.movtery.zalithlauncher.bridge.LoggerBridge.appendTitle
 import com.movtery.zalithlauncher.bridge.ZLBridge
+import com.movtery.zalithlauncher.components.ensureLwjglVulkan
+import com.movtery.zalithlauncher.components.graphicsLibraryDir
 import com.movtery.zalithlauncher.components.jre.Jre
 import com.movtery.zalithlauncher.components.jre.findJnaLibraryVersion
 import com.movtery.zalithlauncher.components.jre.findJnaNativeDir
@@ -160,6 +162,7 @@ class GameLauncher(
         )
 
         initLwjglComponent(activity, detectLwjglVersion(gameManifest))
+        ensureLwjglVulkan(activity, lwjglVersionDir(lwjglVersion))
 
         return launchGame(
             screenSize = screenSize,
@@ -211,6 +214,10 @@ class GameLauncher(
         if (Renderers.isCurrentRendererValid()) {
             setRendererEnv(envMap, version, configuredRenderer)
         }
+        //MobileGlues ignores its config unless it can identify a known launcher by this variable
+        envMap["ZALITH_VERSION_CODE"] = BuildConfig.VERSION_CODE.toString()
+        //ANGLE is downloaded, not packaged in the APK, so MobileGlues cannot find it by name
+        envMap["MG_ANGLE_DIR"] = graphicsLibraryDir().absolutePath
 
         //lwjgl3ify 实例：注入 XDG 数据目录兜底，避免其向不存在的 ~/.local/share
         //写桌面快捷方式时抛出异常杀死 RFB 主线程，导致游戏静默退出
@@ -478,7 +485,9 @@ private fun setRendererEnv(
     val rendererId = renderer.getRendererId()
 
     // SDL 环境变量
-    envMap["SDL_OPENGL_LIBRARY"] = rendererId
+    // LTW must be handed to SDL as a real library, its desktop profile has no system fallback
+    envMap["SDL_OPENGL_LIBRARY"] =
+        if (rendererId == "opengles3_ltw") renderer.getRendererLibrary() else rendererId
 
     if (rendererId.startsWith("opengles2")) {
         envMap["LIBGL_ES"] = "2"
