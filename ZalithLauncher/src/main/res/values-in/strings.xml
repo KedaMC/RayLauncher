@@ -1463,7 +1463,6 @@
     <string name="fps_meter_title">FPS Meter</string>
     <string name="fps_meter_text_size">Ukuran teks</string>
     <string name="fps_meter_text_opacity">Opasitas teks</string>
-    <string name="fps_meter_background_opacity">Opasitas latar</string>
     <string name="fps_meter_shizuku_hint">Penggunaan CPU, data GPU, dan suhu memerlukan Shizuku. Aktifkan di Pengaturan → Ray.</string>
     <string name="fps_meter_item_fps">FPS</string>
     <string name="fps_meter_item_frame_time">Frame time</string>

@@ -86,7 +86,6 @@ fun FpsMeterMenu(
 
         item { Slider(R.string.fps_meter_text_size, AllSettings.fpsMeterTextSize, "sp") }
         item { Slider(R.string.fps_meter_text_opacity, AllSettings.fpsMeterTextOpacity, "%") }
-        item { Slider(R.string.fps_meter_background_opacity, AllSettings.fpsMeterBackgroundOpacity, "%") }
         item {
             MenuListLayout(
                 modifier = Modifier.fillMaxWidth(),
