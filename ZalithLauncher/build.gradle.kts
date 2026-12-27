@@ -69,6 +69,8 @@ android {
         minSdk = 26
         targetSdk = 34
         versionCode = launcherVersionCode
+        //The update feed holds the base code, while the armeabi-v7a output gets base - 1
+        buildConfigField("int", "BASE_VERSION_CODE", launcherVersionCode.toString())
         versionName = launcherVersionName
         manifestPlaceholders["launcher_name"] = launcherAPPName
         //Bundled .aar libraries only ship ARM natives. Per-arch builds are filtered by splits below.
