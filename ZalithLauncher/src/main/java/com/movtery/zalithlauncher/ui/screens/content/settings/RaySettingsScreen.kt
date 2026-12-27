@@ -315,10 +315,10 @@ private fun rememberShizukuCards(): List<@Composable () -> Unit> {
                 title = stringResource(R.string.settings_ray_shizuku_title),
                 summary = stringResource(R.string.settings_ray_shizuku_summary) + "\n" + status,
                 onClick = {
-                    if (state == ShizukuState.PERMISSION_NEEDED) {
-                        ShizukuAccess.requestPermission(context)
-                    } else {
-                        ShizukuAccess.openShizuku(context)
+                    when (state) {
+                        ShizukuState.GRANTED -> {} //already connected, nothing to do
+                        ShizukuState.PERMISSION_NEEDED -> ShizukuAccess.requestPermission(context)
+                        else -> ShizukuAccess.openShizuku(context)
                     }
                 }
             )
