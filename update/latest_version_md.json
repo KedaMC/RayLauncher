@@ -6,14 +6,14 @@
   "cloud_drives": [],
   "files": [
     {
-      "file_name": "RayLauncher-2.9.3-1c6f56e-20261218-arm64-v8a.apk",
-      "uri": "https://github.com/KedaMC/RayLauncher/releases/download/v1.0-stable1/RayLauncher-2.9.3-1c6f56e-20261218-arm64-v8a.apk",
+      "file_name": "RayLauncher-2.9.3-arm64-v8a.apk",
+      "uri": "https://github.com/KedaMC/RayLauncher/releases/download/v1.0-stable1/RayLauncher-2.9.3-arm64-v8a.apk",
       "size": 40909527,
       "arch": "arm64"
     },
     {
-      "file_name": "RayLauncher-2.9.3-1c6f56e-20261218-armeabi-v7a.apk",
-      "uri": "https://github.com/KedaMC/RayLauncher/releases/download/v1.0-stable1/RayLauncher-2.9.3-1c6f56e-20261218-armeabi-v7a.apk",
+      "file_name": "RayLauncher-2.9.3-armeabi-v7a.apk",
+      "uri": "https://github.com/KedaMC/RayLauncher/releases/download/v1.0-stable1/RayLauncher-2.9.3-armeabi-v7a.apk",
       "size": 39962699,
       "arch": "arm"
     }
