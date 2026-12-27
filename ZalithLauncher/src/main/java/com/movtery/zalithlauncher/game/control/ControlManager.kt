@@ -92,7 +92,7 @@ object ControlManager {
      * Converts Zalith Launcher 1 layouts that were stored untouched as `*.zl1.json`.
      * The file name is kept, so settings that point to the layout stay valid.
      */
-    private fun convertRawZl1Layouts(context: Context) {
+    private suspend fun convertRawZl1Layouts(context: Context) {
         PathManager.DIR_CONTROL_LAYOUTS.listFiles()
             ?.filter { it.isFile && it.name.endsWith(".zl1.json", ignoreCase = true) }
             ?.forEach { file ->
