@@ -6,6 +6,24 @@ launcher_version_name from ZalithLauncher/gradle.properties. The section becomes
 release description and the in-app update notification. The release workflow fails if it is empty.
 -->
 
+## 2.9.3 Ray Hotfix
+
+**HIGHLIGHTS:**
+- Drastically reduced the launcher size: extra components are now downloaded once with the game
+- Added support for MojoLauncher's LTW renderer (through the renderer plugin)
+- Added "Alternate rendering surface" and "Force rendering on big cores" options (Settings > Ray, off by default)
+- Improved compatibility with low-end devices (Helio P35 or similar) that crashed because of unaligned memory access
+- Fixed Minecraft failing to start with Java 21 on devices with older kernels
+
+**OTHER CHANGES:**
+- Fixed: MobileGlues failing to load its config, which broke shaders and caused a black screen on the latest Minecraft versions
+- Fixed: Update notifications and download links not working correctly
+- Fixed: The 32-bit launcher loading 64-bit runtimes and plugin libraries on 64-bit devices
+- Reduced memory usage while the game is running
+- Reduced lag with Liquid Glass in Ray settings and when downloading mods with dependencies
+- FPS meter now uses white text and follows the menu overlay style and opacity
+- Various minor tweaks
+
 ## 2.9.3 Ray Stable
 
 **HIGHLIGHTS:**
