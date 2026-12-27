@@ -57,7 +57,8 @@ object JreInstaller {
         mutex.withLock {
             val release = RuntimeCatalog.releases.getValue(jre)
             val installed = RuntimesManager.loadInternalRuntimeVersion(jre.jreName)
-            if (installed == release.version) return@withLock
+            //A runtime left over from the APK of another ABI is replaced too
+            if (installed == release.version && RuntimesManager.loadRuntime(jre.jreName).isCompatible()) return@withLock
 
             Logger.info(TAG, "Installing ${jre.jreName}: installed version $installed, required ${release.version}")
             try {

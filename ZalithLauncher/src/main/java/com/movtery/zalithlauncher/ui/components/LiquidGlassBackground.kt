@@ -36,16 +36,6 @@ const val LIQUID_GLASS_BACKGROUND_OPACITY = 20
 fun launcherGlassOn(): Boolean = AllSettings.launcherLiquidGlass.state
 
 /**
- * Whether Liquid Glass is on for the launcher UI. For code that cannot call composables
- * (draw nodes, snapshotFlow, view models). Only used inside the launcher background pipeline.
- */
-fun liquidGlassOverridesBackground(): Boolean = launcherGlassOn()
-
-/** The background blur option was removed: kept as a constant so every surface renders without it. */
-@Suppress("FunctionOnlyReturningConstant")
-fun effectiveBackgroundBlur(): Int = 0
-
-/**
  * Effective background (element) opacity. While Liquid Glass is on it is capped to
  * [LIQUID_GLASS_BACKGROUND_OPACITY]. The stored setting is never modified.
  */
@@ -54,13 +44,4 @@ fun effectiveBackgroundBlur(): Int = 0
 fun effectiveBackgroundOpacity(): Int {
     val stored = AllSettings.launcherBackgroundOpacity.state
     return if (liquidGlassEnabled()) minOf(stored, LIQUID_GLASS_BACKGROUND_OPACITY) else stored
-}
-
-/** Non-composable variant of [effectiveBackgroundBlur]. */
-fun effectiveBackgroundBlurNow(): Int = 0
-
-/** Non-composable variant of [effectiveBackgroundOpacity]. */
-fun effectiveBackgroundOpacityNow(): Int {
-    val stored = AllSettings.launcherBackgroundOpacity.state
-    return if (liquidGlassOverridesBackground()) minOf(stored, LIQUID_GLASS_BACKGROUND_OPACITY) else stored
 }

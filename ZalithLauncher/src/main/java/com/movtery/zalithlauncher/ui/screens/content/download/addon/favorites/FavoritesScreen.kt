@@ -19,7 +19,6 @@
 package com.movtery.zalithlauncher.ui.screens.content.download.addon.favorites
 
 import com.movtery.zalithlauncher.ui.components.liquidGlassBackdrop
-import com.movtery.zalithlauncher.ui.components.effectiveBackgroundBlur
 import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -96,7 +95,6 @@ import com.movtery.zalithlauncher.ui.screens.TitledNavKey
 import com.movtery.zalithlauncher.ui.screens.content.download.addon.elements.BaseFilterLayout
 import com.movtery.zalithlauncher.ui.screens.content.download.addon.elements.FilterListLayout
 import com.movtery.zalithlauncher.ui.screens.content.download.addon.elements.FilterSelectionMode
-import com.movtery.zalithlauncher.ui.screens.content.elements.backgroundGlass
 import com.movtery.zalithlauncher.ui.theme.cardColor
 import com.movtery.zalithlauncher.ui.theme.onCardColor
 import com.movtery.zalithlauncher.viewmodel.backgroundVisible
@@ -373,7 +371,6 @@ private fun FavoritesContent(
                     }
                     .offset { IntOffset(x = 0, y = topAppBarState.heightOffset.roundToInt()) }
             ) {
-                val blur = effectiveBackgroundBlur()
                 val barColor = cardColor()
                 BaseFilterLayout(
                     modifier = Modifier
@@ -381,8 +378,7 @@ private fun FavoritesContent(
                         .then(if (liquidGlassBackdrop() == null) barShadowModifier else Modifier),
                     color = barColor,
                     contentColor = onCardColor(),
-                    shape = MaterialTheme.shapes.large,
-                    blur = blur
+                    shape = MaterialTheme.shapes.large
                 ) {
                     val scrollState = rememberScrollState()
                     Row(

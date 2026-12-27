@@ -27,7 +27,7 @@ body:
       label: Log File
       description: |
         For a game crash, use the "Share Logs" button on the crash page, or the "Running Log" button on the version overview page.
-        For a launcher crash, use "Share Launcher Logs" in the launcher settings.
+        For a launcher crash, use the "Share Logs" button on the crash page.
         **Do not upload the game's own logs, they do not contain enough information.**
     validations:
       required: true

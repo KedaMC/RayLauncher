@@ -76,6 +76,7 @@ object ControlManager {
      */
     fun checkDefaultAndRefresh(context: Context) {
         scope.launch(Dispatchers.IO) {
+            convertRawZl1Layouts(context)
             val files = (PathManager.DIR_CONTROL_LAYOUTS.listFiles() ?: emptyArray())
                 .filter { file ->
                     file.isFile && file.exists() && file.extension.equals("json", true)
@@ -85,6 +86,29 @@ object ControlManager {
             }
             refresh()
         }
+    }
+
+    /**
+     * Converts Zalith Launcher 1 layouts that were stored untouched as `*.zl1.json`.
+     * The file name is kept, so settings that point to the layout stay valid.
+     */
+    private suspend fun convertRawZl1Layouts(context: Context) {
+        PathManager.DIR_CONTROL_LAYOUTS.listFiles()
+            ?.filter { it.isFile && it.name.endsWith(".zl1.json", ignoreCase = true) }
+            ?.forEach { file ->
+                val temp = File(file.path + ".tmp")
+                try {
+                    val root = JSONObject(file.readText())
+                    //Already converted files are in the native format
+                    if (!MojoLayoutImporter.isMojo(root)) return@forEach
+                    MojoLayoutImporter.convert(context, root).saveToFile(temp)
+                    if (!temp.renameTo(file)) Logger.warning(TAG, "Failed to replace control layout! file = $file")
+                } catch (e: Exception) {
+                    Logger.warning(TAG, "Failed to convert Zalith 1 control layout! file = $file", e)
+                } finally {
+                    FileUtils.deleteQuietly(temp)
+                }
+            }
     }
 
     fun refresh() {

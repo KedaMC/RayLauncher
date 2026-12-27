@@ -18,6 +18,7 @@
 
 package com.movtery.zalithlauncher.game.plugin.renderer_v2
 
+import com.movtery.zalithlauncher.game.plugin.processNativeLibraryDir
 import android.content.Context
 import android.content.pm.ApplicationInfo
 import android.os.Bundle
@@ -72,12 +73,14 @@ object RendererV2PluginManager : ApkPluginManager() {
             pm.getPackageInfo(packageName, 0).versionName ?: ""
         }.getOrDefault("")
 
+        val nativeLibraryDir = info.processNativeLibraryDir(context)
+
         rendererPluginList.add(
             RendererV2Data(
                 packageName = packageName,
-                nativePath = info.nativeLibraryDir,
+                nativePath = nativeLibraryDir,
                 summary = context.getString(R.string.settings_renderer_from_plugins, appLabel),
-                renderer = config.resolveNativePaths(info.nativeLibraryDir)
+                renderer = config.resolveNativePaths(nativeLibraryDir)
             ) { metaString ->
                 context.getMetaString(info, metaString)
             }

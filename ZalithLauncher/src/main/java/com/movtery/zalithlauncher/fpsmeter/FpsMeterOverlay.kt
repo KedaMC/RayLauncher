@@ -21,10 +21,11 @@ package com.movtery.zalithlauncher.fpsmeter
 import androidx.compose.foundation.background
 import androidx.compose.foundation.gestures.detectDragGestures
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.BasicText
+import androidx.compose.material3.MaterialTheme
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.getValue
@@ -35,23 +36,23 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.alpha
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.layout.onSizeChanged
 import androidx.compose.ui.platform.LocalContext
-import androidx.compose.ui.text.AnnotatedString
-import androidx.compose.ui.text.SpanStyle
 import androidx.compose.ui.text.TextStyle
-import androidx.compose.ui.text.buildAnnotatedString
 import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.font.FontWeight
-import androidx.compose.ui.text.withStyle
 import androidx.compose.ui.unit.IntOffset
 import androidx.compose.ui.unit.IntSize
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.movtery.zalithlauncher.setting.AllSettings
+import com.movtery.zalithlauncher.ui.components.LiquidGlassSurface
+import com.movtery.zalithlauncher.ui.components.liquidGlassBackdrop
+import com.movtery.zalithlauncher.ui.components.menuPanelColor
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.withContext
@@ -59,17 +60,6 @@ import java.util.Locale
 import kotlin.math.roundToInt
 
 private const val SAMPLE_INTERVAL_MS = 1000L
-
-//Fixed RTSS palette
-private val gpuColor = Color(0xFF00E676)
-private val cpuColor = Color(0xFF00B0FF)
-private val socColor = Color(0xFF00E5FF)
-private val batteryColor = Color(0xFFFFA000)
-private val ramColor = Color(0xFFBA68C8)
-private val swapColor = Color(0xFFE040FB)
-private val fpsColor = Color(0xFFFF8A80)
-private val valueColor = Color(0xFFFF7A00)
-private val unavailableColor = Color(0xFF808080)
 
 /**
  * RTSS style performance overlay, draggable inside the game screen
@@ -134,21 +124,41 @@ fun FpsMeterOverlay(screenSize: IntSize) {
                     AllSettings.fpsMeterPos.updateState(clamp(AllSettings.fpsMeterPos.state + amount))
                 }
             }
-            .background(
-                color = Color.Black.copy(alpha = AllSettings.fpsMeterBackgroundOpacity.state / 100f),
-                shape = RoundedCornerShape(6.dp)
-            )
-            .padding(horizontal = 8.dp, vertical = 4.dp)
     ) {
+        //Same surface as the floating menu ball, faded by the menu overlay opacity
+        val shape = MaterialTheme.shapes.medium
+        val backdrop = liquidGlassBackdrop()
+        Box(
+            modifier = Modifier
+                .matchParentSize()
+                .alpha(AllSettings.menuBallOpacity.state / 100f)
+        ) {
+            if (backdrop != null) {
+                LiquidGlassSurface(
+                    backdrop = backdrop,
+                    shape = shape,
+                    modifier = Modifier.fillMaxSize(),
+                    containerColor = menuPanelColor()
+                ) {}
+            } else {
+                Box(
+                    modifier = Modifier
+                        .fillMaxSize()
+                        .background(color = Color.Black.copy(alpha = 0.25f), shape = shape)
+                )
+            }
+        }
+
         val textSize = AllSettings.fpsMeterTextSize.state
         BasicText(
+            modifier = Modifier.padding(horizontal = 8.dp, vertical = 4.dp),
             text = overlayText(
                 items = items,
                 data = snapshot,
-                alpha = AllSettings.fpsMeterTextOpacity.state / 100f,
                 ramUnit = AllSettings.fpsMeterRamUnit.state
             ),
             style = TextStyle(
+                color = Color.White.copy(alpha = AllSettings.fpsMeterTextOpacity.state / 100f),
                 fontFamily = FontFamily.Monospace,
                 fontWeight = FontWeight.Bold,
                 fontSize = textSize.sp,
@@ -162,10 +172,9 @@ fun FpsMeterOverlay(screenSize: IntSize) {
 private fun overlayText(
     items: Set<FpsMeterItem>,
     data: FpsMeterSnapshot,
-    alpha: Float,
     ramUnit: FpsMeterRamUnit
-): AnnotatedString {
-    class Row(val label: String, val color: Color, val cells: List<String?>)
+): String {
+    class Row(val label: String, val cells: List<String?>)
 
     fun cells(vararg entries: Pair<FpsMeterItem, String?>) =
         entries.filter { it.first in items }.map { it.second }
@@ -185,7 +194,7 @@ private fun overlayText(
         val text = if (bytes != null && total != null && total > 0) {
             "${((bytes * 100.0 / total).roundToInt().toString() + "%").padEnd(4)} ${ramUnit.format(bytes).padStart(ramWidth)}"
         } else null
-        Row(if (index == 0) "RAM" else "   ", ramColor, listOf(text))
+        Row(if (index == 0) "RAM" else "   ", listOf(text))
     }
 
     val gpuCells = cells(
@@ -197,17 +206,17 @@ private fun overlayText(
     )
 
     val rows = (listOf(
-        Row("GPU", gpuColor, gpuCells),
+        Row("GPU", gpuCells),
         Row(
-            "CPU", cpuColor, cells(
+            "CPU", cells(
                 FpsMeterItem.CPU_LOAD to percent(data.cpuLoad),
                 FpsMeterItem.CPU_TEMP to celsius(data.cpuTemp),
                 FpsMeterItem.CPU_FREQ to mhz(data.cpuFreqMhz)
             )
         ),
-        Row("SOC", socColor, cells(FpsMeterItem.SOC_TEMP to celsius(data.socTemp))),
+        Row("SOC", cells(FpsMeterItem.SOC_TEMP to celsius(data.socTemp))),
         Row(
-            "BAT", batteryColor, cells(
+            "BAT", cells(
                 FpsMeterItem.BATTERY_LEVEL to data.batteryLevel?.let { "$it%" },
                 FpsMeterItem.BATTERY_TEMP to celsius(data.batteryTemp),
                 FpsMeterItem.BATTERY_POWER to data.batteryWatts?.let { String.format(Locale.US, "%.1fW", it) },
@@ -215,9 +224,9 @@ private fun overlayText(
             )
         ),
     ) + ramRows + listOf(
-        Row("SWP", swapColor, cells(FpsMeterItem.SWAP to data.swapUsedBytes?.let { ramUnit.format(it) })),
+        Row("SWP", cells(FpsMeterItem.SWAP to data.swapUsedBytes?.let { ramUnit.format(it) })),
         Row(
-            "FPS", fpsColor, cells(
+            "FPS", cells(
                 FpsMeterItem.FPS to data.fps.toString(),
                 FpsMeterItem.FRAME_TIME to
                         if (data.fps > 0) String.format(Locale.US, "%.1fms", 1000f / data.fps) else null
@@ -225,15 +234,7 @@ private fun overlayText(
         )
     )).filter { it.cells.isNotEmpty() }
 
-    return buildAnnotatedString {
-        rows.forEachIndexed { index, row ->
-            if (index > 0) append('\n')
-            withStyle(SpanStyle(color = row.color.copy(alpha = alpha))) { append(row.label) }
-            row.cells.forEach { cell ->
-                append("  ")
-                val color = if (cell != null) valueColor else unavailableColor
-                withStyle(SpanStyle(color = color.copy(alpha = alpha))) { append(cell ?: "N/A") }
-            }
-        }
+    return rows.joinToString("\n") { row ->
+        row.label + row.cells.joinToString("") { "  " + (it ?: "N/A") }
     }
 }

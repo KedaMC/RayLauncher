@@ -35,7 +35,6 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.Shape
 import androidx.compose.ui.unit.dp
 import com.movtery.zalithlauncher.setting.AllSettings
-import com.movtery.zalithlauncher.ui.screens.content.elements.backgroundGlass
 import com.movtery.zalithlauncher.ui.theme.cardColor
 import com.movtery.zalithlauncher.ui.theme.cardTitleColor
 import com.movtery.zalithlauncher.ui.theme.onCardColor
@@ -64,7 +63,6 @@ fun BackgroundCard(
         contentColor = onCardColor()
     ),
     elevation: CardElevation = flatCardElevation(),
-    blur: Int = effectiveBackgroundBlur(),
     border: BorderStroke? = null,
     liquidGlass: Boolean = liquidGlassEnabled(),
     content: @Composable ColumnScope.() -> Unit
@@ -91,7 +89,6 @@ fun BackgroundCard(
         border = border,
     ) {
         Column(
-            modifier = Modifier.backgroundGlass(blur, colors.containerColor, influencedByBackground),
             content = content
         )
     }
@@ -112,7 +109,6 @@ fun BackgroundCard(
         disabledContainerColor = cardColor(influencedByBackground)
     ),
     elevation: CardElevation = flatCardElevation(),
-    blur: Int = effectiveBackgroundBlur(),
     border: BorderStroke? = null,
     liquidGlass: Boolean = liquidGlassEnabled(),
     onClick: () -> Unit,
@@ -144,7 +140,6 @@ fun BackgroundCard(
         enabled = enabled,
     ) {
         Column(
-            modifier = Modifier.backgroundGlass(blur, colors.containerColor, influencedByBackground),
             content = content
         )
     }
@@ -171,7 +166,6 @@ fun CardTitleLayout(
         )
     },
     contentColor: Color = onCardColor(),
-    blur: Int = effectiveBackgroundBlur(),
     content: @Composable @UiComposable ColumnScope.() -> Unit
 ) {
     Column(
@@ -183,7 +177,6 @@ fun CardTitleLayout(
             contentColor = contentColor,
         ) {
             Column(
-                modifier = Modifier.backgroundGlass(blur, color, influencedByBackground),
                 content = content
             )
         }
