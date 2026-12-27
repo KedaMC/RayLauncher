@@ -1,26 +1,26 @@
 {
-  "code": 200057,
-  "version": "2.9.3 Ray Stable",
-  "created_at": "2026-12-18T11:34:48Z",
+  "code": 200058,
+  "version": "2.9.3 Ray Hotfix",
+  "created_at": "2026-12-27T13:05:07Z",
   "default_cloud_drive": null,
   "cloud_drives": [],
   "files": [
     {
       "file_name": "RayLauncher-2.9.3-arm64-v8a.apk",
-      "uri": "https://github.com/KedaMC/RayLauncher/releases/download/v1.0-stable1/RayLauncher-2.9.3-arm64-v8a.apk",
-      "size": 40909527,
+      "uri": "https://github.com/KedaMC/RayLauncher/releases/download/v1.0-Hotfix/RayLauncher-2.9.3-arm64-v8a.apk",
+      "size": 14000599,
       "arch": "arm64"
     },
     {
       "file_name": "RayLauncher-2.9.3-armeabi-v7a.apk",
-      "uri": "https://github.com/KedaMC/RayLauncher/releases/download/v1.0-stable1/RayLauncher-2.9.3-armeabi-v7a.apk",
-      "size": 39962699,
+      "uri": "https://github.com/KedaMC/RayLauncher/releases/download/v1.0-Hotfix/RayLauncher-2.9.3-armeabi-v7a.apk",
+      "size": 13508261,
       "arch": "arm"
     }
   ],
   "default_body": {
     "language": "NULL",
-    "markdown": "**HIGHLIGHTS:**\n- Upgraded the base to upstream ZalithLauncher 2.9.3\n- Liquid Glass can now be tuned manually\n- Drastically reduced the launcher APK size\n- Improved screen recorder customization (resolution, FPS and more)\n- Removed 450+ lines of dead code\n\n**OTHER CHANGES:**\n- Fixed: Cards such as the visualizer or the launch card crashing the launcher when stacked\n- Cleaned up unnecessary UI\n- Various minor tweaks\n"
+    "markdown": "**HIGHLIGHTS:**\n- Drastically reduced the launcher size: extra components are now downloaded once with the game\n- Added support for MojoLauncher's LTW renderer (through the renderer plugin)\n- Added \"Alternate rendering surface\" and \"Force rendering on big cores\" options (Settings > Ray, off by default)\n- Improved compatibility with low-end devices (Helio P35 or similar) that crashed because of unaligned memory access\n- Fixed Minecraft failing to start with Java 21 on devices with older kernels\n\n**OTHER CHANGES:**\n- Fixed: MobileGlues failing to load its config, which broke shaders and caused a black screen on the latest Minecraft versions\n- Fixed: Update notifications and download links not working correctly\n- Fixed: The 32-bit launcher loading 64-bit runtimes and plugin libraries on 64-bit devices\n- Reduced memory usage while the game is running\n- Reduced lag with Liquid Glass in Ray settings and when downloading mods with dependencies\n- FPS meter now uses white text and follows the menu overlay style and opacity\n- Various minor tweaks\n"
   },
   "bodies": []
 }
