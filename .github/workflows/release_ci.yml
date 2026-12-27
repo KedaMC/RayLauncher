@@ -62,7 +62,11 @@ jobs:
         run: |
           mkdir -p ./apks
 
-          find ./artifacts -name "*.apk" -type f -exec cp {} ./apks/ \;
+          # Release assets drop the commit and date that build artifacts carry
+          find ./artifacts -name "*.apk" -type f | while read -r apk; do
+            name="$(basename "$apk" | sed -E 's/-[0-9a-f]{7,}-[0-9]{8}-/-/')"
+            cp "$apk" "./apks/$name"
+          done
 
           echo "Found $(ls ./apks/ | wc -l) APK file(s)"
 
