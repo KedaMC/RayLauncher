@@ -563,7 +563,7 @@ fun AlertDialog(
             }
         }
     } else {
-        androidx.compose.material3.AlertDialog(
+        AppAlertDialog(
             onDismissRequest = onDismissRequest,
             confirmButton = confirmButton,
             modifier = modifier,

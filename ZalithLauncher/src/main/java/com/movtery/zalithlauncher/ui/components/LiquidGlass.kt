@@ -107,7 +107,7 @@ import androidx.compose.ui.graphics.layer.drawLayer
 import androidx.compose.ui.layout.LayoutCoordinates
 import androidx.compose.ui.layout.onGloballyPositioned
 import androidx.compose.ui.unit.Density
-import androidx.compose.ui.window.Dialog
+import com.movtery.zalithlauncher.ui.components.AppDialog
 import androidx.compose.ui.window.DialogProperties
 import com.styropyr0.prismal.PrismalBackdrop
 import androidx.compose.ui.unit.Dp
@@ -427,11 +427,11 @@ fun GlassDialog(
 ) {
     val sampler = rememberGlassWindowSampler()
     if (sampler == null) {
-        Dialog(onDismissRequest = onDismissRequest, properties = properties, content = content)
+        AppDialog(onDismissRequest = onDismissRequest, properties = properties, content = content)
         return
     }
 
-    Dialog(onDismissRequest = onDismissRequest, properties = properties) {
+    AppDialog(onDismissRequest = onDismissRequest, properties = properties) {
         //Match the scrim the system draws behind this dialog (the glass itself is not dimmed by it)
         val dialogWindow = (LocalView.current.parent as? DialogWindowProvider)?.window
         val dim = remember(dialogWindow) {
