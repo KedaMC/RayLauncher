@@ -19,7 +19,7 @@
 package com.movtery.zalithlauncher.ui.screens.content.download.addon.favorites
 
 import androidx.compose.animation.core.Animatable
-import androidx.compose.foundation.basicMarquee
+import com.movtery.zalithlauncher.ui.components.marquee
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.IntrinsicSize
@@ -237,7 +237,7 @@ fun FavoriteProjectLayout(
                     Row(
                         modifier = Modifier
                             .weight(1f)
-                            .basicMarquee(Int.MAX_VALUE)
+                            .marquee(Int.MAX_VALUE)
                             .alpha(0.7f),
                         horizontalArrangement = Arrangement.spacedBy(8.dp)
                     ) {

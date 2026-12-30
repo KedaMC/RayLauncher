@@ -19,7 +19,7 @@
 package com.movtery.zalithlauncher.ui.control
 
 import androidx.compose.animation.core.animateDpAsState
-import androidx.compose.foundation.basicMarquee
+import com.movtery.zalithlauncher.ui.components.marquee
 import androidx.compose.foundation.border
 import androidx.compose.foundation.gestures.Orientation
 import androidx.compose.foundation.gestures.detectTapGestures
@@ -578,7 +578,7 @@ private fun KeyButton(
             contentAlignment = Alignment.Center
         ) {
             AutoSizeText(
-                modifier = Modifier.basicMarquee(Int.MAX_VALUE),
+                modifier = Modifier.marquee(Int.MAX_VALUE),
                 text = name,
                 style = style,
                 maxLines = 1,

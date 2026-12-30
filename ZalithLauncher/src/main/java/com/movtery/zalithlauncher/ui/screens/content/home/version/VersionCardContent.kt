@@ -19,7 +19,7 @@
 package com.movtery.zalithlauncher.ui.screens.content.home.version
 
 import com.movtery.zalithlauncher.ui.theme.onCardColor
-import androidx.compose.foundation.basicMarquee
+import com.movtery.zalithlauncher.ui.components.marquee
 import androidx.compose.foundation.gestures.awaitEachGesture
 import androidx.compose.foundation.gestures.awaitFirstDown
 import androidx.compose.foundation.layout.Arrangement
@@ -309,7 +309,7 @@ private fun InfoRow(version: Version) {
     Row(
         modifier = Modifier
             .alpha(0.7f)
-            .basicMarquee(iterations = Int.MAX_VALUE),
+            .marquee(iterations = Int.MAX_VALUE),
         horizontalArrangement = Arrangement.spacedBy(12.dp)
     ) {
         Text(

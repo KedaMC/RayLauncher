@@ -19,7 +19,7 @@
 package com.movtery.zalithlauncher.ui.components
 
 import androidx.compose.animation.core.Animatable
-import androidx.compose.foundation.basicMarquee
+import com.movtery.zalithlauncher.ui.components.marquee
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.focusable
 import androidx.compose.foundation.layout.Arrangement
@@ -159,7 +159,7 @@ fun LittleTextLabel(
         Text(
             modifier = Modifier
                 .then(
-                    if (singleLine) Modifier.basicMarquee(Int.MAX_VALUE)
+                    if (singleLine) Modifier.marquee(Int.MAX_VALUE)
                     else Modifier
                 )
                 .padding(horizontal = 4.dp, vertical = 2.dp),

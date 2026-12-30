@@ -20,7 +20,7 @@ package com.movtery.zalithlauncher.filemanager.ui.components
 
 import android.content.res.Configuration
 import androidx.compose.animation.core.animateFloatAsState
-import androidx.compose.foundation.basicMarquee
+import com.movtery.zalithlauncher.ui.components.marquee
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
@@ -299,7 +299,7 @@ fun AppBarSubTexts(
     modifier: Modifier = Modifier
 ) {
     Row(
-        modifier = modifier.basicMarquee(Int.MAX_VALUE),
+        modifier = modifier.marquee(Int.MAX_VALUE),
         verticalAlignment = Alignment.CenterVertically,
         horizontalArrangement = Arrangement.spacedBy(6.dp)
     ) {

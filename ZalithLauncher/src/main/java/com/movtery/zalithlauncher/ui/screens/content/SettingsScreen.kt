@@ -19,7 +19,7 @@
 package com.movtery.zalithlauncher.ui.screens.content
 
 import com.movtery.zalithlauncher.ui.theme.onCardColor
-import androidx.compose.foundation.basicMarquee
+import com.movtery.zalithlauncher.ui.components.marquee
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.IntrinsicSize
@@ -171,7 +171,7 @@ private fun TabMenu(
                         icon = { item.icon() },
                         label = {
                             Text(
-                                modifier = Modifier.basicMarquee(iterations = Int.MAX_VALUE),
+                                modifier = Modifier.marquee(iterations = Int.MAX_VALUE),
                                 text = stringResource(item.textRes),
                                 maxLines = 1,
                                 style = MaterialTheme.typography.labelMedium
@@ -190,7 +190,7 @@ private fun TabMenu(
                     },
                     label = {
                         Text(
-                            modifier = Modifier.basicMarquee(iterations = Int.MAX_VALUE),
+                            modifier = Modifier.marquee(iterations = Int.MAX_VALUE),
                             text = stringResource(item.textRes),
                             maxLines = 1,
                             style = MaterialTheme.typography.labelMedium

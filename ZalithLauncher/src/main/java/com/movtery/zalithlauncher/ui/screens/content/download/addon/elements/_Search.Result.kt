@@ -25,7 +25,7 @@ import androidx.compose.animation.expandHorizontally
 import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
 import androidx.compose.animation.shrinkHorizontally
-import androidx.compose.foundation.basicMarquee
+import com.movtery.zalithlauncher.ui.components.marquee
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -573,7 +573,7 @@ fun ResultProjectLayout(
                     Row(
                         modifier = Modifier
                             .weight(1f)
-                            .basicMarquee(Int.MAX_VALUE)
+                            .marquee(Int.MAX_VALUE)
                             .alpha(0.7f),
                         horizontalArrangement = Arrangement.spacedBy(8.dp)
                     ) {
@@ -634,7 +634,7 @@ fun ProjectTitleHead(
             MarqueeText(
                 modifier = Modifier
                     .weight(1f)
-                    .basicMarquee(iterations = Int.MAX_VALUE),
+                    .marquee(iterations = Int.MAX_VALUE),
                 text = title,
                 style = MaterialTheme.typography.titleSmall,
             )

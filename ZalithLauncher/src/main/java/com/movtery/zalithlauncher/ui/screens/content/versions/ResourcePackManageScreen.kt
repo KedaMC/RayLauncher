@@ -22,7 +22,7 @@ import com.movtery.zalithlauncher.ui.theme.onCardColor
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.core.Animatable
 import androidx.compose.animation.core.animateDpAsState
-import androidx.compose.foundation.basicMarquee
+import com.movtery.zalithlauncher.ui.components.marquee
 import androidx.compose.foundation.border
 import androidx.compose.foundation.gestures.Orientation
 import androidx.compose.foundation.horizontalScroll
@@ -729,7 +729,7 @@ private fun ResourcePackItemLayout(
                 verticalArrangement = Arrangement.Center
             ) {
                 MinecraftColorTextNormal(
-                    modifier = Modifier.basicMarquee(iterations = Int.MAX_VALUE),
+                    modifier = Modifier.marquee(iterations = Int.MAX_VALUE),
                     inputText = resourcePackInfo.displayName,
                     style = MaterialTheme.typography.titleSmall,
                     maxLines = 1

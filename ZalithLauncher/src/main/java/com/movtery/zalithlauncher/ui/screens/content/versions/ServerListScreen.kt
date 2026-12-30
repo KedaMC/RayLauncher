@@ -22,7 +22,7 @@ import android.content.Context
 import androidx.compose.animation.core.Animatable
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.Image
-import androidx.compose.foundation.basicMarquee
+import com.movtery.zalithlauncher.ui.components.marquee
 import androidx.compose.foundation.gestures.Orientation
 import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.layout.Arrangement
@@ -806,7 +806,7 @@ private fun ServerItem(
                     ) {
                         //服务器名称
                         MinecraftColorTextNormal(
-                            modifier = Modifier.basicMarquee(iterations = Int.MAX_VALUE),
+                            modifier = Modifier.marquee(iterations = Int.MAX_VALUE),
                             inputText = item.name,
                             style = MaterialTheme.typography.titleSmall,
                             maxLines = 1

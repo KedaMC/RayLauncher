@@ -32,7 +32,7 @@ import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.core.Animatable
 import androidx.compose.animation.core.animateDpAsState
 import androidx.compose.foundation.background
-import androidx.compose.foundation.basicMarquee
+import com.movtery.zalithlauncher.ui.components.marquee
 import androidx.compose.foundation.border
 import androidx.compose.foundation.combinedClickable
 import androidx.compose.foundation.horizontalScroll
@@ -843,7 +843,7 @@ private fun ScreenshotItemLayout(
                     .padding(horizontal = 8.dp, vertical = 6.dp)
             ) {
                 MinecraftColorTextNormal(
-                    modifier = Modifier.basicMarquee(iterations = Int.MAX_VALUE),
+                    modifier = Modifier.marquee(iterations = Int.MAX_VALUE),
                     inputText = info.name,
                     style = MaterialTheme.typography.labelMedium.copy(color = Color.White),
                     maxLines = 1

@@ -18,7 +18,7 @@
 
 package com.movtery.zalithlauncher.ui.upgrade
 
-import androidx.compose.foundation.basicMarquee
+import com.movtery.zalithlauncher.ui.components.marquee
 import com.movtery.zalithlauncher.ui.components.glassRadioColors
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
@@ -142,7 +142,7 @@ private fun UpgradeFileLayout(
                     )
                 }
                 Row(
-                    modifier = Modifier.basicMarquee(Int.MAX_VALUE),
+                    modifier = Modifier.marquee(Int.MAX_VALUE),
                     verticalAlignment = Alignment.CenterVertically,
                     horizontalArrangement = Arrangement.spacedBy(8.dp)
                 ) {

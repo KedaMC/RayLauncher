@@ -18,7 +18,7 @@
 
 package com.movtery.zalithlauncher.ui.screens.content.versions.layouts
 
-import androidx.compose.foundation.basicMarquee
+import com.movtery.zalithlauncher.ui.components.marquee
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ColumnScope
@@ -217,7 +217,7 @@ fun VersionOverviewItem(
             verticalArrangement = Arrangement.Center
         ) {
             Text(
-                modifier = Modifier.basicMarquee(iterations = Int.MAX_VALUE),
+                modifier = Modifier.marquee(iterations = Int.MAX_VALUE),
                 maxLines = 1,
                 text = versionName,
                 style = MaterialTheme.typography.labelLarge
@@ -225,7 +225,7 @@ fun VersionOverviewItem(
             Text(
                 modifier = Modifier
                     .alpha(0.7f)
-                    .basicMarquee(iterations = Int.MAX_VALUE),
+                    .marquee(iterations = Int.MAX_VALUE),
                 maxLines = 1,
                 text = versionSummary,
                 style = MaterialTheme.typography.labelMedium

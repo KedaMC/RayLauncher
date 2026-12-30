@@ -18,7 +18,7 @@
 
 package com.movtery.zalithlauncher.ui.screens.content.elements
 
-import androidx.compose.foundation.basicMarquee
+import com.movtery.zalithlauncher.ui.components.marquee
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
@@ -83,7 +83,7 @@ fun BaseFileItem(
                 style = MaterialTheme.typography.labelMedium
             )
             Row(
-                modifier = Modifier.basicMarquee(Int.MAX_VALUE),
+                modifier = Modifier.marquee(Int.MAX_VALUE),
                 horizontalArrangement = Arrangement.spacedBy(12.dp)
             ) {
                 val date = Date(file.lastModified())

@@ -19,7 +19,7 @@
 package com.movtery.zalithlauncher.ui.screens.content
 
 import androidx.compose.foundation.background
-import androidx.compose.foundation.basicMarquee
+import com.movtery.zalithlauncher.ui.components.marquee
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.combinedClickable
 import androidx.compose.foundation.layout.Arrangement
@@ -312,7 +312,7 @@ private fun AccountCard(
                 verticalArrangement = Arrangement.Center
             ) {
                 Text(
-                    modifier = Modifier.basicMarquee(iterations = Int.MAX_VALUE),
+                    modifier = Modifier.marquee(iterations = Int.MAX_VALUE),
                     text = account?.username ?: stringResource(R.string.account_add_new_account),
                     maxLines = 1,
                     style = MaterialTheme.typography.titleMedium,
@@ -330,7 +330,7 @@ private fun AccountCard(
                                 .background(LocalContentColor.current.copy(alpha = 0.45f))
                         )
                         Text(
-                            modifier = Modifier.basicMarquee(iterations = Int.MAX_VALUE),
+                            modifier = Modifier.marquee(iterations = Int.MAX_VALUE),
                             text = getAccountTypeName(account),
                             maxLines = 1,
                             style = MaterialTheme.typography.labelMedium,
@@ -570,7 +570,7 @@ private fun VersionManagerLayout(
                 Text(
                     modifier = Modifier
                         .weight(1f)
-                        .basicMarquee(iterations = Int.MAX_VALUE),
+                        .marquee(iterations = Int.MAX_VALUE),
                     text = stringResource(R.string.versions_manage_no_versions),
                     style = MaterialTheme.typography.titleSmall,
                     maxLines = 1
@@ -581,7 +581,7 @@ private fun VersionManagerLayout(
                     verticalArrangement = Arrangement.spacedBy(2.dp)
                 ) {
                     Text(
-                        modifier = Modifier.basicMarquee(iterations = Int.MAX_VALUE),
+                        modifier = Modifier.marquee(iterations = Int.MAX_VALUE),
                         text = version.getVersionName(),
                         style = MaterialTheme.typography.titleMedium,
                         fontWeight = FontWeight.Bold,
@@ -589,7 +589,7 @@ private fun VersionManagerLayout(
                     )
                     if (version.isValid()) {
                         Text(
-                            modifier = Modifier.basicMarquee(iterations = Int.MAX_VALUE),
+                            modifier = Modifier.marquee(iterations = Int.MAX_VALUE),
                             text = version.panelSummary(),
                             style = MaterialTheme.typography.labelMedium,
                             color = LocalContentColor.current.copy(alpha = 0.7f),

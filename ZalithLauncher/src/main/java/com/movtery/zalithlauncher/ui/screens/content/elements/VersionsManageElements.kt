@@ -23,7 +23,7 @@ import com.movtery.zalithlauncher.ui.components.glassRadioColors
 import androidx.compose.animation.Crossfade
 import androidx.compose.animation.core.Animatable
 import androidx.compose.foundation.Image
-import androidx.compose.foundation.basicMarquee
+import com.movtery.zalithlauncher.ui.components.marquee
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -195,13 +195,13 @@ fun GamePathItemLayout(
                     .alpha(if (enabled) 1f else DisabledAlpha)
             ) {
                 Text(
-                    modifier = Modifier.basicMarquee(iterations = Int.MAX_VALUE),
+                    modifier = Modifier.marquee(iterations = Int.MAX_VALUE),
                     text = if (notDefault) item.title else stringResource(R.string.versions_manage_game_path_default),
                     style = MaterialTheme.typography.labelMedium,
                     maxLines = 1
                 )
                 Text(
-                    modifier = Modifier.basicMarquee(iterations = Int.MAX_VALUE),
+                    modifier = Modifier.marquee(iterations = Int.MAX_VALUE),
                     text = item.path,
                     style = MaterialTheme.typography.labelSmall,
                     maxLines = 1
@@ -968,7 +968,7 @@ fun CommonVersionInfoLayout(
         ) {
             //版本名称
             Text(
-                modifier = Modifier.basicMarquee(iterations = Int.MAX_VALUE),
+                modifier = Modifier.marquee(iterations = Int.MAX_VALUE),
                 maxLines = 1,
                 text = versionName,
                 style = MaterialTheme.typography.labelLarge
@@ -980,7 +980,7 @@ fun CommonVersionInfoLayout(
                 }
 
                 Text(
-                    modifier = Modifier.basicMarquee(iterations = Int.MAX_VALUE),
+                    modifier = Modifier.marquee(iterations = Int.MAX_VALUE),
                     maxLines = 1,
                     text = versionSummary,
                     style = MaterialTheme.typography.labelMedium

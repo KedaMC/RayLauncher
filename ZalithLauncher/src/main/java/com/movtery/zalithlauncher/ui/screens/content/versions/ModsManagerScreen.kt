@@ -26,7 +26,7 @@ import androidx.compose.animation.Crossfade
 import androidx.compose.animation.animateContentSize
 import androidx.compose.animation.core.Animatable
 import androidx.compose.animation.core.animateDpAsState
-import androidx.compose.foundation.basicMarquee
+import com.movtery.zalithlauncher.ui.components.marquee
 import androidx.compose.foundation.border
 import androidx.compose.foundation.gestures.Orientation
 import androidx.compose.foundation.horizontalScroll
@@ -1250,7 +1250,7 @@ private fun ModItemLayout(
                             Text(
                                 modifier = Modifier
                                     .alpha(titleAlpha)
-                                    .basicMarquee(iterations = Int.MAX_VALUE),
+                                    .marquee(iterations = Int.MAX_VALUE),
                                 text = localMod.file.name,
                                 style = MaterialTheme.typography.titleSmall,
                                 textDecoration = titleDecoration,
@@ -1275,7 +1275,7 @@ private fun ModItemLayout(
                                     modifier = Modifier
                                         .alpha(titleAlpha)
                                         .weight(1f, fill = false)
-                                        .basicMarquee(iterations = Int.MAX_VALUE)
+                                        .marquee(iterations = Int.MAX_VALUE)
                                         .animateContentSize(),
                                     text = displayTitle,
                                     style = MaterialTheme.typography.titleSmall,
@@ -1287,7 +1287,7 @@ private fun ModItemLayout(
                                 Row(
                                     modifier = Modifier
                                         .padding(start = 8.dp)
-                                        .basicMarquee(iterations = Int.MAX_VALUE)
+                                        .marquee(iterations = Int.MAX_VALUE)
                                         .animateContentSize(),
                                     horizontalArrangement = Arrangement.spacedBy(4.dp)
                                 ) {
@@ -1311,7 +1311,7 @@ private fun ModItemLayout(
                             Text(
                                 modifier = Modifier
                                     .alpha(0.7f)
-                                    .basicMarquee(iterations = Int.MAX_VALUE),
+                                    .marquee(iterations = Int.MAX_VALUE),
                                 text = stringResource(R.string.generic_file_name, localMod.file.name),
                                 style = MaterialTheme.typography.bodySmall,
                                 maxLines = 1

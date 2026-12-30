@@ -20,7 +20,7 @@ package com.movtery.zalithlauncher.ui.screens.content.versions
 
 import android.content.Context
 import androidx.compose.animation.core.Animatable
-import androidx.compose.foundation.basicMarquee
+import com.movtery.zalithlauncher.ui.components.marquee
 import androidx.compose.foundation.gestures.Orientation
 import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.layout.Arrangement
@@ -702,7 +702,7 @@ private fun SaveItemLayout(
                     horizontalArrangement = Arrangement.spacedBy(8.dp)
                 ) {
                     MinecraftColorTextNormal(
-                        modifier = Modifier.basicMarquee(iterations = Int.MAX_VALUE),
+                        modifier = Modifier.marquee(iterations = Int.MAX_VALUE),
                         inputText = (levelName ?: saveData.saveFile.name),
                         style = MaterialTheme.typography.titleSmall,
                         maxLines = 1
