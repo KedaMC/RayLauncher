@@ -151,11 +151,12 @@ import com.movtery.zalithlauncher.viewmodel.sendKeepScreen
 import com.movtery.zalithlauncher.viewmodel.sendToast
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.collectLatest
+import kotlinx.coroutines.flow.combine
 
 private const val NAV_AUTO_HIDE_MS = 3000L
+
 /** Height of the top bar (back button, title, the three navigation buttons, task menu button) */
 val MainTopBarHeight = 40.dp
-import kotlinx.coroutines.flow.combine
 
 @Composable
 fun MainScreen(
